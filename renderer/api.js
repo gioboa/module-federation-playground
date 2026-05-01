@@ -15,7 +15,7 @@ function noise(x, y = 0) {
     v * ((1 - u) * table[(i + 271) & 65535] + u * table[(i + 272) & 65535])
   );
 }
-function cloud(x, y) {
+function cloud(x, y = 0) {
   let f = 0;
   for (let k = 1; k <= 64; k *= 2) f += (noise(x * k, y * k) - 0.5) / k ** 0.78;
   return f;

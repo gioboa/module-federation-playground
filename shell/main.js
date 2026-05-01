@@ -1,0 +1,196 @@
+import "@fontsource-variable/inter";
+import "@fontsource/space-mono/400.css";
+import "./style.css";
+import {
+  createIcons,
+  Orbit,
+  Columns2,
+  Info,
+  Maximize,
+  Plus,
+  Minus,
+  Scan,
+  Mouse,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Diameter,
+  Sun,
+  Weight,
+} from "lucide";
+const icons = () =>
+  createIcons({
+    icons: {
+      Orbit,
+      Columns2,
+      Info,
+      Maximize,
+      Plus,
+      Minus,
+      Scan,
+      Mouse,
+      ChevronLeft,
+      ChevronRight,
+      X,
+      Diameter,
+      Sun,
+      Weight,
+    },
+  });
+const $ = (q) => document.querySelector(q);
+icons();
+$("#info").onclick = () => $("dialog").showModal();
+$("#full").onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+Promise.all([import("renderer/api"), import("atlas/api")])
+  .then(([engine, { planets }]) => start(engine, planets))
+  .catch((error) => {
+    console.error(error);
+    $("article").textContent =
+      "Unable to load planets. Check both remotes and reload.";
+  });
+function start({ stars, render }, planets) {
+  stars($("#stars"));
+  let index = 5,
+    other = 2,
+    compare = false,
+    zoom,
+    angle,
+    drag;
+  const scene = $("#scene"),
+    dock = $("#dock");
+  const metrics = [
+    ["diameter", "Diameter", "km"],
+    ["sun", "Distance from Sun", "M km"],
+    ["weight", "Gravity", "m/s²"],
+  ];
+  const values = (p) =>
+    [p.diameter, p.distance, p.gravity].map((n) => n.toLocaleString("en-US"));
+  for (const p of planets) {
+    const btn = document.createElement("button");
+    btn.append(render(p, 128), p.name);
+    btn.onclick = () => select(p.id);
+    dock.append(btn);
+  }
+  function select(i) {
+    index = (i + 8) % 8;
+    if (index === other) other = index === 2 ? 5 : 2;
+    const p = planets[index];
+    document.body.classList.toggle("compare", compare);
+    $("#compare").ariaPressed = String(compare);
+    $("#explore").ariaPressed = String(!compare);
+    Array.from(dock.children).forEach(
+      (btn, i) => (btn.ariaPressed = String(i === index)),
+    );
+    dock.children[index].scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+    scene.replaceChildren();
+    scene.classList.toggle("saturn", index === 5);
+    if (compare) {
+      const q = planets[other];
+      for (const body of [p, q]) {
+        const box = document.createElement("div");
+        const image = render(body);
+        const factor = body.id === 5 ? 4.75 : body.id === 6 ? 3.8 : 2.06;
+        image.style.width =
+          (((85 * body.diameter) / Math.max(p.diameter, q.diameter)) * factor) /
+            4.75 +
+          "%";
+        image.style.transform = "rotate(-18deg)";
+        box.innerHTML =
+          '<select aria-label="' +
+          (body === p ? "First" : "Second") +
+          ' planet">' +
+          planets
+            .map(
+              (a) =>
+                "<option " +
+                (a === body ? "selected " : "") +
+                (a === p || a === q ? "disabled" : "") +
+                ' value="' +
+                a.id +
+                '">' +
+                a.name +
+                "</option>",
+            )
+            .join("") +
+          "</select>";
+        box.firstChild.onchange = (e) => {
+          if (body === p) select(+e.target.value);
+          else {
+            other = +e.target.value;
+            select(index);
+          }
+        };
+        box.prepend(image);
+        scene.append(box);
+      }
+      $("article").innerHTML = metrics
+        .map(
+          ([, label, unit], i) =>
+            `<div>${values(p)[i]} ${unit}<span>${label}</span>${values(q)[i]} ${unit}</div>`,
+        )
+        .join("");
+      return;
+    }
+    scene.append(render(p));
+    reset();
+    $("article").innerHTML =
+      `<label>0${index + 1} <em></em> ${p.type}</label><h1>${p.name}</h1><p>${p.description}</p><dl>${metrics.map(([icon, title, unit], i) => `<div><dt><i data-lucide="${icon}"></i>${title}</dt><dd>${values(p)[i]} <span>${unit}</span></dd></div>`).join("")}</dl>`;
+    icons();
+  }
+  function update() {
+    scene.firstChild.style.transform = `rotate(${angle}deg) scale(${zoom})`;
+    $("#plus").disabled = zoom >= 2;
+    $("#minus").disabled = zoom <= 0.5;
+  }
+  function reset() {
+    angle = index === 6 ? -74 : -20;
+    zoom = 1;
+    update();
+  }
+  function scale(step) {
+    zoom = Math.min(2, Math.max(0.5, zoom + step));
+    update();
+  }
+  scene.onwheel = (e) => {
+    if (!compare) scale(e.deltaY > 0 ? -0.1 : 0.1);
+  };
+  scene.onpointerdown = (e) => {
+    if (!compare) {
+      drag = e.clientX;
+      scene.setPointerCapture(e.pointerId);
+    }
+  };
+  scene.onpointermove = (e) => {
+    if (!compare && drag != null) {
+      angle += (e.clientX - drag) * 0.4;
+      drag = e.clientX;
+      update();
+    }
+  };
+  scene.onlostpointercapture = () => (drag = null);
+  $("#plus").onclick = () => scale(0.2);
+  $("#minus").onclick = () => scale(-0.2);
+  $("#reset").onclick = reset;
+  $("#next").onclick = () => select(index + 1);
+  $("#prev").onclick = () => select(index - 1);
+  $("#compare").onclick = () => {
+    compare = true;
+    select(index);
+  };
+  $("#explore").onclick = () => {
+    compare = false;
+    select(index);
+  };
+  document.onkeydown = (e) => {
+    if ($("dialog").open || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight") select(index + 1);
+    if (e.key === "ArrowLeft") select(index - 1);
+  };
+  select(index);
+}
