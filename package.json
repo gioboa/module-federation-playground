@@ -6,7 +6,8 @@
   "dev": "concurrently -k 'vite renderer' 'vite atlas' 'vite shell'",
   "build": "vite build renderer && vite build atlas && vite build shell",
   "preview": "concurrently -k 'vite preview renderer' 'vite preview atlas' 'vite preview shell'",
-  "test": "playwright test"
+  "test": "playwright test",
+  "pretest": "npm run build"
  },
  "devDependencies": {
   "@module-federation/vite": "^1.26.3",
