@@ -6,7 +6,9 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
   },
   webServer: [5174, 5175, 5173].map((port, i) => ({
-    command: "npx vite preview " + ["renderer", "atlas", "shell"][i],
+    command:
+      (process.env.ORBIT_DEV ? "npx vite " : "npx vite preview ") +
+      ["renderer", "atlas", "shell"][i],
     url: "http://localhost:" + port,
   })),
 });
