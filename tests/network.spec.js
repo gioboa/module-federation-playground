@@ -70,3 +70,47 @@ test("atlas manifest resolves to the correct ESM entry and exposure", async ({
   );
   expect(exposes.map((e) => e.path)).toContain("./api");
 });
+
+test("trace host initialization aliases", async ({ page }, info) => {
+  const session = await page.context().newCDPSession(page);
+  const calls = [];
+  session.on("Network.requestWillBeSent", ({ request, initiator }) => {
+    const path = new URL(request.url).pathname;
+    if (!/hostAutoInit|\/hostInit-/.test(path)) return;
+    calls.push({
+      path,
+      from: initiator.stack?.callFrames[0]?.url || initiator.type,
+    });
+  });
+  await session.send("Network.enable");
+  const scripts = [];
+  page.on("response", (response) => {
+    if (/hostAutoInit|\/hostInit-/.test(new URL(response.url()).pathname))
+      scripts.push(response);
+  });
+  await page.goto("/");
+  await expect(page.locator("h1")).toHaveText("Saturn");
+  await page.waitForLoadState("networkidle");
+  const code = await Promise.all(
+    scripts.map(
+      async (r) => (await r.text()).split("//# sourceMappingURL=")[0],
+    ),
+  );
+  console.log(
+    "Host init",
+    calls,
+    "script lengths",
+    code.map((s) => s.length),
+  );
+  await info.attach("host-init.json", {
+    body: JSON.stringify(calls, null, 2),
+    contentType: "application/json",
+  });
+  expect(new Set(code).size).toBe(1);
+  if (process.env.ORBIT_DEV && !process.env.STRICT_INIT && calls.length === 2) {
+    info.annotations.push({
+      type: "duplicate",
+      description: "Dev serves identical init code under two virtual IDs",
+    });
+  } else expect(calls).toHaveLength(1);
+});
