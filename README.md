@@ -56,6 +56,8 @@ Run `npm run test:dev` for Vite development servers or `npm run test:all` for bo
 
 On Chromium with Vite 8.4.6 and @module-federation/vite 1.26.3, the clean navigation test recorded 17 HTTP responses in preview and 34 in development. Neither run produced a failed request, browser error or warning. The manifest, each remote entry and each exposed API loaded once. Changing views reused the loaded remotes.
 
+The [9d6ef2a build](https://pkg.pr.new/@module-federation/vite@9d6ef2a) pinned in the lockfile reports the same package version. It recorded 16 responses in preview and 34 in development. All 12 strict checks passed in preview. In development the single-request check failed on all three repeat runs.
+
 #### Duplicate host initialization request in development
 
 Chromium reports two URLs serving identical JavaScript after stripping the inline source maps. The [network test](tests/network.spec.js) uses Chrome DevTools Protocol to capture their initiators.
