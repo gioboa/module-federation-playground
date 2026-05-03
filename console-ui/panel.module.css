@@ -1,0 +1,65 @@
+.controls {
+  display: grid;
+  gap: 24px;
+}
+.tag {
+  color: var(--gold);
+  font: 13px "Space Mono";
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.controls h1 {
+  font-size: clamp(36px, 5vw, 76px);
+  margin: 0;
+}
+.controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  color: #bec6d1;
+  font: 14px "Inter Variable";
+  text-transform: none;
+  letter-spacing: 0;
+}
+.controls span {
+  color: white;
+  font: 15px "Space Mono";
+}
+.controls input {
+  grid-column: span 2;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.controls button {
+  background: var(--gold);
+  color: #161310;
+  border-radius: 12px;
+  padding: 15px;
+  font-weight: 650;
+}
+.controls button:hover {
+  background: #ffcb98;
+}
+@media (max-width: 720px) {
+  .controls {
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .controls h1,
+  .tag,
+  .controls button {
+    grid-column: span 2;
+  }
+  .controls label {
+    gap: 5px;
+    font-size: 12px;
+    grid-template-columns: 1fr;
+  }
+  .controls span {
+    grid-row: 2;
+  }
+  .controls input {
+    grid-column: 1;
+  }
+}
