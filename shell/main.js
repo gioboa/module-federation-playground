@@ -1,9 +1,11 @@
+import { createLab } from "./lab.js";
 import "@fontsource-variable/inter";
 import "@fontsource/space-mono/400.css";
 import "./style.css";
 import {
   createIcons,
   Orbit,
+  Rocket,
   Columns2,
   Info,
   Maximize,
@@ -22,6 +24,7 @@ const icons = () =>
   createIcons({
     icons: {
       Orbit,
+      Rocket,
       Columns2,
       Info,
       Maximize,
@@ -53,6 +56,8 @@ Promise.all([import("renderer/api"), import("atlas/api")])
   });
 function start({ stars, render }, planets) {
   stars($("#stars"));
+  const lab = createLab($("#launch"));
+  let labOpen = false;
   let index = 5,
     other = 2,
     compare = false,
@@ -80,7 +85,7 @@ function start({ stars, render }, planets) {
     const p = planets[index];
     document.body.classList.toggle("compare", compare);
     $("#compare").ariaPressed = String(compare);
-    $("#explore").ariaPressed = String(!compare);
+    $("#explore").ariaPressed = String(!compare && !labOpen);
     Array.from(dock.children).forEach(
       (btn, i) => (btn.ariaPressed = String(i === index)),
     );
@@ -88,7 +93,14 @@ function start({ stars, render }, planets) {
       block: "nearest",
       inline: "nearest",
     });
+    document.body.classList.toggle("lab", labOpen);
+    $("#lab").ariaPressed = String(labOpen);
     scene.replaceChildren();
+    if (labOpen) {
+      lab.show(p);
+      return;
+    }
+    lab.close();
     scene.classList.toggle("saturn", index === 5);
     if (compare) {
       const q = planets[other];
@@ -180,15 +192,22 @@ function start({ stars, render }, planets) {
   $("#next").onclick = () => select(index + 1);
   $("#prev").onclick = () => select(index - 1);
   $("#compare").onclick = () => {
+    labOpen = false;
     compare = true;
     select(index);
   };
   $("#explore").onclick = () => {
+    labOpen = false;
+    compare = false;
+    select(index);
+  };
+  $("#lab").onclick = () => {
+    labOpen = true;
     compare = false;
     select(index);
   };
   document.onkeydown = (e) => {
-    if ($("dialog").open || e.target.tagName === "SELECT") return;
+    if ($("dialog").open || e.target.matches("input,select")) return;
     if (e.key === "ArrowRight") select(index + 1);
     if (e.key === "ArrowLeft") select(index - 1);
   };

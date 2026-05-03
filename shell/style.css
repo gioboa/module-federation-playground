@@ -507,3 +507,26 @@ body {
     font-size: 15px;
   }
 }
+#launch,
+.lab main > :not(#launch) {
+  display: none;
+}
+.lab #launch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: center;
+  width: min(86%, 1350px);
+  gap: 8%;
+  margin: auto;
+}
+@media (max-width: 720px) {
+  nav svg {
+    display: none;
+  }
+  .lab #launch {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    width: 90%;
+  }
+}
