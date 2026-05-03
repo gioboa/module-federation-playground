@@ -49,3 +49,28 @@ npm test
 ```
 
 Run `SCREENSHOTS=1 npm test` to refresh the README images. The tests check both remote requests, rendered pixels, rotation, zoom, reset, keyboard navigation, comparison and mobile layout.
+
+### Network audit
+
+Run `npm run test:dev` for Vite development servers or `npm run test:all` for both builds and development. The outage tests deliberately block one endpoint at a time. Expect federation errors in those server logs. Each test restores the endpoint and checks that reload brings back all eight planets.
+
+On Chromium with Vite 8.4.6 and @module-federation/vite 1.26.3, the clean navigation test recorded 17 HTTP responses in preview and 34 in development. Neither run produced a failed request, browser error or warning. The manifest, each remote entry and each exposed API loaded once. Changing views reused the loaded remotes.
+
+#### Duplicate host initialization request in development
+
+Chromium reports two URLs serving identical JavaScript after stripping the inline source maps. The [network test](tests/network.spec.js) uses Chrome DevTools Protocol to capture their initiators.
+
+| Initiator | URL prefix for the same hostAutoInit module |
+| --- | --- |
+| HTML entry proxy | `/@id/virtual:mf:` |
+| loadRemote wrapper | `/@id/__x00__virtual:mf:` |
+
+Production preview requests one hostInit chunk. The duplicate dev download does not establish that the federation runtime initialized twice.
+
+The default test checks code equality and annotates the known duplicate. To reproduce the single-request assertion failure on the pinned version, run
+
+```sh
+STRICT_INIT=1 npm run test:dev -- -g 'trace host initialization'
+```
+
+For downloadable JSON traces of responses and initiators, run `npm run test:dev -- tests/network.spec.js --reporter=html` and open the Playwright report.
