@@ -154,7 +154,7 @@ function start({ stars, render }, planets) {
     update();
   }
   function scale(step) {
-    zoom = Math.min(2, Math.max(0.5, zoom + step));
+    zoom = Math.min(2, Math.max(0.5, Math.round((zoom + step) * 10) / 10));
     update();
   }
   scene.onwheel = (e) => {
