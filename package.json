@@ -3,33 +3,37 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k 'vite renderer' 'vite atlas' 'vite console-ui' 'vite flight' 'vite shell'",
-    "build": "vite build renderer && vite build atlas && vite build console-ui && vite build flight && vite build shell",
-    "preview": "concurrently -k 'vite preview renderer' 'vite preview atlas' 'vite preview console-ui' 'vite preview flight' 'vite preview shell'",
+    "dev": "node run.js dev",
+    "build": "node run.js build",
+    "preview": "node run.js preview",
     "test": "playwright test",
     "pretest": "npm run build",
     "test:dev": "ORBIT_DEV=1 playwright test",
     "test:all": "npm test && npm run test:dev",
     "test:local": "ORBIT_LOCAL=1 STRICT_INIT=1 npm run test:all",
-    "test:browsers": "npm run build && ALL_BROWSERS=1 playwright test tests/lab.spec.js",
-    "test:mixed": "npm run build && ORBIT_MIXED=shell playwright test tests/lab.spec.js tests/network.spec.js && ORBIT_MIXED=remotes playwright test tests/lab.spec.js tests/network.spec.js"
+    "test:browsers": "npm run build && ALL_BROWSERS=1 playwright test tests/lab.spec.js tests/signal.spec.js",
+    "test:mixed": "npm run build && ORBIT_MIXED=shell playwright test tests/lab.spec.js tests/signal.spec.js tests/network.spec.js && ORBIT_MIXED=remotes playwright test tests/lab.spec.js tests/signal.spec.js tests/network.spec.js"
   },
   "devDependencies": {
     "@module-federation/vite": "https://pkg.pr.new/@module-federation/vite@9d6ef2a",
     "@playwright/test": "^1.66.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "concurrently": "^10.1.0",
     "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
     "vite": "^8.4.6"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource/space-mono": "^6.0.1",
+    "@module-federation/runtime": "^2.9.7",
     "lucide": "^1.96.0",
     "nanostores": "^1.5.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "svelte": "^5.63.0",
     "vue": "^3.5.48"
   }
 }

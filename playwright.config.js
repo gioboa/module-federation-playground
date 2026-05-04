@@ -1,3 +1,4 @@
+import { services } from "./services.js";
 import { defineConfig } from "@playwright/test";
 function useDevServer(port) {
   if (process.env.ORBIT_MIXED === "shell") return port === 5173;
@@ -15,10 +16,11 @@ export default defineConfig({
     baseURL: "http://localhost:5173",
     viewport: { width: 1440, height: 900 },
   },
-  webServer: [5174, 5175, 5176, 5177, 5173].map((port, i) => ({
+  webServer: services.map(([dir, port, base = "/"]) => ({
     command:
-      (useDevServer(port) ? "npx vite " : "npx vite preview ") +
-      ["renderer", "atlas", "console-ui", "flight", "shell"][i],
-    url: "http://localhost:" + port + (port === 5177 ? "/flight/" : "/"),
+      (useDevServer(port)
+        ? "node node_modules/vite/bin/vite.js "
+        : "node node_modules/vite/bin/vite.js preview ") + dir,
+    url: "http://localhost:" + port + base,
   })),
 });
