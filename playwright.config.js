@@ -1,4 +1,9 @@
 import { defineConfig } from "@playwright/test";
+function useDevServer(port) {
+  if (process.env.ORBIT_MIXED === "shell") return port === 5173;
+  if (process.env.ORBIT_MIXED === "remotes") return port !== 5173;
+  return Boolean(process.env.ORBIT_DEV);
+}
 export default defineConfig({
   projects: (process.env.ALL_BROWSERS
     ? ["chromium", "firefox", "webkit"]
@@ -12,7 +17,7 @@ export default defineConfig({
   },
   webServer: [5174, 5175, 5176, 5177, 5173].map((port, i) => ({
     command:
-      (process.env.ORBIT_DEV ? "npx vite " : "npx vite preview ") +
+      (useDevServer(port) ? "npx vite " : "npx vite preview ") +
       ["renderer", "atlas", "console-ui", "flight", "shell"][i],
     url: "http://localhost:" + port + (port === 5177 ? "/flight/" : "/"),
   })),

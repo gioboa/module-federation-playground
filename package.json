@@ -11,7 +11,8 @@
     "test:dev": "ORBIT_DEV=1 playwright test",
     "test:all": "npm test && npm run test:dev",
     "test:local": "ORBIT_LOCAL=1 STRICT_INIT=1 npm run test:all",
-    "test:browsers": "npm run build && ALL_BROWSERS=1 playwright test tests/lab.spec.js"
+    "test:browsers": "npm run build && ALL_BROWSERS=1 playwright test tests/lab.spec.js",
+    "test:mixed": "npm run build && ORBIT_MIXED=shell playwright test tests/lab.spec.js tests/network.spec.js && ORBIT_MIXED=remotes playwright test tests/lab.spec.js tests/network.spec.js"
   },
   "devDependencies": {
     "@module-federation/vite": "https://pkg.pr.new/@module-federation/vite@9d6ef2a",

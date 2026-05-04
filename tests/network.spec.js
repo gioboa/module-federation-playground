@@ -107,7 +107,11 @@ test("trace host initialization aliases", async ({ page }, info) => {
     contentType: "application/json",
   });
   expect(new Set(code).size).toBe(1);
-  if (process.env.ORBIT_DEV && !process.env.STRICT_INIT && calls.length === 2) {
+  if (
+    (process.env.ORBIT_DEV || process.env.ORBIT_MIXED === "shell") &&
+    !process.env.STRICT_INIT &&
+    calls.length === 2
+  ) {
     info.annotations.push({
       type: "duplicate",
       description: "Dev serves identical init code under two virtual IDs",
