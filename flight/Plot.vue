@@ -21,17 +21,26 @@ onUnmounted(() => {
   unsubscribe();
   cancelAnimationFrame(frame);
 });
-const path = computed(() => {
+const path = computed((previous) => {
   const { angle, speed, planet } = state.value;
   const theta = (angle * Math.PI) / 180;
   const vertical = speed * Math.sin(theta);
   const duration = (2 * vertical) / planet.gravity;
   const range = speed * Math.cos(theta) * duration;
   const height = vertical ** 2 / (2 * planet.gravity);
-  const scale = Math.min(560 / range, 215 / height);
+  // Keep a common scale for nearby trajectories. Zoom back in below 40% occupancy.
+  const minimum = 28 * Math.max(range / 560, height / 215);
+  const magnitude = 10 ** Math.floor(Math.log10(minimum));
+  const grid =
+    previous && minimum <= previous.grid && minimum >= previous.grid * 0.4
+      ? previous.grid
+      : magnitude *
+        [1, 2, 2.5, 5, 10].find((step) => step * magnitude >= minimum);
+  const scale = 28 / grid;
   const w = range * scale,
     h = height * scale;
   return {
+    grid,
     duration,
     height,
     range,
@@ -60,6 +69,9 @@ const path = computed(() => {
         </linearGradient>
       </defs>
       <rect width="610" height="245" fill="url(#grid)" />
+      <text x="605" y="266" text-anchor="end" fill="#bec6d1" font-size="15">
+        {{ Number(path.grid.toPrecision(3)) }} m / cell
+      </text>
       <path d="M0 245H610" stroke="#ffffff70" />
       <path
         :d="path.curve"
@@ -116,6 +128,7 @@ const path = computed(() => {
 svg {
   width: 100%;
   height: auto;
+  max-height: 34vh;
   margin: 4% 0;
 }
 output {

@@ -64,8 +64,15 @@ test("React sliders and planet selection update Vue in real time", async ({
   await expect(page.getByText("400.0 m", { exact: true })).toBeVisible();
   await page.getByRole("slider", { name: "Velocity" }).press("ArrowRight");
   await expect(page.getByText("413.4 m", { exact: true })).toBeVisible();
+  const landingX = () =>
+    page
+      .locator(".plot circle")
+      .first()
+      .evaluate((el) => el.cx.baseVal.value);
+  const saturn = await landingX();
   await page.locator("#dock").getByText("Earth").click();
   await expect(page.getByText("379.7 m", { exact: true })).toBeVisible();
+  expect(await landingX()).toBeLessThan(saturn);
   await launch(page).click();
   await expect(page.getByText("In flight", { exact: true })).toBeVisible();
   await expect(page.getByText("Landed", { exact: true })).toBeVisible();
