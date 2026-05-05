@@ -4,6 +4,8 @@ An interactive solar system explorer built with [Module Federation for Vite](htt
 
 ![Saturn in the explorer](docs/explorer.png)
 
+**Start tour** advances every six seconds. Pick a planet or drag the illustration to take control. The nebula, star trails, instrument rings and planetary lighting are generated locally. Orbit respects reduced motion preferences. The **About Orbit** dialog includes an ambient motion switch.
+
 ## Run locally
 
 Tested with Node 26 and npm.
@@ -17,7 +19,7 @@ Open [Orbit](http://localhost:5173). For production builds, stop the dev servers
 
 ## How the pieces fit
 
-Five Vite apps run on separate origins. The vanilla shell imports the renderer and atlas concurrently. With `shareStrategy: "loaded-first"`, the two Lab remotes stay off the network until the first visit.
+Seven Vite apps run on separate origins. The vanilla shell imports the renderer and atlas concurrently. With `shareStrategy: "loaded-first"`, the two Lab remotes stay off the network until the first visit. Signal registers its own remotes at runtime.
 
 | App | Port | Responsibility |
 | --- | --- | --- |
@@ -26,10 +28,22 @@ Five Vite apps run on separate origins. The vanilla shell imports the renderer a
 | atlas | 5175 | Exposes `atlas/api` through `mf-manifest.json`. Supplies planet descriptions, colors and measurements. |
 | console-ui | 5176 | React 19 controls, CSS Modules and direct ESM entry for `controls/panel`. Fast Refresh is disabled for this remote because the host is vanilla. |
 | flight | 5177 | Vue 3 single-file component with scoped CSS. Resolves `flight/plot` via a manifest under `/flight/`. |
+| signal | 5178 | Svelte 5 custom element. The manifest under `/radio/` points at a hashed production entry. |
+| relay | 5179 | Independent build of the same element served through `relay.js`. |
 
 The shell provides `nanostores` as a singleton. Both framework remotes consume it with `import: false`. Before mounting, the shell checks that all three received the same `atom` function. Closing Lab unmounts both frameworks and cancels animation. A delayed response cannot mount into a later session.
 
-Change the localhost origins in [federation.js](federation.js) before deploying elsewhere. Rebuild all five apps and serve each dist directory at its configured origin with cross-origin access for the shell.
+Change the localhost origins in [federation.js](federation.js) and [radio.js](shell/radio.js) before deploying elsewhere. Rebuild all seven apps and serve each dist directory at its configured origin with cross-origin access for the shell.
+
+## Signal
+
+Send a pulse from the Sun, scrub the timeline or speed up playback to 6000×. The clock uses the catalog distance divided by 299,792.458 km/s. The drawing is schematic. The slotted planet comes from the canvas renderer while Svelte owns the controls and animations inside a shadow root.
+
+![A pulse travelling to Saturn at 300×](docs/signal.png)
+
+On the first visit, a dedicated federation runtime registers two sources. If the primary fails or takes over four seconds, the shell tries the backup. Only the winning constructor is registered as `orbit-clock`. The selection lasts until reload. If both fail, other views remain available.
+
+The [Signal tests](tests/signal.spec.js) interrupt manifest, entry and component delivery separately. They also hold a successful primary response until the backup is live and verify it cannot replace the active component.
 
 ## Launch lab
 
@@ -51,7 +65,7 @@ Swipe the planet dock to find another world. Use the zoom buttons below the plan
 
 ## End-to-end tests
 
-Free ports 5173–5177 first. Playwright starts and stops the five servers.
+Free ports 5173–5179 first. Playwright starts and stops the seven servers.
 
 ```sh
 npx playwright install chromium firefox webkit
@@ -61,9 +75,9 @@ npm run test:all
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Production build and Chromium preview suite |
-| `npm run test:dev` | Chromium against five dev servers |
-| `npm run test:mixed` | Network and Lab tests with only the shell in dev, then only the remotes in dev |
-| `npm run test:browsers` | Lab in Chromium, Firefox and WebKit against production builds |
+| `npm run test:dev` | Chromium against seven dev servers |
+| `npm run test:mixed` | Network, Signal and Lab tests with only the shell in dev, then only the remotes in dev |
+| `npm run test:browsers` | Signal and Lab in Chromium, Firefox and WebKit against production builds |
 | `npm run test:local` | Strict Chromium preview and dev suites using a local build of the plugin |
 
 Run `SCREENSHOTS=1 npm test` to refresh the README images. Outage tests deliberately abort requests and produce federation runtime errors in the server logs.
@@ -80,7 +94,7 @@ ORBIT_LOCAL=1 STRICT_INIT=1 npm run test:mixed
 
 ### Network audit
 
-The cold-start test visits Explorer and Compare without opening Lab. These Chromium measurements include fonts and Vite development modules. No optional remote was requested before opening Lab.
+The cold-start test visits Explorer and Compare without opening Lab. These pre-Signal Chromium measurements include fonts and Vite development modules. No optional remote was requested before opening Lab.
 
 | Plugin build | Shell | Remotes | HTTP responses | Host init requests |
 | --- | --- | --- | ---: | ---: |
@@ -91,7 +105,7 @@ The cold-start test visits Explorer and Compare without opening Lab. These Chrom
 | 49f45acc | dev | preview | 31 | 1 |
 | 49f45acc | preview | dev | 26 | 1 |
 
-The [Lab suite](tests/lab.spec.js) checks deferred requests, CSS delivery, nested URLs, remounting without new remote downloads, delayed responses, outage isolation and live updates across frameworks. For JSON traces run `npm run test:dev -- tests/network.spec.js tests/lab.spec.js --reporter=html`.
+The [Lab suite](tests/lab.spec.js) checks deferred requests, CSS delivery, nested URLs, remounting without new remote downloads, delayed responses, outage isolation and live updates across frameworks. For JSON traces run `npm run test:dev -- tests/network.spec.js tests/lab.spec.js tests/signal.spec.js --reporter=html`.
 
 #### Duplicate host initialization request in development
 
