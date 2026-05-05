@@ -41,7 +41,7 @@
   <h1>{time(duration)}</h1>
   <p>One-way light time at {distance.toLocaleString("en-US")} million km</p>
 </div>
-<div class="space">
+<div class="space" class:live={running} class:received={elapsed === duration}>
   <div class="sun"></div>
   <div class="wire">
     <div class="trail" style:width={(elapsed / duration) * 100 + "%"}></div>
@@ -264,5 +264,75 @@
     .eyebrow {
       font-size: 11px;
     }
+  }
+
+  .sun::before,
+  .sun::after,
+  .planet::before,
+  .trail::before {
+    content: "";
+    position: absolute;
+    inset: -9%;
+    border: 1px solid #ffbd6155;
+    border-radius: 50%;
+  }
+  .sun::after {
+    inset: -20%;
+    border-style: dashed;
+    opacity: 0.5;
+    animation: rotate 45s linear infinite;
+  }
+  .sun::before {
+    inset: 0;
+    background: repeating-radial-gradient(
+      ellipse at 30% 20%,
+      #fff5b422,
+      transparent 4%,
+      #e37e1722 5%
+    );
+    filter: blur(2px);
+    animation: rotate 14s linear infinite;
+  }
+  .planet::before {
+    inset: 1%;
+    border-style: dashed;
+  }
+  .live .sun {
+    animation: flare 1.8s ease-in-out infinite alternate;
+  }
+  .trail::before {
+    width: 24px;
+    height: 24px;
+    inset: -12px -13px auto auto;
+    border-color: #ffc37f;
+  }
+  .live .trail::before,
+  .received .planet::before {
+    animation: pulse 1.1s ease-out infinite;
+  }
+  @keyframes rotate {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes flare {
+    to {
+      filter: brightness(1.3);
+    }
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(0.85);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  .space *,
+  .space *::after,
+  .space *::before {
+    animation-play-state: var(--motion, running) !important;
   }
 </style>

@@ -49,8 +49,10 @@ test("signal clock supports pause, seeking and arrival", async ({
   await expect(page.locator("orbit-clock h1")).toHaveText("01:19:37");
   await slider.evaluate((el) => {
     el.value = String(Number(el.max) * 0.6);
-    el.dispatchEvent(new Event("input"));
+    el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   });
+  await expect(page.locator("orbit-clock output")).toHaveText("00:47:46");
+  await slider.blur();
   if (process.env.SCREENSHOTS && browserName === "chromium")
     await page.screenshot({ path: "docs/signal.png", animations: "disabled" });
   await page.getByLabel("Playback speed").selectOption({ label: "6000×" });

@@ -80,6 +80,16 @@ const path = computed((previous) => {
         stroke-dasharray="6 6"
         stroke-width="2"
       />
+      <path
+        v-if="progress"
+        :d="path.curve"
+        pathLength="1"
+        :stroke-dasharray="progress + ' 1'"
+        fill="none"
+        stroke="#fff5c3"
+        stroke-width="2"
+        style="filter: drop-shadow(0 0 4px #ff8a40)"
+      />
       <circle :cx="25 + path.w" cy="245" r="5" fill="#ffb66c" />
       <circle
         :cx="25 + progress * path.w"
