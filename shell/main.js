@@ -1,3 +1,4 @@
+import { createMotion } from "./motion.js";
 import { createLab } from "./lab.js";
 import "@fontsource-variable/inter";
 import "@fontsource/space-mono/400.css";
@@ -59,12 +60,14 @@ Promise.all([import("renderer/api"), import("atlas/api")])
 function start({ stars, render, fly }, planets) {
   stars($("#stars"));
   const sky = fly($("#dust"));
+  const ambient = createMotion();
   const motion = $("#motion");
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   function setMotion(value) {
     motion.checked = value;
     document.body.classList.toggle("still", !value);
     sky.motion(value);
+    ambient.enable(value);
   }
   setMotion(!preference.matches);
   motion.onchange = () => setMotion(motion.checked);
@@ -137,7 +140,7 @@ function start({ stars, render, fly }, planets) {
   $("#info").addEventListener("click", stopTour);
   function select(i, automatic = false) {
     if (timer && !automatic) stopTour();
-    if (generation && view === "explore") sky.jump();
+    if (generation && view === "explore" && i !== index) sky.jump();
     index = (i + 8) % 8;
     if (index === other) other = index === 2 ? 5 : 2;
     const p = planets[index];
@@ -156,6 +159,7 @@ function start({ stars, render, fly }, planets) {
     });
     receiver.replaceChildren();
     scene.replaceChildren();
+    queueMicrotask(ambient.enter);
     if (view === "lab") {
       lab.show(p);
       return;

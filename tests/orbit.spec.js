@@ -2,6 +2,12 @@ import { test, expect } from "@playwright/test";
 async function screenshot(page, name) {
   if (!process.env.SCREENSHOTS) return;
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(
+    () =>
+      document.body.classList.contains("still") ||
+      document.querySelector(".compare #scene > div, .explore #scene")?.style
+        .opacity === "1",
+  );
   await page.screenshot({
     path: "docs/" + name + ".png",
     animations: "disabled",

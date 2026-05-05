@@ -190,82 +190,59 @@ function nebula(ctx) {
   ctx.drawImage(dust, 0, 0, ctx.canvas.width, ctx.canvas.height);
 }
 
-// Project a second, nearer layer of stars, stretching trails as the camera accelerates.
-export function fly(canvas) {
-  const context = canvas.getContext("2d");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const stars = Array.from({ length: 560 }, () => ({
-    x: random() - 0.5,
-    y: random() - 0.5,
-    z: random(),
-    phase: random() * 6.28,
-  }));
-  let last = 0,
-    start = -Infinity,
-    frame,
-    enabled = !reduced.matches;
-  let targetX = 0,
-    targetY = 0,
-    x = 0,
-    y = 0;
-  function resize() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
+// Paint each layer once. Move the textures with the compositor instead of
+// clearing a full-screen canvas on every frame.
+export function fly(dust) {
+  const streaks = document.createElement("div");
+  streaks.id = "streaks";
+  streaks.setAttribute("aria-hidden", "true");
+  dust.after(streaks);
+  const texture = document.createElement("canvas");
+  const sky = texture.getContext("2d");
+  texture.width = 512;
+  texture.height = 384;
+  const lines = document.createElement("canvas");
+  const trails = lines.getContext("2d");
+  const w = (lines.width = 1024),
+    h = (lines.height = 640);
+  for (let i = 0; i < 580; i++) {
+    const x = random() * w,
+      y = random() * h,
+      z = random();
+    const color = random() > 0.75 ? "#ffcd98" : "#c4deff";
+    sky.fillStyle = trails.strokeStyle = color;
+    sky.globalAlpha = trails.globalAlpha = 0.12 + z * 0.8;
+    sky.beginPath();
+    sky.arc(x / 2, y * 0.6, 0.2 + z ** 3 * 0.7, 0, Math.PI * 2);
+    sky.fill();
+    trails.lineWidth = z * 1.6;
+    trails.beginPath();
+    trails.moveTo(x, y);
+    trails.lineTo(x + (x - 0.61 * w) * z * 0.18, y + (y - 0.47 * h) * z * 0.18);
+    trails.stroke();
   }
-  resize();
-  window.addEventListener("resize", resize);
-  window.addEventListener("pointermove", (event) => {
-    targetX = event.clientX / innerWidth - 0.5;
-    targetY = event.clientY / innerHeight - 0.5;
-  });
-  function paint(now) {
-    frame = requestAnimationFrame(paint);
-    if (now - last < 30) return;
-    const dt = Math.min(50, now - last);
-    last = now;
-    const impulse =
-      Math.sin(Math.PI * Math.min(1, Math.max(0, (now - start) / 820))) ** 3;
-    const { width: w, height: h } = canvas;
-    context.clearRect(0, 0, w, h);
-    x += (targetX - x) * 0.065;
-    y += (targetY - y) * 0.065;
-    context.lineCap = "round";
-    for (const star of stars) {
-      star.z -= dt * (0.000021 + impulse * 0.0016);
-      if (star.z < 0.035) star.z += 1;
-      const depth = 1 / star.z;
-      const dx = (star.x * w - x * 13) * depth,
-        dy = (star.y * h - y * 13) * depth;
-      const px = w * 0.61 + dx,
-        py = h * 0.47 + dy;
-      if (px < 0 || py < 0 || px > w || py > h) continue;
-      const length = impulse * 0.13;
-      context.strokeStyle = star.phase > 4 ? "#ffcd98" : "#b6dfff";
-      context.globalAlpha =
-        Math.max(0, 1 - star.z) *
-        (0.68 + 0.28 * Math.sin(now * 0.0018 + star.phase));
-      context.lineWidth = Math.min(2.6, 0.72 * depth);
-      context.beginPath();
-      context.moveTo(px, py);
-      context.lineTo(px - dx * length + 0.15, py - dy * length);
-      context.stroke();
-    }
-  }
-  function resume() {
-    cancelAnimationFrame(frame);
-    if (enabled && !document.hidden) frame = requestAnimationFrame(paint);
-    else context.clearRect(0, 0, canvas.width, canvas.height);
-  }
-  document.addEventListener("visibilitychange", resume);
-  resume();
+  dust.style.backgroundImage = "url(" + texture.toDataURL() + ")";
+  streaks.style.backgroundImage = "url(" + lines.toDataURL() + ")";
+  let enabled = true;
   return {
     jump() {
-      if (enabled) start = performance.now();
+      if (!enabled) return;
+      streaks.getAnimations().forEach((animation) => animation.cancel());
+      streaks.animate(
+        [
+          { opacity: 0, transform: "scale(.6)" },
+          { opacity: 0.9, offset: 0.3 },
+          { opacity: 0, transform: "scale(1.7)" },
+        ],
+        { duration: 790, easing: "ease-out" },
+      );
     },
     motion(value) {
       enabled = value;
-      start = -Infinity;
-      resume();
+      if (!value) {
+        dust.style.translate = "";
+        streaks.getAnimations().forEach((animation) => animation.cancel());
+      }
     },
   };
 }

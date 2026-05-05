@@ -9,7 +9,11 @@ export default defineConfig({
   projects: (process.env.ALL_BROWSERS
     ? ["chromium", "firefox", "webkit"]
     : ["chromium"]
-  ).map((browserName) => ({ name: browserName, use: { browserName } })),
+  ).map((browserName) => ({
+    name: browserName,
+    use: { browserName },
+    workers: process.env.ALL_BROWSERS ? 1 : 4,
+  })),
   workers: 4,
   testDir: "tests",
   use: {

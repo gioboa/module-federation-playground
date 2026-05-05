@@ -11,10 +11,11 @@ test("tour advances and stops on manual navigation", async ({ page }) => {
 test("system motion preference and manual override", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const planet = page.locator("#scene canvas");
-  await expect(planet).toHaveCSS("animation-name", "none");
+  await expect(page.locator("h1")).toHaveText("Saturn");
+  const planet = page.locator(".satellite");
+  await expect(planet).toHaveCSS("transform", "none");
   await page.getByLabel("About Orbit").click();
   await page.getByLabel("Ambient motion").check();
   await page.keyboard.press("Escape");
-  await expect(planet).toHaveCSS("animation-name", /drift/);
+  await expect(planet).toHaveCSS("transform", /matrix/);
 });

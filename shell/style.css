@@ -566,6 +566,7 @@ orbit-clock canvas {
     transform: none;
   }
 }
+#streaks,
 #dust {
   position: fixed;
   inset: 0;
@@ -574,7 +575,6 @@ orbit-clock canvas {
   height: 100%;
 }
 #stars {
-  mix-blend-mode: screen;
   opacity: 0.85;
 }
 main {
@@ -620,7 +620,6 @@ main::before {
   );
   mask: radial-gradient(closest-side, transparent 97%, black 97.4%);
   opacity: 0.6;
-  animation: rotate 124s linear infinite;
 }
 .scope .path {
   inset: 4%;
@@ -642,7 +641,6 @@ main::before {
 }
 .scope .satellite {
   inset: 4%;
-  animation: rotate 29s linear infinite;
 }
 .satellite:before {
   content: "";
@@ -657,36 +655,6 @@ main::before {
     0 0 5px var(--planet),
     0 0 13px 3px var(--planet);
 }
-@keyframes rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes drift {
-  from {
-    translate: 0 -1%;
-  }
-  to {
-    translate: 0 1%;
-  }
-}
-@keyframes approach {
-  from {
-    scale: 0.65;
-    opacity: 0;
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-@keyframes rise {
-  from {
-    translate: 0 15px;
-    opacity: 0;
-  }
-}
 @keyframes travel {
   from {
     transform: scaleX(0);
@@ -695,33 +663,6 @@ main::before {
     transform: scaleX(1);
   }
 }
-body:not(.still) #scene > canvas {
-  animation:
-    approach 0.85s cubic-bezier(0.16, 0.76, 0.22, 1),
-    drift 5s ease-in-out infinite alternate;
-}
-body:not(.still)
-  :is(
-    article h1,
-    article p,
-    article dl,
-    #launch > div,
-    #scene > div,
-    orbit-clock
-  ) {
-  animation: rise 0.52s ease-out backwards;
-}
-article p {
-  animation-delay: 0.06s !important;
-}
-article dl {
-  animation-delay: 0.12s !important;
-}
-#dock canvas {
-  transition:
-    scale 0.35s,
-    translate 0.35s;
-}
 #dock button:hover canvas {
   scale: 1.13;
   translate: 0 -3px;
@@ -729,11 +670,7 @@ article dl {
 #dock button[aria-pressed="true"] {
   box-shadow: 0 0 24px #ffb66c17 inset;
 }
-button {
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
+
 .explore #tour {
   display: flex;
   position: absolute;
@@ -801,4 +738,14 @@ body.still *:after {
   main::before {
     background: linear-gradient(transparent, #05091288);
   }
+}
+
+#dust {
+  background-size: 750px 550px;
+  scale: 1.1;
+}
+#streaks {
+  background-size: 100% 100%;
+  transform-origin: 61% 47%;
+  opacity: 0;
 }
