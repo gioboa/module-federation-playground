@@ -6,7 +6,8 @@
     <title>Orbit — Solar System Explorer</title>
   </head>
   <body>
-    <canvas id="stars"></canvas>
+    <canvas id="stars" aria-hidden="true"></canvas
+    ><canvas id="dust" aria-hidden="true"></canvas>
     <header>
       <strong><i></i>ORBIT</strong>
       <nav>
@@ -33,6 +34,11 @@
     <main>
       <section id="receiver" aria-label="Solar signal"></section>
       <section id="launch" aria-label="Launch lab"></section>
+      <div class="scope" aria-hidden="true">
+        <div class="ticks"></div>
+        <div class="path"></div>
+        <div class="satellite"></div>
+      </div>
       <section id="scene"></section>
       <article>Loading planets…</article>
       <div id="tools">
@@ -44,7 +50,8 @@
           <span data-lucide="scan"></span>
         </button>
       </div>
-      <small
+      <button id="tour" aria-pressed="false">Start tour</button
+      ><small
         ><span data-lucide="mouse"></span> Drag to rotate <b>·</b> Scroll to
         zoom</small
       >
@@ -63,6 +70,7 @@
         <button aria-label="Close"><span data-lucide="x"></span></button>
       </form>
       <h2>About Orbit</h2>
+      <label><input id="motion" type="checkbox" />Ambient motion</label>
       <p>
         Explore eight procedurally illustrated planets. Use the arrow keys to
         switch planets. Drag to change the viewing angle and scroll to zoom.

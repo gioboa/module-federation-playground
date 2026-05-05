@@ -56,8 +56,19 @@ Promise.all([import("renderer/api"), import("atlas/api")])
     $("article").textContent =
       "Unable to load planets. Check both remotes and reload.";
   });
-function start({ stars, render }, planets) {
+function start({ stars, render, fly }, planets) {
   stars($("#stars"));
+  const sky = fly($("#dust"));
+  const motion = $("#motion");
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  function setMotion(value) {
+    motion.checked = value;
+    document.body.classList.toggle("still", !value);
+    sky.motion(value);
+  }
+  setMotion(!preference.matches);
+  motion.onchange = () => setMotion(motion.checked);
+  preference.onchange = () => setMotion(!preference.matches);
   const lab = createLab($("#launch"));
   let view = "explore",
     generation = 0;
@@ -106,10 +117,31 @@ function start({ stars, render }, planets) {
     btn.onclick = () => select(p.id);
     dock.append(btn);
   }
-  function select(i) {
+  const tour = $("#tour");
+  let timer;
+  function stopTour() {
+    clearInterval(timer);
+    timer = null;
+    tour.ariaPressed = "false";
+    tour.textContent = "Start tour";
+  }
+  tour.onclick = () => {
+    if (timer) return stopTour();
+    tour.ariaPressed = "true";
+    tour.textContent = "Stop tour";
+    timer = setInterval(() => select(index + 1, true), 6000);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopTour();
+  });
+  $("#info").addEventListener("click", stopTour);
+  function select(i, automatic = false) {
+    if (timer && !automatic) stopTour();
+    if (generation && view === "explore") sky.jump();
     index = (i + 8) % 8;
     if (index === other) other = index === 2 ? 5 : 2;
     const p = planets[index];
+    document.body.style.setProperty("--planet", p.color);
     generation++;
     for (const button of document.querySelectorAll("nav button")) {
       document.body.classList.toggle(button.id, view === button.id);
@@ -198,6 +230,7 @@ function start({ stars, render }, planets) {
     update();
   }
   function scale(step) {
+    if (timer) stopTour();
     zoom = Math.min(2, Math.max(0.5, Math.round((zoom + step) * 10) / 10));
     update();
   }
@@ -206,6 +239,7 @@ function start({ stars, render }, planets) {
   };
   scene.onpointerdown = (e) => {
     if (view === "explore") {
+      if (timer) stopTour();
       drag = e.clientX;
       scene.setPointerCapture(e.pointerId);
     }

@@ -151,6 +151,7 @@ export function stars(canvas) {
   const ctx = canvas.getContext("2d");
   canvas.width = 2000;
   canvas.height = 1200;
+  nebula(ctx);
   for (let i = 0; i < 4700; i++) {
     const x = random() * 2000,
       y = random() * 1200,
@@ -162,4 +163,109 @@ export function stars(canvas) {
     ctx.arc(x, y, r, 0, 7);
     ctx.fill();
   }
+}
+
+// Generate a low resolution dust field once, then composite it with the sharp stars.
+function nebula(ctx) {
+  const dust = document.createElement("canvas");
+  const w = (dust.width = 640),
+    h = (dust.height = 360);
+  const layer = dust.getContext("2d");
+  const image = layer.createImageData(w, h);
+  for (let y = 0, k = 0; y < h; y++)
+    for (let x = 0; x < w; x++, k += 4) {
+      const u = x / w,
+        v = y / h;
+      const turbulence = cloud(5 * u, 4 * v);
+      const filament = cloud(11 * u + turbulence, 8 * v + turbulence);
+      const d = v + 0.72 * u - 0.97 + 0.32 * turbulence + 0.06 * filament;
+      const intensity = Math.exp(-9 * Math.abs(d)) * (0.6 + filament) ** 2;
+      const strength = Math.min(1, intensity) * Math.min(1, u * 2);
+      image.data[k] = strength * (40 + 70 * u);
+      image.data[k + 1] = strength * 78;
+      image.data[k + 2] = strength * 155;
+      image.data[k + 3] = 255;
+    }
+  layer.putImageData(image, 0, 0);
+  ctx.drawImage(dust, 0, 0, ctx.canvas.width, ctx.canvas.height);
+}
+
+// Project a second, nearer layer of stars, stretching trails as the camera accelerates.
+export function fly(canvas) {
+  const context = canvas.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const stars = Array.from({ length: 560 }, () => ({
+    x: random() - 0.5,
+    y: random() - 0.5,
+    z: random(),
+    phase: random() * 6.28,
+  }));
+  let last = 0,
+    start = -Infinity,
+    frame,
+    enabled = !reduced.matches;
+  let targetX = 0,
+    targetY = 0,
+    x = 0,
+    y = 0;
+  function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  window.addEventListener("pointermove", (event) => {
+    targetX = event.clientX / innerWidth - 0.5;
+    targetY = event.clientY / innerHeight - 0.5;
+  });
+  function paint(now) {
+    frame = requestAnimationFrame(paint);
+    if (now - last < 30) return;
+    const dt = Math.min(50, now - last);
+    last = now;
+    const impulse =
+      Math.sin(Math.PI * Math.min(1, Math.max(0, (now - start) / 820))) ** 3;
+    const { width: w, height: h } = canvas;
+    context.clearRect(0, 0, w, h);
+    x += (targetX - x) * 0.065;
+    y += (targetY - y) * 0.065;
+    context.lineCap = "round";
+    for (const star of stars) {
+      star.z -= dt * (0.000021 + impulse * 0.0016);
+      if (star.z < 0.035) star.z += 1;
+      const depth = 1 / star.z;
+      const dx = (star.x * w - x * 13) * depth,
+        dy = (star.y * h - y * 13) * depth;
+      const px = w * 0.61 + dx,
+        py = h * 0.47 + dy;
+      if (px < 0 || py < 0 || px > w || py > h) continue;
+      const length = impulse * 0.13;
+      context.strokeStyle = star.phase > 4 ? "#ffcd98" : "#b6dfff";
+      context.globalAlpha =
+        Math.max(0, 1 - star.z) *
+        (0.68 + 0.28 * Math.sin(now * 0.0018 + star.phase));
+      context.lineWidth = Math.min(2.6, 0.72 * depth);
+      context.beginPath();
+      context.moveTo(px, py);
+      context.lineTo(px - dx * length + 0.15, py - dy * length);
+      context.stroke();
+    }
+  }
+  function resume() {
+    cancelAnimationFrame(frame);
+    if (enabled && !document.hidden) frame = requestAnimationFrame(paint);
+    else context.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  document.addEventListener("visibilitychange", resume);
+  resume();
+  return {
+    jump() {
+      if (enabled) start = performance.now();
+    },
+    motion(value) {
+      enabled = value;
+      start = -Infinity;
+      resume();
+    },
+  };
 }
