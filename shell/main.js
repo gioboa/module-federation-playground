@@ -6,6 +6,7 @@ import {
   createIcons,
   Orbit,
   Rocket,
+  Radio,
   Columns2,
   Info,
   Maximize,
@@ -25,6 +26,7 @@ const icons = () =>
     icons: {
       Orbit,
       Rocket,
+      Radio,
       Columns2,
       Info,
       Maximize,
@@ -57,10 +59,35 @@ Promise.all([import("renderer/api"), import("atlas/api")])
 function start({ stars, render }, planets) {
   stars($("#stars"));
   const lab = createLab($("#launch"));
-  let labOpen = false;
+  let view = "explore",
+    generation = 0;
+  const receiver = $("#receiver");
+  async function listen(planet, session) {
+    receiver.textContent = "Connecting…";
+    try {
+      const { receive } = await import("./radio.js");
+      if (generation !== session) return;
+      const source = await receive();
+      if (generation !== session) return;
+      const clock = document.createElement("orbit-clock");
+      Object.assign(clock, {
+        planet: planet.name,
+        distance: planet.distance,
+        backup: source === "relay",
+      });
+      const image = render(planet, 384);
+      image.style.width =
+        (planet.id === 5 ? 180 : planet.id === 6 ? 145 : 90) + "%";
+      clock.append(image);
+      receiver.replaceChildren(clock);
+    } catch (error) {
+      if (generation !== session) return;
+      console.error(error);
+      receiver.textContent = "Both links unavailable. Reload to reconnect.";
+    }
+  }
   let index = 5,
     other = 2,
-    compare = false,
     zoom,
     angle,
     drag;
@@ -83,9 +110,11 @@ function start({ stars, render }, planets) {
     index = (i + 8) % 8;
     if (index === other) other = index === 2 ? 5 : 2;
     const p = planets[index];
-    document.body.classList.toggle("compare", compare);
-    $("#compare").ariaPressed = String(compare);
-    $("#explore").ariaPressed = String(!compare && !labOpen);
+    generation++;
+    for (const button of document.querySelectorAll("nav button")) {
+      document.body.classList.toggle(button.id, view === button.id);
+      button.ariaPressed = String(view === button.id);
+    }
     Array.from(dock.children).forEach(
       (btn, i) => (btn.ariaPressed = String(i === index)),
     );
@@ -93,16 +122,19 @@ function start({ stars, render }, planets) {
       block: "nearest",
       inline: "nearest",
     });
-    document.body.classList.toggle("lab", labOpen);
-    $("#lab").ariaPressed = String(labOpen);
+    receiver.replaceChildren();
     scene.replaceChildren();
-    if (labOpen) {
+    if (view === "lab") {
       lab.show(p);
       return;
     }
     lab.close();
+    if (view === "signal") {
+      listen(p, generation);
+      return;
+    }
     scene.classList.toggle("saturn", index === 5);
-    if (compare) {
+    if (view === "compare") {
       const q = planets[other];
       for (const body of [p, q]) {
         const box = document.createElement("div");
@@ -170,16 +202,16 @@ function start({ stars, render }, planets) {
     update();
   }
   scene.onwheel = (e) => {
-    if (!compare) scale(e.deltaY > 0 ? -0.1 : 0.1);
+    if (view === "explore") scale(e.deltaY > 0 ? -0.1 : 0.1);
   };
   scene.onpointerdown = (e) => {
-    if (!compare) {
+    if (view === "explore") {
       drag = e.clientX;
       scene.setPointerCapture(e.pointerId);
     }
   };
   scene.onpointermove = (e) => {
-    if (!compare && drag != null) {
+    if (view === "explore" && drag != null) {
       angle += (e.clientX - drag) * 0.4;
       drag = e.clientX;
       update();
@@ -191,23 +223,15 @@ function start({ stars, render }, planets) {
   $("#reset").onclick = reset;
   $("#next").onclick = () => select(index + 1);
   $("#prev").onclick = () => select(index - 1);
-  $("#compare").onclick = () => {
-    labOpen = false;
-    compare = true;
-    select(index);
-  };
-  $("#explore").onclick = () => {
-    labOpen = false;
-    compare = false;
-    select(index);
-  };
-  $("#lab").onclick = () => {
-    labOpen = true;
-    compare = false;
-    select(index);
-  };
+  for (const button of document.querySelectorAll("nav button")) {
+    button.onclick = () => {
+      if (view === button.id) return;
+      view = button.id;
+      select(index);
+    };
+  }
   document.onkeydown = (e) => {
-    if ($("dialog").open || e.target.matches("input,select")) return;
+    if ($("dialog").open || e.composedPath()[0].matches("input,select")) return;
     if (e.key === "ArrowRight") select(index + 1);
     if (e.key === "ArrowLeft") select(index - 1);
   };

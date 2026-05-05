@@ -530,3 +530,46 @@ body {
     width: 90%;
   }
 }
+#receiver,
+.signal main > :not(#receiver) {
+  display: none;
+}
+.signal #receiver {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+}
+orbit-clock canvas {
+  position: absolute;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  nav {
+    gap: 10px;
+  }
+  nav svg {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    padding-inline: 4px;
+  }
+  strong i {
+    scale: 0.65;
+  }
+}
+@media (max-width: 350px) {
+  header strong {
+    visibility: hidden;
+  }
+  nav {
+    left: 4%;
+    transform: none;
+  }
+}
