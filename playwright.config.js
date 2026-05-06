@@ -14,7 +14,7 @@ export default defineConfig({
     use: { browserName },
     workers: process.env.ALL_BROWSERS ? 1 : 4,
   })),
-  workers: 4,
+  workers: process.env.CI && process.env.ALL_BROWSERS ? 2 : 4,
   testDir: "tests",
   use: {
     baseURL: "http://localhost:5173",

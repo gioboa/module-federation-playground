@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openExplorer } from "./explorer.js";
 const flight = "http://localhost:5177/flight/mf-manifest.json";
 const controls = "http://localhost:5176/remoteEntry.js";
 const lab = (page) => page.locator("#lab");
@@ -19,8 +20,7 @@ test("frameworks load on demand and remount without another download", async ({
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   await page.waitForLoadState("networkidle");
   expect(urls).toEqual([]);
   await lab(page).click();
@@ -58,8 +58,7 @@ test("frameworks load on demand and remount without another download", async ({
 test("React sliders and planet selection update Vue in real time", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   await lab(page).click();
   await expect(page.getByText("400.0 m", { exact: true })).toBeVisible();
   await page.getByRole("slider", { name: "Velocity" }).press("ArrowRight");
@@ -86,8 +85,7 @@ test("a late manifest cannot mount into Explorer", async ({ page }) => {
     await gate;
     await route.continue();
   });
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   const pending = page.waitForRequest(flight);
   await lab(page).click();
   await pending;
@@ -100,8 +98,7 @@ test("a late manifest cannot mount into Explorer", async ({ page }) => {
 });
 test("optional remote failure leaves Explorer usable", async ({ page }) => {
   await page.route(controls, (route) => route.abort());
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   await lab(page).click();
   await expect(page.locator("#launch")).toContainText("Lab unavailable");
   await page.locator("#explore").click();
@@ -113,8 +110,7 @@ test("mobile lab fits between navigation and dock", async ({
   browserName,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   await lab(page).click();
   await expect(launch(page)).toBeVisible();
   await expect(page.locator(".note")).toBeInViewport({ ratio: 1 });

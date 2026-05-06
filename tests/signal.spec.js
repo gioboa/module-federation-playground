@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
+import { openExplorer } from "./explorer.js";
 const primary = "http://localhost:5178/radio/";
 const backup = "http://localhost:5179/relay.js";
 const manifest = primary + "mf-manifest.json";
 async function open(page) {
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   await page.locator("#signal").click();
 }
 test("runtime registration follows the manifest and reuses the custom element", async ({
@@ -16,8 +16,7 @@ test("runtime registration follows the manifest and reuses the custom element", 
   page.on("request", (req) => {
     if (/:517[89]\//.test(req.url())) requests.push(req.url());
   });
-  await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("Saturn");
+  await openExplorer(page);
   expect(requests).toEqual([]);
   const response = page.waitForResponse(manifest);
   await page.locator("#signal").click();
