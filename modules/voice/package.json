@@ -1,0 +1,19 @@
+{
+  "name": "@voltage/voice",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@voltage/core": "workspace:*",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@module-federation/vite": "catalog:",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "catalog:"
+  }
+}
