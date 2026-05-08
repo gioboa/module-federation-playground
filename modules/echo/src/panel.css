@@ -1,0 +1,64 @@
+.panel {
+  display: grid;
+  gap: 12px;
+}
+.pad {
+  position: relative;
+  height: 158px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #06362f;
+  cursor: crosshair;
+  touch-action: none;
+}
+.pad:focus-visible {
+  outline: 3px solid #fff;
+}
+.pad i {
+  position: absolute;
+  aspect-ratio: 1;
+  border: solid #7ff0cb;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.25s;
+  pointer-events: none;
+}
+.pad.held i:first-child {
+  background: #7ff0cb;
+}
+.pad span {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  color: #a9dccb;
+  font-size: 13px;
+  pointer-events: none;
+}
+.pad span:last-child {
+  right: auto;
+  bottom: auto;
+  top: 6px;
+  left: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.divisions {
+  display: flex;
+  gap: 3px;
+}
+button {
+  padding: 8px 7px;
+  border: 0;
+  border-radius: 3px;
+  background: #0003;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button[aria-checked="true"] {
+  background: #fff;
+  color: #06564a;
+}
