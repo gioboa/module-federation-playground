@@ -1,0 +1,27 @@
+{
+  "name": "casello",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.8",
+  "scripts": {
+    "dev": "pnpm -r --parallel --stream dev",
+    "build": "pnpm -r build",
+    "preview": "pnpm -r --parallel --stream preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:unit": "node --test packages/trip/test/*.test.ts remotes/pricing/test/*.test.ts",
+    "test": "pnpm test:unit && pnpm build && playwright test",
+    "test:dev": "CASELLO_DEV=1 playwright test",
+    "test:browsers": "pnpm build && ALL_BROWSERS=1 playwright test",
+    "screenshots": "SCREENSHOTS=1 playwright test screenshots"
+  },
+  "devDependencies": {
+    "@module-federation/runtime": "catalog:",
+    "@module-federation/vite": "^1.26.3",
+    "@playwright/test": "^1.66.1",
+    "@types/mithril": "^2.2.9",
+    "@types/node": "^26.0.0",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "catalog:"
+  }
+}

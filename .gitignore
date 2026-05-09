@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-canary/
+elm-stuff/
+.vite/
+.mf/
+.__mf__temp/
+@mf-types/
+test-results/
+playwright-report/
