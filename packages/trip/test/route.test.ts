@@ -10,3 +10,7 @@ test("takes the A1 from Milano to Roma", () => {
   assert.equal(route.km, 595);
 });
 
+test("staying at one station is a route of zero kilometres", () => {
+  assert.deepEqual(findRoute("bari", "bari"), { legs: [], stops: ["bari"], km: 0 });
+});
+
