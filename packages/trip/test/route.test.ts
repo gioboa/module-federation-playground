@@ -19,3 +19,6 @@ test("every pair of stations is connected, at the same distance both ways", () =
   for (const a of ids) for (const b of ids) assert.equal(findRoute(a, b).km, findRoute(b, a).km);
 });
 
+test("a direct leg is never beaten by its own detour", () => {
+  for (const { a, b, km } of LEGS) assert.ok(findRoute(a, b).km <= km);
+});
