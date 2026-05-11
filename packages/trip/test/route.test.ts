@@ -14,3 +14,8 @@ test("staying at one station is a route of zero kilometres", () => {
   assert.deepEqual(findRoute("bari", "bari"), { legs: [], stops: ["bari"], km: 0 });
 });
 
+test("every pair of stations is connected, at the same distance both ways", () => {
+  const ids = Object.keys(STATIONS) as StationId[];
+  for (const a of ids) for (const b of ids) assert.equal(findRoute(a, b).km, findRoute(b, a).km);
+});
+
