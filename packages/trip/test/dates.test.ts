@@ -7,3 +7,7 @@ test("crosses months, years and daylight saving", () => {
   assert.equal(addDays("2027-03-27", 2), "2027-03-29");
 });
 
+test("rejects dates that do not exist", () => {
+  assert.ok(isDay("2028-02-29"));
+  for (const value of ["2027-02-29", "2027-13-01", "27-01-01", null]) assert.ok(!isDay(value));
+});
