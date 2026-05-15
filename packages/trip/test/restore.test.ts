@@ -18,3 +18,7 @@ test("replaces each invalid field and keeps the rest", () => {
   });
 });
 
+test("does not trust inherited property names", () => {
+  assert.equal(restore('{"car":"constructor","from":"toString"}', TODAY).car, "lepre");
+});
+
