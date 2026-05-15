@@ -9,3 +9,12 @@ test("round-trips a valid trip", () => {
   assert.deepEqual(restore(JSON.stringify(trip), TODAY), trip);
 });
 
+test("replaces each invalid field and keeps the rest", () => {
+  const saved = { from: "atlantis", to: "bari", hour: 99, days: 2.5, extras: ["seat", "seat", "jet"], paint: "red" };
+  assert.deepEqual(restore(JSON.stringify(saved), TODAY), {
+    ...defaults(TODAY),
+    to: "bari",
+    extras: ["seat"],
+  });
+});
+
