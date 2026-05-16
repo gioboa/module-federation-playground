@@ -26,3 +26,8 @@ test("survives text that is not a trip", () => {
   for (const text of [null, "", "{", "null", "7", "[]"]) assert.deepEqual(restore(text, TODAY), defaults(TODAY));
 });
 
+test("drops the ticket of a pickup in the past", () => {
+  const trip = restore(JSON.stringify({ day: "2026-12-01", ticket: "ABCD-2345" }), TODAY);
+  assert.equal(trip.day, "2026-12-30");
+  assert.equal(trip.ticket, null);
+});
