@@ -22,3 +22,7 @@ test("does not trust inherited property names", () => {
   assert.equal(restore('{"car":"constructor","from":"toString"}', TODAY).car, "lepre");
 });
 
+test("survives text that is not a trip", () => {
+  for (const text of [null, "", "{", "null", "7", "[]"]) assert.deepEqual(restore(text, TODAY), defaults(TODAY));
+});
+
