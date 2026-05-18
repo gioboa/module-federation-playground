@@ -16,3 +16,10 @@ test("a quiet round trip costs the rental less a fifth", () => {
   assert.equal(quote(trip).total, Math.round(3900 * 0.8));
 });
 
+test("the total is the sum of its lines, in whole cents", () => {
+  const { lines, total } = quote({ ...trip, to: "bari", days: 11, hour: 17, extras: ["seat", "cover"] });
+  assert.equal(total, lines.reduce((sum, line) => sum + line.amount, 0));
+  assert.ok(lines.every((line) => Number.isInteger(line.amount)));
+  assert.equal(lines.length, 6);
+});
+
