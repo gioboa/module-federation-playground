@@ -23,3 +23,7 @@ test("the total is the sum of its lines, in whole cents", () => {
   assert.equal(lines.length, 6);
 });
 
+test("one-way trips pay by distance", () => {
+  assert.equal(quote({ ...trip, to: "roma" }).total - quote(trip).total, 595 * 12);
+});
+
