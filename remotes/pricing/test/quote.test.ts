@@ -32,3 +32,9 @@ test("weekday demand peaks in the morning and the evening", () => {
   assert.ok(at(8) > at(12) && at(18) > at(13) && at(3) === -0.2);
 });
 
+test("quotes every hour of the day", () => {
+  const prices = quoteByHour(trip);
+  assert.equal(prices.length, 24);
+  assert.equal(prices[2], quote(trip).total);
+});
+
