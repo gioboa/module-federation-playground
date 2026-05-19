@@ -27,3 +27,8 @@ test("one-way trips pay by distance", () => {
   assert.equal(quote({ ...trip, to: "roma" }).total - quote(trip).total, 595 * 12);
 });
 
+test("weekday demand peaks in the morning and the evening", () => {
+  const at = (hour: number) => demandAt({ day: trip.day, hour });
+  assert.ok(at(8) > at(12) && at(18) > at(13) && at(3) === -0.2);
+});
+
