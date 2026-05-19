@@ -1,0 +1,19 @@
+{
+  "name": "@casello/map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@casello/trip": "workspace:*"
+  },
+  "devDependencies": {
+    "@module-federation/vite": "^1.26.3",
+    "elm": "^0.19.3-0",
+    "vite": "catalog:",
+    "vite-plugin-elm": "^4.2.0"
+  }
+}
