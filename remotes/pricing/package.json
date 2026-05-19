@@ -1,0 +1,17 @@
+{
+  "name": "@casello/pricing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite & CANARY=1 vite; wait",
+    "build": "vite build && CANARY=1 vite build",
+    "preview": "vite preview & CANARY=1 vite preview; wait"
+  },
+  "dependencies": {
+    "@casello/trip": "workspace:*"
+  },
+  "devDependencies": {
+    "@module-federation/vite": "^1.26.3",
+    "vite": "^7.3.8"
+  }
+}
