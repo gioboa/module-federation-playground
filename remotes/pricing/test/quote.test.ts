@@ -38,3 +38,7 @@ test("quotes every hour of the day", () => {
   assert.equal(prices[2], quote(trip).total);
 });
 
+test("the green rule only applies to electric cars", () => {
+  assert.equal(quote({ ...trip, car: "ghiro" }, [rental, green]).total, 2900 - 435);
+  assert.equal(quote(trip, [rental, green]).total, 3900);
+});
