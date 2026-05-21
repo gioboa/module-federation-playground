@@ -1,0 +1,27 @@
+.map {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 32px;
+  border-radius: 14px;
+  outline: 3px solid #fff;
+  outline-offset: -10px;
+  background: #00694a;
+  color: #fff;
+}
+.map-panel {
+  display: grid;
+  gap: 22px;
+}
+.map h1 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+.map p {
+  margin: 0;
+  line-height: 1.4;
+}
+
