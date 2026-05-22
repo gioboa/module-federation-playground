@@ -117,3 +117,69 @@
   stroke-width: 3;
 }
 
+/* Stations */
+.map-station {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transform: translate(-50%, -17px);
+}
+.map-station i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 6px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: #00694a;
+  font-style: normal;
+}
+.map-station:hover i {
+  background: #fff;
+}
+.map-end i {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  border: 3px solid #14211b;
+  background: #f7c600;
+  color: #14211b;
+  font-weight: 800;
+}
+.map-station span {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #00694ad9;
+}
+.map-station .map-role {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.map :focus-visible {
+  outline: 3px solid #f7c600;
+  outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .map {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 26px 20px;
+  }
+  .map-area {
+    font-size: 13px;
+  }
+}
