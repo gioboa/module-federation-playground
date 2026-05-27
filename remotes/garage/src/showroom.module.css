@@ -37,3 +37,43 @@
   margin: 0;
 }
 
+/* Name and specs, on a yellow plate */
+.title {
+  justify-self: start;
+  align-self: start;
+  padding: 14px 20px;
+  border-radius: 10px;
+  background: #f7c600;
+}
+.title h1 {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 0.95;
+}
+.title p {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.specs {
+  display: grid;
+  align-self: start;
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: #fff;
+}
+.specs div {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding: 7px 0;
+}
+.specs div + div {
+  border-top: 1px solid #14211b26;
+}
+.specs dd {
+  margin: 0;
+  font-weight: 700;
+}
+
