@@ -101,3 +101,81 @@
   outline-offset: 2px;
 }
 
+/* Fleet */
+.cars {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(8, minmax(104px, 1fr));
+  gap: 6px;
+  padding: 4px;
+  margin: 0 -4px -4px;
+  overflow-x: auto;
+}
+.cars button {
+  display: grid;
+  justify-items: start;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.cars strong {
+  font-size: 18px;
+}
+.cars svg {
+  width: 100%;
+  fill: #5d6b64;
+}
+.cars circle {
+  fill: #14211b;
+  stroke: #fff;
+  stroke-width: 0.07;
+}
+.cars button[aria-checked="true"] {
+  background: #14211b;
+  color: #fff;
+}
+.cars button[aria-checked="true"] svg {
+  fill: #f7c600;
+}
+.cars button[aria-checked="true"] circle {
+  fill: #fff;
+  stroke: #14211b;
+}
+
+@media (max-width: 720px) {
+  .showroom {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 16px;
+  }
+  .stage,
+  .fallback {
+    position: relative;
+    grid-row: 2;
+    width: calc(100% + 32px);
+    height: 300px;
+    margin: -8px -16px;
+  }
+  .specs {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+  }
+  .specs div {
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .specs div:nth-child(2) {
+    border-top: 0;
+  }
+  .paints {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 0;
+  }
+}
