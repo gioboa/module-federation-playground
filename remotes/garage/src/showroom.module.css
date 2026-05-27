@@ -77,3 +77,27 @@
   font-weight: 700;
 }
 
+/* Paint */
+.paints {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  justify-self: center;
+  margin-top: 330px;
+  padding: 8px;
+  border-radius: 30px;
+  background: #fff;
+}
+.paints button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #14211b59;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.paints button[aria-checked="true"] {
+  outline: 3px solid #14211b;
+  outline-offset: 2px;
+}
+
