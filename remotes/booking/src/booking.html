@@ -1,0 +1,117 @@
+<section class="booking" x-data="booking">
+  <div class="booking-when">
+    <h1>When?</h1>
+
+    <div class="booking-days" role="radiogroup" aria-label="Pickup day">
+      <template x-for="item in days" :key="item.day">
+        <button
+          type="button"
+          role="radio"
+          :aria-checked="plan.day === item.day"
+          :class="{ 'booking-weekend': item.weekend }"
+          @click="change({ day: item.day })"
+        >
+          <span x-text="item.weekday"></span>
+          <strong x-text="item.date"></strong>
+          <span x-text="item.month"></span>
+        </button>
+      </template>
+    </div>
+
+    <div class="booking-head">
+      <p>
+        <strong x-text="formatHour(shownHour)"></strong>
+        <span x-show="prices.length" x-text="formatMoney(prices[shownHour] ?? 0) + ' in total'"></span>
+      </p>
+      <button
+        type="button"
+        x-show="prices.length"
+        @click="change({ hour: cheapest })"
+        x-text="`Cheapest: ${formatHour(cheapest)}, ${formatRounded(prices[cheapest] ?? 0)}`"
+      ></button>
+    </div>
+
+    <div class="booking-hours" role="radiogroup" aria-label="Pickup hour" @pointerleave="hovered = null">
+      <template x-for="hour in hours" :key="hour">
+        <button
+          type="button"
+          role="radio"
+          :aria-checked="plan.hour === hour"
+          :aria-label="hourLabel(hour)"
+          @pointerenter="hovered = hour"
+          @focus="hovered = hour"
+          @blur="hovered = null"
+          @click="change({ hour })"
+        >
+          <i :style="{ height: barHeight(hour) }"></i>
+          <span :class="{ 'booking-minor': hour % 6 }" x-text="hour"></span>
+        </button>
+      </template>
+    </div>
+
+    <label class="booking-length">
+      <span>
+        <strong x-text="plan.days + (plan.days === 1 ? ' day' : ' days')"></strong>
+        back on <span x-text="returnDay"></span>
+      </span>
+      <input
+        type="range"
+        min="1"
+        :max="maxDays"
+        :value="plan.days"
+        aria-label="Days"
+        @input="change({ days: Number($el.value) })"
+      />
+    </label>
+  </div>
+
+  <div class="booking-ticket">
+    <ul>
+      <template x-for="extra in extras" :key="extra.id">
+        <li>
+          <label>
+            <input type="checkbox" :checked="plan.extras.includes(extra.id)" @change="toggle(extra.id)" />
+            <span><strong x-text="extra.name"></strong> <span x-text="extra.detail"></span></span>
+            <span x-text="formatMoney(extra.rate) + ' a day'"></span>
+          </label>
+        </li>
+      </template>
+    </ul>
+
+    <template x-if="pricing === 'ready'">
+      <table>
+        <caption>
+          Your price
+          <template x-if="canary"><span>next release</span></template>
+        </caption>
+        <tbody>
+          <template x-for="line in quote.lines" :key="line.label">
+            <tr>
+              <th scope="row" x-text="line.label"></th>
+              <td x-text="formatMoney(line.amount)"></td>
+            </tr>
+          </template>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">Total</th>
+            <td x-text="formatMoney(quote.total)"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </template>
+    <template x-if="pricing === 'loading'">
+      <p>Working out the price.</p>
+    </template>
+    <template x-if="pricing === 'failed'">
+      <p role="alert">
+        Prices are not available right now. You can still choose your dates, then reload to see the total.
+      </p>
+    </template>
+
+    <button type="button" x-show="!plan.ticket" :disabled="pricing !== 'ready'" @click="confirm">
+      Take the ticket
+    </button>
+    <a href="#key" x-show="plan.ticket">Booked. Open your key</a>
+  </div>
+</section>
