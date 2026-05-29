@@ -28,3 +28,32 @@
   cursor: pointer;
 }
 
+/* Pickup day */
+.booking-days {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(48px, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: -4px;
+  overflow-x: auto;
+}
+.booking-days button {
+  display: grid;
+  justify-items: center;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 6px;
+  background: #e4e7e2;
+}
+.booking-days .booking-weekend {
+  background: #cfd6cf;
+}
+.booking-days strong {
+  font-size: 22px;
+  line-height: 1.15;
+}
+.booking-days button[aria-checked="true"] {
+  background: #14211b;
+  color: #fff;
+}
+
