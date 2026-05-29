@@ -57,3 +57,56 @@
   color: #fff;
 }
 
+/* Pickup hour */
+.booking-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.booking-head strong,
+.booking-length strong {
+  margin-right: 8px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.booking-head button {
+  padding: 7px 12px;
+  border: 2px solid #00694a;
+  border-radius: 6px;
+  background: none;
+  color: #00543a;
+  font-weight: 700;
+}
+.booking-hours {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+}
+.booking-hours button {
+  display: grid;
+  grid-template-rows: 130px 22px;
+  align-items: end;
+  justify-items: center;
+  padding: 0 1px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+.booking-hours i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: #5fa98a;
+  transition: height 0.35s;
+}
+.booking-hours button:hover i {
+  background: #00694a;
+}
+.booking-hours button[aria-checked="true"] i {
+  background: #14211b;
+}
+.booking-hours button[aria-checked="true"] span {
+  font-weight: 800;
+}
+
