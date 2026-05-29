@@ -1,0 +1,30 @@
+.booking {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 20px;
+}
+.booking-when,
+.booking-ticket {
+  display: grid;
+  gap: 26px;
+  align-content: start;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+}
+.booking h1 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+.booking p {
+  margin: 0;
+  line-height: 1.4;
+}
+.booking button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
