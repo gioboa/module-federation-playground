@@ -122,3 +122,96 @@
   accent-color: #00694a;
 }
 
+/* Extras, price and confirmation */
+.booking-ticket {
+  background: #f7c600;
+}
+.booking ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.booking li label {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #14211b26;
+  cursor: pointer;
+}
+.booking li input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #00694a;
+}
+.booking li strong {
+  display: block;
+}
+.booking table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.booking caption {
+  padding-bottom: 8px;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: left;
+}
+.booking caption span {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #14211b;
+  color: #fff;
+  font-size: 14px;
+}
+.booking th,
+.booking td {
+  padding: 7px 0;
+  font-weight: 500;
+  text-align: left;
+}
+.booking td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.booking tfoot th,
+.booking tfoot td {
+  padding-top: 12px;
+  border-top: 3px dashed #14211b;
+  font-size: 26px;
+  font-weight: 800;
+}
+.booking-ticket > button,
+.booking-ticket > a {
+  padding: 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #14211b;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+.booking-ticket > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 960px) {
+  .booking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booking-when,
+  .booking-ticket {
+    padding: 22px 18px;
+  }
+}
+@media (max-width: 640px) {
+  .booking-hours button:not([aria-checked="true"]) .booking-minor {
+    visibility: hidden;
+  }
+}
