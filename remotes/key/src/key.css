@@ -122,3 +122,29 @@ button span {
   position: relative;
 }
 
+/* Nothing booked */
+.empty {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  padding: 28px;
+  border-radius: 14px;
+  background: #fff;
+}
+.empty a {
+  padding: 13px 18px;
+  border-radius: 8px;
+  background: #14211b;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid #f7c600;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fob[data-unlocked] .lamp {
+    animation: none;
+  }
+}
