@@ -53,3 +53,72 @@ dd strong {
   text-align: center;
 }
 
+/* The key */
+.fob {
+  display: grid;
+  gap: 22px;
+  align-content: center;
+  justify-items: center;
+  padding: 28px;
+  border-radius: 14px;
+  background: #14211b;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+.car {
+  width: 100%;
+  max-width: 460px;
+  overflow: visible;
+}
+.lamp {
+  fill: #ffffff59;
+}
+.tail {
+  fill: #c8321f;
+}
+.fob[data-unlocked] .lamp {
+  animation: blink 0.35s 4 alternate;
+  fill: #ffb300;
+}
+@keyframes blink {
+  from {
+    fill: #ffb300;
+  }
+  to {
+    fill: #ffffff59;
+  }
+}
+button {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 20px;
+  overflow: hidden;
+  border: 3px solid #f7c600;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button::before {
+  position: absolute;
+  inset: 0;
+  background: #00694a;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+button[data-holding]::before {
+  transform: none;
+  transition: transform var(--hold) linear;
+}
+button span {
+  position: relative;
+}
+
