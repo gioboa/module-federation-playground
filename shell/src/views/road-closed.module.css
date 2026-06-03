@@ -1,0 +1,42 @@
+.closed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  padding: 32px;
+  border-radius: 14px;
+  background: #fff;
+}
+.closed svg {
+  width: 150px;
+}
+.closed circle {
+  fill: #b8261b;
+}
+.closed rect {
+  fill: #fff;
+}
+.closed div {
+  max-width: 420px;
+}
+.closed h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.closed p {
+  margin: 12px 0 20px;
+}
+.closed button {
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
