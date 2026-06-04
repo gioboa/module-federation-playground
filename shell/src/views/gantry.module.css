@@ -1,0 +1,74 @@
+.gantry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 24px 0;
+}
+.logo {
+  display: grid;
+  place-items: center;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.gantry nav {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.gantry nav a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 8px;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  outline: 4px solid var(--green);
+  outline-offset: -1px;
+  background: var(--green);
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.gantry nav a:hover {
+  background: #00543a;
+}
+.gantry nav a:focus-visible {
+  outline-color: var(--ink);
+}
+.gantry svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+}
+.gantry nav a[aria-current] {
+  background: #fff;
+  color: #00543a;
+}
+@media (max-width: 720px) {
+  .gantry {
+    padding: 10px 10px 0;
+  }
+  .logo {
+    width: 100%;
+    padding: 8px;
+  }
+  .gantry nav a {
+    font-size: 18px;
+  }
+  .gantry svg {
+    display: none;
+  }
+}
