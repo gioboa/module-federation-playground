@@ -14,3 +14,12 @@ test("loads each remote when its view opens", async ({ page }) => {
   expect(loaded("garage")).toBe(false);
 });
 
+test("fetches a remote on hover, before the click", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
+  const request = page.waitForRequest((request) => request.url().startsWith(origin("booking")));
+  await page.getByRole("link", { name: "Dates" }).hover();
+  await request;
+  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
+});
+
