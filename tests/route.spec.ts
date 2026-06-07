@@ -19,3 +19,11 @@ test("drops the return fee for a round trip", async ({ page }) => {
   expect(await price(page)).toBeLessThan(oneWay);
 });
 
+test("works from the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radio", { name: /Return/ }).focus();
+  await page.keyboard.press("Enter");
+  await station(page, "Bari").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("complementary")).toContainText("Milano to Bari");
+});
