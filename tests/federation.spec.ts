@@ -30,3 +30,13 @@ test("runs the garage in the shell's copy of Mithril", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Falco" })).toBeVisible();
 });
 
+test("keeps one trip across five apps", async ({ page }) => {
+  await page.goto("/#car");
+  await page.getByRole("radio", { name: /Cervo/ }).click();
+  const summary = page.getByRole("complementary", { name: "Your trip" });
+  await expect(summary).toContainText("Cervo");
+  await page.getByRole("link", { name: "Dates", exact: true }).click();
+  await expect(page.getByRole("rowheader", { name: "Cervo, 3 days" })).toBeVisible();
+  await page.getByRole("button", { name: "Take the ticket" }).click();
+  await expect(page.locator("main")).toContainText("Cervo");
+});
