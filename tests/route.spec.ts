@@ -10,3 +10,12 @@ test("plans a route by choosing two stations", async ({ page }) => {
   await expect(page.locator("main")).toContainText("760 km");
 });
 
+test("drops the return fee for a round trip", async ({ page }) => {
+  await page.goto("/");
+  const oneWay = await price(page);
+  await station(page, "Roma").click();
+  await station(page, "Roma").click();
+  await expect(page.locator("main")).toContainText("no return fee");
+  expect(await price(page)).toBeLessThan(oneWay);
+});
+
