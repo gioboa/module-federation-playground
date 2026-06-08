@@ -28,3 +28,12 @@ test("draws every car of the fleet", async ({ page }) => {
   expect(pictures.size).toBe(8);
 });
 
+test("paints the car", async ({ page }) => {
+  await page.goto("/#car");
+  await page.getByRole("radio", { name: "Lago" }).click();
+  await expect(page.getByRole("radio", { name: "Lago" })).toBeChecked();
+  // Another car arrives in its own colour.
+  await page.getByRole("radio", { name: /Ghiro/ }).click();
+  await expect(page.getByRole("radio", { name: "Sole" })).toBeChecked();
+});
+
