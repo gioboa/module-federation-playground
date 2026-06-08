@@ -37,3 +37,15 @@ test("paints the car", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Sole" })).toBeChecked();
 });
 
+test("turns the car by dragging", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const canvas = await stage(page);
+  await page.waitForTimeout(800);
+  const before = await canvas.screenshot();
+  await page.mouse.move(300, 420);
+  await page.mouse.down();
+  await page.mouse.move(420, 420, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
+});
