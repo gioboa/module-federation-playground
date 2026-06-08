@@ -10,3 +10,18 @@ test("shows the same total in Alpine and in Mithril", async ({ page }) => {
   await expect(row).toContainText((shell + 42).toFixed(2));
 });
 
+test("finds the cheapest hour", async ({ page }) => {
+  await page.goto("/#dates");
+  const before = await price(page);
+  await page.getByRole("button", { name: /^Cheapest/ }).click();
+  await expect.poll(() => price(page)).toBeLessThan(before);
+  const cheapest = await price(page);
+  const labels = await page
+    .getByRole("radiogroup", { name: "Pickup hour" })
+    .getByRole("radio")
+    .evaluateAll((bars) => bars.map((bar) => bar.getAttribute("aria-label")!));
+  expect(labels).toHaveLength(24);
+  const prices = labels.map((label) => Number(label.split("€")[1].replace(",", "")));
+  expect(Math.min(...prices)).toBe(cheapest);
+});
+
