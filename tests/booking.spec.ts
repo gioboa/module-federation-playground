@@ -32,3 +32,13 @@ test("changes the length of the rental", async ({ page }) => {
   await expect(page.getByRole("rowheader", { name: "10 days, -20%" })).toBeVisible();
 });
 
+test("keeps the trip after a reload", async ({ page }) => {
+  await page.goto("/#dates");
+  await page.getByRole("radiogroup", { name: "Pickup day" }).getByRole("radio").nth(5).click();
+  await page.getByRole("radio", { name: /^17:00/ }).click();
+  const total = await price(page);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: /^17:00/ })).toBeChecked();
+  expect(await price(page)).toBe(total);
+});
+
