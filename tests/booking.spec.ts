@@ -25,3 +25,10 @@ test("finds the cheapest hour", async ({ page }) => {
   expect(Math.min(...prices)).toBe(cheapest);
 });
 
+test("changes the length of the rental", async ({ page }) => {
+  await page.goto("/#dates");
+  await page.getByRole("slider", { name: "Days" }).fill("10");
+  await expect(page.getByRole("rowheader", { name: "Lepre, 10 days" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "10 days, -20%" })).toBeVisible();
+});
+
