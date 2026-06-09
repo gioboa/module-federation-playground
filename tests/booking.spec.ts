@@ -42,3 +42,11 @@ test("keeps the trip after a reload", async ({ page }) => {
   expect(await price(page)).toBe(total);
 });
 
+test("ignores a saved trip that was tampered with", async ({ page }) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem("casello:trip", '{"from":"<img>","car":"__proto__","days":1e9,"ticket":"<b>"}'),
+  );
+  await page.goto("/#key");
+  await expect(page.getByRole("heading", { name: "No ticket yet" })).toBeVisible();
+  await expect(page.getByRole("complementary")).toContainText("Milano to Roma");
+});
