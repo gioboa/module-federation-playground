@@ -6,3 +6,19 @@ test("prints a ticket with a barcode", async ({ page }) => {
   await expect(page.locator("main")).toContainText("Lepre");
 });
 
+test("unlocks after a long press only", async ({ page }) => {
+  await book(page);
+  const status = page.locator("main").getByRole("status");
+  const box = (await page.getByRole("button", { name: "Hold to unlock" }).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  await page.mouse.up();
+  await page.waitForTimeout(900);
+  await expect(status).toHaveText("Locked");
+  await page.mouse.down();
+  await expect(status).toHaveText("Unlocked. Have a good trip");
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Hold to lock" })).toBeVisible();
+});
+
