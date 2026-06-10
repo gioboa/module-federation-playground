@@ -22,3 +22,11 @@ test("unlocks after a long press only", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Hold to lock" })).toBeVisible();
 });
 
+test("unlocks from the keyboard", async ({ page }) => {
+  await book(page);
+  await page.getByRole("button", { name: "Hold to unlock" }).focus();
+  await page.keyboard.down("Space");
+  await expect(page.locator("main").getByRole("status")).toHaveText(/^Unlocked/);
+  await page.keyboard.up("Space");
+});
+
