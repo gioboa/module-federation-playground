@@ -23,3 +23,13 @@ for (const { app, exit, sign, heading } of [
   });
 }
 
+test("plans without prices while pricing is down", async ({ page, problems }) => {
+  await outage(page, "pricing");
+  await page.goto("/#dates");
+  await expect(page.getByRole("alert")).toContainText("Prices are not available");
+  await expect(total(page)).toHaveText("Price unavailable");
+  await expect(page.getByRole("button", { name: "Take the ticket" })).toBeDisabled();
+  await page.getByRole("radio", { name: "18:00" }).click();
+  await expect(page.getByRole("complementary")).toContainText("18:00");
+  problems.length = 0;
+});
