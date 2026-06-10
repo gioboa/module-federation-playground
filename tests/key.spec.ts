@@ -30,3 +30,10 @@ test("unlocks from the keyboard", async ({ page }) => {
   await page.keyboard.up("Space");
 });
 
+test("cancels the ticket when the trip changes", async ({ page }) => {
+  await book(page);
+  await page.getByRole("link", { name: "Car", exact: true }).click();
+  await page.getByRole("radio", { name: /Volpe/ }).click();
+  await page.getByRole("link", { name: "Key", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "No ticket yet" })).toBeVisible();
+});
