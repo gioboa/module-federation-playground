@@ -35,3 +35,23 @@ To use the published plugin instead, remove `overrides` from [`pnpm-workspace.ya
 
 They share one trip through [`@casello/trip`](packages/trip/src/store.ts). The shell provides it as a singleton and remotes consume it with `import: false`, because two copies would be two bookings.
 
+## Things to try
+
+**Change the pickup hour, then look at the car.** The sky follows the booking, and the headlights come on after dark. The cars have no model files: the garage builds them from the dimensions in [`packages/trip/src/cars`](packages/trip/src/cars).
+
+![A grand tourer at nine in the evening](docs/garage-night.png)
+
+**Find a cheaper hour.** The bars are quotes from the Pricing remote, which also calculates the total in the shell.
+
+![Pickup hours with their prices, extras and the total](docs/dates.png)
+
+**Switch to the next price list.** The checkbox under each view moves Pricing to its canary release after a reload. A small [runtime plugin](canary-plugin.ts) changes the entry in both hosts, so the shell and Booking always show the same price.
+
+**Take the ticket.** Its barcode is real Code 39. Hold the button to unlock the car.
+
+![A ticket with its barcode, next to the unlocked car](docs/key.png)
+
+**Stop a remote.** Its exit closes and the rest of the site keeps working. The trip is kept, and **Try again** reopens the exit once the remote is back.
+
+![The garage is closed while the other exits work](docs/outage.png)
+
