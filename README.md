@@ -55,3 +55,15 @@ They share one trip through [`@casello/trip`](packages/trip/src/store.ts). The s
 
 ![The garage is closed while the other exits work](docs/outage.png)
 
+## Tests
+
+```sh
+pnpm test            # unit tests, then production builds in Chromium
+pnpm test:dev        # the same browser tests on the dev servers
+pnpm test:browsers   # adds Firefox and WebKit
+pnpm typecheck
+pnpm screenshots     # refreshes docs/, after pnpm build
+```
+
+Run `pnpm exec playwright install` first if you have no Playwright browsers. The tests follow a trip through all the apps, compare prices between the two hosts, swap releases and cut off each remote in turn. Tests that need WebGL 2 are skipped where the browser has none.
+
