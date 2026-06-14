@@ -67,3 +67,8 @@ pnpm screenshots     # refreshes docs/, after pnpm build
 
 Run `pnpm exec playwright install` first if you have no Playwright browsers. The tests follow a trip through all the apps, compare prices between the two hosts, swap releases and cut off each remote in turn. Tests that need WebGL 2 are skipped where the browser has none.
 
+## On a phone
+
+<img src="docs/phone.png" alt="The garage at phone width" width="300">
+
+Prices and cars are invented, and distances are approximate.
