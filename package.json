@@ -1,5 +1,5 @@
 {
-  "name": "casello",
+  "name": "passaggio",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.28.8",
@@ -8,9 +8,9 @@
     "build": "pnpm -r build",
     "preview": "pnpm -r --parallel --stream preview",
     "typecheck": "tsc -p tsconfig.json",
-    "test:unit": "node --test packages/trip/test/*.test.ts remotes/pricing/test/*.test.ts",
+    "test:unit": "node --test packages/ride/test/*.test.ts remotes/pricing/test/*.test.ts",
     "test": "pnpm test:unit && pnpm build && playwright test",
-    "test:dev": "CASELLO_DEV=1 playwright test",
+    "test:dev": "PASSAGGIO_DEV=1 playwright test",
     "test:browsers": "pnpm build && ALL_BROWSERS=1 playwright test",
     "screenshots": "SCREENSHOTS=1 playwright test screenshots"
   },

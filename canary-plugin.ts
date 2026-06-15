@@ -1,15 +1,15 @@
 import type { ModuleFederationRuntimePlugin } from "@module-federation/runtime";
 
-const FLAG = "casello:canary";
+const FLAG = "passaggio:canary";
 
 /**
  * Runtime plugin that points "pricing" at its next release. The shell and the
- * booking remote both load pricing, each from its own federation instance, so
+ * panel both load pricing, each from its own federation instance, so
  * both use this plugin and always agree on the price.
  */
 export default function canary(): ModuleFederationRuntimePlugin {
   return {
-    name: "casello-canary",
+    name: "passaggio-canary",
     // Runs for every remote, including those registered after the start.
     beforeRegisterRemote(args) {
       const { remote } = args;

@@ -4,8 +4,8 @@ export const PORTS = {
   garage: 5301,
   map: 5302,
   pricing: 5303,
-  booking: 5304,
-  key: 5305,
+  panel: 5304,
+  receipt: 5305,
   canary: 5306,
 } as const;
 
@@ -21,19 +21,19 @@ export const pricing = esm("pricing", `${origin("pricing")}/mf-manifest.json`);
 
 export const remotes = {
   garage: esm("garage", `${origin("garage")}/remoteEntry.js`),
-  map: esm("map", `${origin("map")}/motorway/mf-manifest.json`),
-  booking: esm("booking", `${origin("booking")}/mf-manifest.json`),
+  map: esm("map", `${origin("map")}/city/mf-manifest.json`),
+  panel: esm("panel", `${origin("panel")}/mf-manifest.json`),
   pricing,
-  casello_key: {
+  passaggio_receipt: {
     type: "var",
-    name: "casello_key",
-    entry: `${origin("key")}/remoteEntry.js`,
-    entryGlobalName: "casello_key",
+    name: "passaggio_receipt",
+    entry: `${origin("receipt")}/remoteEntry.js`,
+    entryGlobalName: "passaggio_receipt",
   },
 };
 
-/** The trip store is state: a second copy would be a second booking. */
-export const hostOnly = { "@casello/trip": { singleton: true, import: false } } as const;
+/** The ride store is state: a second copy would be a second ride. */
+export const hostOnly = { "@passaggio/ride": { singleton: true, import: false } } as const;
 
 /** Remotes have no index.html, so the bundler needs an entry to start from. */
 export function remoteBuild(input: string) {

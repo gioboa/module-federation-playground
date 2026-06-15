@@ -1,5 +1,5 @@
 {
-  "name": "@casello/pricing",
+  "name": "@passaggio/pricing",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "preview": "vite preview & CANARY=1 vite preview; wait"
   },
   "dependencies": {
-    "@casello/trip": "workspace:*"
+    "@passaggio/ride": "workspace:*"
   },
   "devDependencies": {
     "@module-federation/vite": "^1.26.3",

@@ -1,17 +1,17 @@
 import { defineConfig } from "@playwright/test";
 import { origin } from "./federation.ts";
 
-const dev = Boolean(process.env.CASELLO_DEV);
+const dev = Boolean(process.env.PASSAGGIO_DEV);
 const browsers = process.env.ALL_BROWSERS ? (["chromium", "firefox", "webkit"] as const) : (["chromium"] as const);
 
 /** Each workspace with the URLs that tell it is up. Pricing serves two releases. */
 const servers = [
   ["shell", origin("shell")],
   ["garage", `${origin("garage")}/remoteEntry.js`],
-  ["map", `${origin("map")}/motorway/mf-manifest.json`],
+  ["map", `${origin("map")}/city/mf-manifest.json`],
   ["pricing", `${origin("canary")}/mf-manifest.json`],
-  ["booking", `${origin("booking")}/mf-manifest.json`],
-  ["key", `${origin("key")}/remoteEntry.js`],
+  ["panel", `${origin("panel")}/mf-manifest.json`],
+  ["receipt", `${origin("receipt")}/remoteEntry.js`],
 ];
 
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
   },
   projects: browsers.map((browserName) => ({ name: browserName, use: { browserName } })),
   webServer: servers.map(([name, url]) => ({
-    command: `pnpm --filter @casello/${name} ${dev ? "dev" : "preview"}`,
+    command: `pnpm --filter @passaggio/${name} ${dev ? "dev" : "preview"}`,
     url,
     reuseExistingServer: !process.env.CI,
   })),

@@ -1,4 +1,4 @@
-const FLAG = "casello:canary";
+const FLAG = "passaggio:canary";
 
 export function isCanary() {
   try {

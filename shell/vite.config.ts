@@ -18,7 +18,7 @@ export default defineConfig({
       shareStrategy: "loaded-first",
       runtimePlugins: [fileURLToPath(new URL("../canary-plugin.ts", import.meta.url))],
       shared: {
-        "@casello/trip": { singleton: true },
+        "@passaggio/ride": { singleton: true },
         mithril: { singleton: true },
       },
     }),
