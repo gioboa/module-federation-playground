@@ -1,22 +1,16 @@
-import { fromDay, type Trip } from "@casello/trip";
 import type { Rule } from "./line.ts";
 
-const peak = (hour: number, at: number, width: number) => Math.exp(-(((hour - at) / width) ** 2));
-
-/** How busy the desks are, as a change to the rental price: -0.2 to about 0.4. */
-export function demandAt({ day, hour }: Pick<Trip, "day" | "hour">) {
-  const weekday = fromDay(day).getDay();
-  const weekend = weekday === 0 || weekday === 6;
-  const rush = weekend ? peak(hour, 11, 3.5) * 0.4 : peak(hour, 8, 2) * 0.35 + peak(hour, 18, 2.5) * 0.45;
-  const friday = weekday === 5 && hour >= 14 ? 0.12 : 0;
-  return Math.round((rush + friday - 0.2) * 100) / 100;
+/** Extra charged by local hour: commuters by day, bars by night. */
+export function demandAt(at: number) {
+  const date = new Date(at);
+  const hour = date.getHours();
+  const weekend = date.getDay() % 6 === 0;
+  if (!weekend && ((hour >= 7 && hour < 10) || (hour >= 17 && hour < 20))) return 0.25;
+  if (hour >= 22 || hour < 4) return 0.4;
+  return 0;
 }
 
-export const demand: Rule = (trip, subtotal) => {
-  const change = demandAt(trip);
-  if (!change) return;
-  return {
-    label: change > 0 ? `Busy hour, +${Math.round(change * 100)}%` : `Quiet hour, ${Math.round(change * 100)}%`,
-    amount: Math.round(subtotal * change),
-  };
+export const demand: Rule = ({ at }, subtotal) => {
+  const extra = demandAt(at);
+  return extra ? { label: `Busy now, +${extra * 100}%`, amount: Math.round(subtotal * extra) } : undefined;
 };
