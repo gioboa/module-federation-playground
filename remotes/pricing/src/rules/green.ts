@@ -1,8 +1,6 @@
-import { FLEET } from "@casello/trip";
+import { KINDS } from "@passaggio/ride";
 import type { Rule } from "./line.ts";
 
-/** Canary only: an electric car pays less. */
-export const green: Rule = ({ car }, subtotal) =>
-  FLEET[car].power === "Electric"
-    ? { label: "Electric, -15%", amount: -Math.round(subtotal * 0.15) }
-    : undefined;
+/** Canary only: electric rides cost less. */
+export const green: Rule = ({ kind }, subtotal) =>
+  KINDS[kind].electric ? { label: "Electric, -20%", amount: -Math.round(subtotal * 0.2) } : undefined;
