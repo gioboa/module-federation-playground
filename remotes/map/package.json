@@ -1,5 +1,5 @@
 {
-  "name": "@casello/map",
+  "name": "@passaggio/map",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@casello/trip": "workspace:*"
+    "@passaggio/ride": "workspace:*"
   },
   "devDependencies": {
     "@module-federation/vite": "^1.26.3",

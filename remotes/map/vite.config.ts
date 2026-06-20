@@ -7,7 +7,7 @@ const server = serve("map");
 
 // Served from a subpath with a hashed entry, as behind a CDN prefix.
 export default defineConfig(({ command }) => ({
-  base: `${server.origin}/motorway/`,
+  base: `${server.origin}/city/`,
   server,
   preview: server,
   build: remoteBuild("src/mount.ts"),
