@@ -3,9 +3,9 @@ declare module "*.elm" {
     Main: {
       init(options: { node: HTMLElement; flags: unknown }): {
         ports: {
-          tripChanged: { send(trip: unknown): void };
+          rideChanged: { send(ride: unknown): void };
           stop: { send(value: null): void };
-          choose: { subscribe(listener: (choice: { end: "from" | "to"; station: string }) => void): void };
+          tapped: { subscribe(listener: (junction: number) => void): void };
         };
       };
     };

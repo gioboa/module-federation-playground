@@ -1,13 +1,8 @@
-import { findRoute, isStation, LEGS, STATIONS, trip, type Mount } from "@casello/trip";
+import { HEIGHT, isJunction, JUNCTIONS, PLACES, ride, STREETS, WIDTH, type Mount } from "@passaggio/ride";
 import "./map.css";
 import { Elm } from "./Main.elm";
-
-/** The part of the trip that the map draws. Routing stays in the shared package. */
-function view() {
-  const { from, to, paint } = trip.get();
-  const { legs, stops, km } = findRoute(from, to);
-  return { from, to, paint, km, legs, stops };
-}
+import { blocks, outskirts, park, river } from "./scenery.ts";
+import { view } from "./view.ts";
 
 export const mount: Mount = (element) => {
   // Elm replaces the node it is given, so it gets one of its own.
@@ -15,17 +10,28 @@ export const mount: Mount = (element) => {
   const app = Elm.Main.init({
     node,
     flags: {
-      stations: Object.values(STATIONS),
-      legs: LEGS,
-      trip: view(),
+      city: {
+        width: WIDTH,
+        height: HEIGHT,
+        junctions: JUNCTIONS,
+        streets: STREETS,
+        places: PLACES,
+        blocks: blocks(),
+        park: park(),
+        river: river(),
+        outskirts: outskirts(),
+      },
+      ride: view(),
+      now: Date.now(),
       calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
       seed: Math.floor(Math.random() * 2 ** 31),
     },
   });
-  app.ports.choose.subscribe(({ end, station }) => {
-    if (isStation(station)) trip.plan({ [end]: station });
+  // A tap sets the destination first. Later taps move it.
+  app.ports.tapped.subscribe((junction) => {
+    if (isJunction(junction)) ride.setEnd("dropoff", junction);
   });
-  const unsubscribe = trip.subscribe(() => app.ports.tripChanged.send(view()));
+  const unsubscribe = ride.subscribe(() => app.ports.rideChanged.send(view()));
   return () => {
     unsubscribe();
     // Elm cannot be unmounted. Without subscriptions it does no more work.
