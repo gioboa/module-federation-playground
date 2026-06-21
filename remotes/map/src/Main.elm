@@ -2,237 +2,269 @@ port module Main exposing (main)
 
 import Browser
 import Browser.Events
+import Camera exposing (Box)
+import City exposing (City, Point)
 import Dict
-import Directions
-import Drive
-import Html exposing (Html, button, div, h1, section, small, strong, text)
-import Html.Attributes exposing (attribute, class, type_)
-import Html.Events exposing (onClick)
-import Html.Lazy exposing (lazy2)
+import Ground
+import Html exposing (Html)
+import Html.Attributes exposing (attribute)
 import Json.Decode as Decode exposing (Decoder)
-import Network exposing (Network, Trip)
 import Random
-import Roads
-import Stations
-import Svg exposing (Svg, circle, g, svg)
-import Svg.Attributes as Svg
+import Ride exposing (Ride)
+import Svg exposing (Svg, circle, g, path, polyline, rect, svg)
+import Svg.Attributes exposing (class, cx, cy, d, fill, height, points, r, rx, transform, viewBox, width, x, y)
+import Svg.Events exposing (onClick)
+import Svg.Lazy exposing (lazy)
+import Time
 import Traffic exposing (Vehicle)
 
 
-port tripChanged : (Decode.Value -> msg) -> Sub msg
+port rideChanged : (Decode.Value -> msg) -> Sub msg
 
 
 port stop : (() -> msg) -> Sub msg
 
 
-port choose : { end : String, station : String } -> Cmd msg
-
-
-type End
-    = Pickup
-    | Return
+port tapped : Int -> Cmd msg
 
 
 type alias Model =
-    { network : Network
-    , trip : Trip
-    , end : End
+    { city : City
+    , ride : Ride
+    , now : Float
+    , camera : Box
     , vehicles : List Vehicle
     , seed : Random.Seed
-    , km : Float
-    , moving : Bool
+    , calm : Bool
+    , stopped : Bool
     }
 
 
 type Msg
-    = Chose String
-    | Switched End
-    | TripChanged Decode.Value
-    | Ticked Float
+    = Tapped Int
+    | RideChanged Decode.Value
+    | Ticked Time.Posix
     | Stopped
-
-
-size : { width : Float, height : Float }
-size =
-    { width = 920, height = 660 }
 
 
 main : Program Decode.Value (Maybe Model) Msg
 main =
     Browser.element
-        { init = \flags -> ( Decode.decodeValue flagsDecoder flags |> Result.toMaybe, Cmd.none )
+        { init = \flags -> ( Decode.decodeValue decoder flags |> Result.toMaybe, Cmd.none )
         , update = \msg -> Maybe.map (update msg >> Tuple.mapFirst Just) >> Maybe.withDefault ( Nothing, Cmd.none )
-        , view = Maybe.map view >> Maybe.withDefault (text "")
+        , view = Maybe.map view >> Maybe.withDefault (Html.text "")
         , subscriptions = Maybe.map subscriptions >> Maybe.withDefault Sub.none
         }
 
 
-flagsDecoder : Decoder Model
-flagsDecoder =
+decoder : Decoder Model
+decoder =
     Decode.map5 start
-        (Decode.field "stations" (Decode.list Network.stationDecoder))
-        (Decode.field "legs" (Decode.list Network.legDecoder))
-        (Decode.field "trip" Network.tripDecoder)
+        (Decode.field "city" City.decoder)
+        (Decode.field "ride" Ride.decoder)
+        (Decode.field "now" Decode.float)
         (Decode.field "calm" Decode.bool)
         (Decode.field "seed" Decode.int)
 
 
-start : List Network.Station -> List Network.Leg -> Trip -> Bool -> Int -> Model
-start stations legs trip calm seed =
+start : City -> Ride -> Float -> Bool -> Int -> Model
+start city ride now calm seed =
     let
-        network =
-            { stations = Dict.fromList (List.map (\station -> ( station.id, station )) stations), legs = legs }
-
         ( vehicles, next ) =
-            Random.step (Traffic.generator network 26) (Random.initialSeed seed)
+            Random.step (Traffic.generator city 34) (Random.initialSeed seed)
     in
-    { network = network
-    , trip = trip
-    , end = Pickup
+    { city = city
+    , ride = ride
+    , now = now
+    , camera = Camera.around city (focus city ride now)
     , vehicles = vehicles
     , seed = next
-    , km = 0
-    , moving = not calm
+    , calm = calm
+    , stopped = False
     }
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
-        Chose station ->
-            case model.end of
-                Pickup ->
-                    ( { model | end = Return }, choose { end = "from", station = station } )
+        Tapped junction ->
+            ( model
+            , if model.ride.editable then
+                tapped junction
 
-                Return ->
-                    ( { model | end = Pickup }, choose { end = "to", station = station } )
+              else
+                Cmd.none
+            )
 
-        Switched end ->
-            ( { model | end = end }, Cmd.none )
+        RideChanged value ->
+            ( { model | ride = Decode.decodeValue Ride.decoder value |> Result.withDefault model.ride }, Cmd.none )
 
-        TripChanged value ->
-            case Decode.decodeValue Network.tripDecoder value of
-                Ok trip ->
-                    ( { model
-                        | trip = trip
-                        , km =
-                            if trip.stops == model.trip.stops then
-                                model.km
-
-                            else
-                                0
-                      }
-                    , Cmd.none
-                    )
-
-                Err _ ->
-                    ( model, Cmd.none )
-
-        Ticked milliseconds ->
-            ( tick (min 0.1 (milliseconds / 1000)) model, Cmd.none )
+        Ticked time ->
+            ( tick (toFloat (Time.posixToMillis time)) model, Cmd.none )
 
         Stopped ->
-            ( { model | moving = False }, Cmd.none )
+            ( { model | stopped = True }, Cmd.none )
 
 
 tick : Float -> Model -> Model
-tick seconds model =
+tick now model =
     let
-        ( vehicles, seed ) =
-            Random.step (Traffic.advance model.network seconds model.vehicles) model.seed
+        -- A hidden tab pauses frames. Do not catch up on return.
+        seconds =
+            clamp 0 0.1 ((now - model.now) / 1000)
 
-        km =
-            model.km + seconds * 90
-    in
-    { model
-        | vehicles = vehicles
-        , seed = seed
-        , km =
-            if km < model.trip.km then
-                km
+        ( vehicles, seed ) =
+            if model.calm then
+                ( model.vehicles, model.seed )
 
             else
-                0
+                Random.step (Traffic.advance model.city seconds model.vehicles) model.seed
+
+        amount =
+            if model.calm then
+                1
+
+            else
+                1 - e ^ (-3 * seconds)
+    in
+    { model
+        | now = now
+        , vehicles = vehicles
+        , seed = seed
+        , camera = Camera.towards (Camera.around model.city (focus model.city model.ride now)) amount model.camera
     }
+
+
+{-| What the camera keeps in view: the way ahead of the car, or the whole route.
+-}
+focus : City -> Ride -> Float -> List Point
+focus city ride now =
+    case Maybe.andThen (locate city now) ride.car of
+        Just { rest } ->
+            rest
+
+        Nothing ->
+            City.points city ride.route
+
+
+locate : City -> Float -> Ride.Car -> Maybe { at : Point, heading : Float, rest : List Point }
+locate city now car =
+    let
+        progress =
+            if car.end <= car.start then
+                1
+
+            else
+                (now - car.start) / (car.end - car.start)
+    in
+    City.follow progress (City.points city car.path)
 
 
 subscriptions : Model -> Sub Msg
 subscriptions model =
-    Sub.batch
-        [ tripChanged TripChanged
-        , stop (\_ -> Stopped)
-        , if model.moving then
-            Browser.Events.onAnimationFrameDelta Ticked
+    if model.stopped then
+        Sub.none
 
-          else
-            Sub.none
-        ]
+    else
+        Sub.batch
+            [ rideChanged RideChanged
+            , stop (\_ -> Stopped)
+            , Browser.Events.onAnimationFrame Ticked
+            ]
 
 
 view : Model -> Html Msg
-view model =
-    section [ class "map" ]
-        [ div [ class "map-panel" ]
-            (h1 [] [ text "Where to?" ]
-                :: div [ class "map-ends", attribute "role" "radiogroup", attribute "aria-label" "Station to choose" ]
-                    [ endButton model Pickup "Pickup" model.trip.from
-                    , endButton model Return "Return" model.trip.to
-                    ]
-                :: Directions.view model.network model.trip
-            )
-        , div [ class "map-area" ]
-            (svg [ Svg.viewBox "0 0 920 660", attribute "aria-hidden" "true" ]
-                [ lazy2 roads model.network model.trip
-                , g [] (List.filterMap (vehicle model.network) model.vehicles)
-                , rental model
-                ]
-                :: Stations.view Chose size model.network model.trip
-            )
+view { city, ride, now, camera, vehicles } =
+    let
+        located =
+            Maybe.andThen (locate city now) ride.car
+    in
+    svg [ class "map", viewBox (Camera.toViewBox camera), attribute "role" "img", attribute "aria-label" "City map" ]
+        [ lazy Ground.view city
+        , g [ class "map-traffic" ] (List.filterMap (vehicle city) vehicles)
+        , route (Maybe.map .rest located |> Maybe.withDefault (City.points city ride.route))
+        , lazy Ground.places city
+        , lazy targets city
+        , pin city "map-pickup" (Just ride.pickup)
+        , pin city "map-dropoff" ride.dropoff
+        , if ride.searching then
+            pulse city ride.pickup
+
+          else
+            g [] []
+        , Maybe.map2 rental located ride.car |> Maybe.withDefault (g [] [])
         ]
 
 
-endButton : Model -> End -> String -> String -> Html Msg
-endButton model which label station =
-    button
-        [ type_ "button"
-        , attribute "role" "radio"
-        , attribute "aria-checked"
-            (if model.end == which then
-                "true"
-
-             else
-                "false"
-            )
-        , onClick (Switched which)
-        ]
-        [ small [] [ text label ]
-        , strong [] [ text (Dict.get station model.network.stations |> Maybe.map .name |> Maybe.withDefault "") ]
-        ]
+route : List Point -> Svg msg
+route line =
+    let
+        coordinates =
+            String.join " " (List.map (\at -> String.fromFloat at.x ++ "," ++ String.fromFloat at.y) line)
+    in
+    g [ class "map-route" ] [ polyline [ points coordinates ] [], polyline [ points coordinates ] [] ]
 
 
-{-| Only drawn again when the route changes, not on every frame.
+{-| Invisible discs that turn a tap anywhere into the nearest junction. The same
+choices are in the panel, as a list that works from the keyboard.
 -}
-roads : Network -> Trip -> Svg msg
-roads network trip =
-    g [] (Roads.view network trip)
+targets : City -> Svg Msg
+targets city =
+    Dict.toList city.junctions
+        |> List.map (\( id, at ) -> disc "46" at [ onClick (Tapped id) ])
+        |> g [ class "map-targets" ]
 
 
-vehicle : Network -> Vehicle -> Maybe (Svg msg)
-vehicle network { leg, from, progress } =
-    Network.along network leg from progress |> Maybe.map (dot "map-vehicle" "3.5" [])
+disc : String -> Point -> List (Svg.Attribute msg) -> Svg msg
+disc radius at attributes =
+    circle (cx (String.fromFloat at.x) :: cy (String.fromFloat at.y) :: r radius :: attributes) []
 
 
-rental : Model -> Svg msg
-rental model =
-    if model.trip.km == 0 then
-        g [] []
+pin : City -> String -> Maybe Int -> Svg msg
+pin city name junction =
+    Maybe.andThen (City.pointAt city) junction
+        |> Maybe.map
+            (\at ->
+                g [ class name, transform (translate at) ]
+                    [ path [ d "M0 0C-5-9-15-15-15-27a15 15 0 1 1 30 0C15-15 5-9 0 0Z" ] []
+                    , circle [ cy "-27", r "5.5" ] []
+                    ]
+            )
+        |> Maybe.withDefault (g [] [])
 
-    else
-        Drive.position model.network model.trip model.km
-            |> Maybe.map (dot "map-rental" "10" [ Svg.fill model.trip.paint ])
-            |> Maybe.withDefault (g [] [])
+
+pulse : City -> Int -> Svg msg
+pulse city junction =
+    City.pointAt city junction
+        |> Maybe.map (\at -> g [ class "map-pulse", transform (translate at) ] [ circle [ r "60" ] [], circle [ r "60" ] [] ])
+        |> Maybe.withDefault (g [] [])
 
 
-dot : String -> String -> List (Html.Attribute msg) -> Network.Point -> Svg msg
-dot name radius attributes { x, y } =
-    circle (Svg.class name :: Svg.r radius :: Svg.cx (String.fromFloat x) :: Svg.cy (String.fromFloat y) :: attributes) []
+translate : Point -> String
+translate at =
+    "translate(" ++ String.fromFloat at.x ++ " " ++ String.fromFloat at.y ++ ")"
+
+
+vehicle : City -> Vehicle -> Maybe (Svg msg)
+vehicle city { street, from, progress } =
+    City.follow progress (City.points city [ from, City.other street from ])
+        |> Maybe.map (\{ at, heading } -> body 11 5.5 "#8d88a8" at heading)
+
+
+rental : { at : Point, heading : Float, rest : List Point } -> Ride.Car -> Svg msg
+rental { at, heading } car =
+    g [ class "map-rental" ] [ body 27 14 car.paint at heading ]
+
+
+{-| A car from above: body and windscreen.
+-}
+body : Float -> Float -> String -> Point -> Float -> Svg msg
+body long wide paint at heading =
+    let
+        value =
+            String.fromFloat
+    in
+    g [ transform (translate at ++ " rotate(" ++ value heading ++ ")") ]
+        [ rect [ x (value (-long / 2)), y (value (-wide / 2)), width (value long), height (value wide), rx (value (wide * 0.32)), fill paint ] []
+        , rect [ x (value (long * 0.08)), y (value (-wide * 0.36)), width (value (long * 0.16)), height (value (wide * 0.72)), rx "1.5", fill "#1d1147" ] []
+        ]
