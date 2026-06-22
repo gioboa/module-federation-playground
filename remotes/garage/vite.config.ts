@@ -9,13 +9,13 @@ export default defineConfig({
   base: `${server.origin}/`,
   server,
   preview: server,
-  build: remoteBuild("src/showroom.ts"),
+  build: remoteBuild("src/vehicle.ts"),
   plugins: [
     federation({
       name: "garage",
       dts: false,
       filename: "remoteEntry.js",
-      exposes: { "./Showroom": "./src/showroom.ts" },
+      exposes: { "./Vehicle": "./src/vehicle.ts" },
       shared: {
         ...hostOnly,
         // Redraws are global to a copy of Mithril, so there must be one.
