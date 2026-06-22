@@ -1,4 +1,4 @@
-import type { CarShape } from "@casello/trip";
+import type { CarShape } from "@passaggio/ride";
 import { Shape, Vector2 } from "three";
 
 /** Wheel centres, as fractions of the length. */

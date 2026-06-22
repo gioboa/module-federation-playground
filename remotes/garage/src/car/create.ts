@@ -1,4 +1,4 @@
-import { FLEET, type CarId } from "@casello/trip";
+import { KINDS, type KindId } from "@passaggio/ride";
 import { Group, Mesh } from "three";
 import { createBody } from "./body.ts";
 import { createCabin } from "./cabin.ts";
@@ -9,8 +9,8 @@ import { createMaterials } from "./materials.ts";
 import { createWheels } from "./wheels.ts";
 
 /** Builds a car from its dimensions. There are no model files. */
-export function createCar(id: CarId, paint: string) {
-  const { shape } = FLEET[id];
+export function createCar(id: KindId, paint: string) {
+  const { shape } = KINDS[id];
   const materials = createMaterials(paint);
   const lamps = createLamps(shape, materials);
   const group = new Group();

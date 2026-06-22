@@ -1,4 +1,4 @@
-import type { CarShape } from "@casello/trip";
+import type { CarShape } from "@passaggio/ride";
 import { Group, Mesh, SpotLight } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Materials } from "./materials.ts";

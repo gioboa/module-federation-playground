@@ -1,4 +1,4 @@
-import type { CarShape } from "@casello/trip";
+import type { CarShape } from "@passaggio/ride";
 import { BoxGeometry, ExtrudeGeometry, Group, Mesh } from "three";
 import { extrude } from "./extrude.ts";
 import type { Materials } from "./materials.ts";

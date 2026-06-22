@@ -1,4 +1,4 @@
-import type { CarShape } from "@casello/trip";
+import type { CarShape } from "@passaggio/ride";
 import { BoxGeometry, CylinderGeometry, Group, Mesh, TorusGeometry } from "three";
 import type { Materials } from "./materials.ts";
 import { AXLES } from "./profile.ts";
