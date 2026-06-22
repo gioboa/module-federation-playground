@@ -1,4 +1,4 @@
-import type { CarId } from "@casello/trip";
+import type { KindId } from "@passaggio/ride";
 import {
   ACESFilmicToneMapping, Color, DirectionalLight, Fog, HemisphereLight, PCFShadowMap,
   PerspectiveCamera, PMREMGenerator, Scene, WebGLRenderer,
@@ -10,7 +10,7 @@ import { createOrbit } from "./orbit.ts";
 import { skyAt } from "./sky.ts";
 
 export interface Studio {
-  setCar(id: CarId, paint: string): void;
+  setCar(id: KindId, paint: string): void;
   setPaint(paint: string): void;
   setHour(hour: number): void;
   dispose(): void;
@@ -28,7 +28,7 @@ export function createStudio(canvas: HTMLCanvasElement): Studio {
 
   const scene = new Scene();
   scene.background = new Color();
-  scene.fog = new Fog(0, 11, 34);
+  scene.fog = new Fog(0, 14, 40);
   const pmrem = new PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   pmrem.dispose();
@@ -38,7 +38,7 @@ export function createStudio(canvas: HTMLCanvasElement): Studio {
   const ambient = new HemisphereLight("#fff", "#59605c", 0.6);
   const sun = new DirectionalLight("#fff", 2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.radius = 6;
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
@@ -62,9 +62,9 @@ export function createStudio(canvas: HTMLCanvasElement): Studio {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Narrow screens step back, so the longest car still fits.
-    const distance = Math.max(10.5, 13.5 / camera.aspect);
+    const distance = Math.max(9, 17 / camera.aspect);
     camera.position.set(0, distance * 0.24, distance);
-    camera.lookAt(0, width > 720 ? 0.05 : 0.7, 0);
+    camera.lookAt(0, 0.75, 0);
     camera.updateProjectionMatrix();
     drawn = "";
   }

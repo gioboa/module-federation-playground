@@ -1,12 +1,13 @@
-import type { CarId } from "@casello/trip";
+import type { KindId } from "@passaggio/ride";
 import m from "mithril";
-import styles from "./showroom.module.css";
+import styles from "./vehicle.module.css";
 import type { Studio } from "./studio/studio.ts";
 
 interface Attrs {
-  car: CarId;
+  car: KindId;
   paint: string;
   hour: number;
+  label: string;
 }
 
 /** Bridges Mithril and Three.js: redraws only pass new attributes on. */
@@ -43,14 +44,14 @@ export function Stage(): m.Component<Attrs> {
       removed = true;
       studio?.dispose();
     },
-    view: () =>
+    view: ({ attrs }) =>
       failed
         ? m("p", { class: styles.fallback }, "The 3D view needs WebGL 2, which is not available here.")
         : m("canvas", {
             class: styles.stage,
             "data-ready": studio ? "" : undefined,
             role: "img",
-            "aria-label": "3D view of the car. Drag to turn it.",
+            "aria-label": `3D view of ${attrs.label}. Drag to turn it.`,
           }),
   };
 }
