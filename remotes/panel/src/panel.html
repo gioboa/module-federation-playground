@@ -1,0 +1,120 @@
+<section class="panel" x-data="panel" :data-phase="phase">
+  <h1 role="status" x-text="headline"></h1>
+
+  <template x-if="phase === 'planning' || phase === 'choosing'">
+    <div class="panel-plan" @keydown.escape="close">
+      <div class="panel-ends">
+        <label>
+          <span>From</span>
+          <input
+            type="text"
+            autocomplete="off"
+            placeholder="Pickup"
+            :value="shown('pickup')"
+            @focus="edit('pickup')"
+            @input="text = $el.value"
+            @keydown.enter="pickFirst"
+          />
+        </label>
+        <label>
+          <span>To</span>
+          <input
+            type="text"
+            autocomplete="off"
+            placeholder="Search, or tap the map"
+            :value="shown('dropoff')"
+            @focus="edit('dropoff')"
+            @input="text = $el.value"
+            @keydown.enter="pickFirst"
+          />
+        </label>
+      </div>
+
+      <template x-if="field">
+        <div>
+          <ul class="panel-places" aria-label="Places">
+            <template x-for="place in results" :key="place.junction">
+              <li>
+                <button type="button" @click="pick(place.junction)">
+                  <strong x-text="place.name"></strong>
+                  <span x-text="place.detail"></span>
+                  <span x-text="place.km.toFixed(1) + ' km'"></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+          <p x-show="!results.length">No place matches. Try another name, or tap the map.</p>
+        </div>
+      </template>
+
+      <template x-if="!field">
+        <div class="panel-choose">
+          <p x-text="summary"></p>
+          <div class="panel-kinds" role="radiogroup" aria-label="Kind of ride">
+            <template x-for="kind in kinds" :key="kind.id">
+              <button
+                type="button"
+                role="radio"
+                :aria-checked="ride.kind === kind.id"
+                :data-next="ride.kind === kind.id ? '' : null"
+                @click="choose(kind.id)"
+              >
+                <strong x-text="kind.name"></strong>
+                <b x-text="price(kind.id)"></b>
+                <span x-text="kind.detail"></span>
+                <span x-text="wait(kind.id) + ' min'"></span>
+              </button>
+            </template>
+          </div>
+          <p x-show="pricing === 'failed'" role="alert">
+            Prices are not available, so rides cannot be requested right now. Reload to try again.
+          </p>
+          <button class="panel-main" type="button" :disabled="pricing !== 'ready'" @click="request">
+            Request <span x-text="kindName"></span>
+          </button>
+        </div>
+      </template>
+    </div>
+  </template>
+
+  <template x-if="phase === 'searching'">
+    <div class="panel-choose">
+      <p>Asking drivers near <span x-text="shown('pickup')"></span>.</p>
+      <div class="panel-progress"></div>
+      <button class="panel-quiet" type="button" @click="cancel">Cancel ride</button>
+    </div>
+  </template>
+
+  <template x-if="driver && ['arriving', 'waiting', 'riding'].includes(phase)">
+    <div class="panel-choose">
+      <div class="panel-driver">
+        <i aria-hidden="true" x-text="driver.name[0]"></i>
+        <p>
+          <strong x-text="driver.name"></strong>
+          <span x-text="`${driver.rating} stars, ${driver.rides.toLocaleString('en')} rides`"></span>
+        </p>
+        <p>
+          <strong x-text="driver.plate"></strong>
+          <span x-text="`${driver.paintName} ${kindName}`"></span>
+        </p>
+      </div>
+      <template x-if="phase !== 'riding'">
+        <div class="panel-choose">
+          <p class="panel-pin">
+            <span>Your PIN</span>
+            <strong x-text="ride.trip.pin"></strong>
+            <span x-text="`Tell it to ${driver.name} before you set off`"></span>
+          </p>
+          <button class="panel-main" type="button" x-show="phase === 'waiting'" @click="board">I am in the car</button>
+          <button class="panel-quiet" type="button" @click="cancel">Cancel ride</button>
+        </div>
+      </template>
+      <template x-if="phase === 'riding'">
+        <p>
+          On the way to <strong x-text="destination"></strong>.
+          <span x-show="pricing === 'ready'">You pay <strong x-text="price(ride.kind)"></strong>.</span>
+        </p>
+      </template>
+    </div>
+  </template>
+</section>
