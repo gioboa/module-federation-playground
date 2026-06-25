@@ -1,23 +1,30 @@
-import type { Mount } from "@casello/trip";
+import type { Mount } from "@passaggio/ride";
 import m from "mithril";
-import type { Exit } from "../routes.ts";
-import { roadClosed } from "../views/road-closed.ts";
+import { offline } from "../views/offline.ts";
 import { load } from "./load.ts";
 import { MountPoint } from "./mount-point.ts";
 
 type Exposed = { mount: Mount } | { default: m.Component };
 
+interface Attrs {
+  /** Exposed module, such as "map/mount". */
+  remote: string;
+  /** What is missing when it fails, such as "The map". */
+  name: string;
+  options?: object;
+}
+
 /** Renders a remote, whether it exposes a Mithril component or a mount function. */
-export function RemoteView({ attrs: { exit } }: m.Vnode<{ exit: Exit }>): m.Component<{ exit: Exit }> {
+export function RemoteView({ attrs: { remote } }: m.Vnode<Attrs>): m.Component<Attrs> {
   let exposed: Exposed | undefined;
   let failed = false;
 
   async function open() {
     failed = false;
     try {
-      exposed = await load<Exposed>(exit.remote);
+      exposed = await load<Exposed>(remote);
     } catch (error) {
-      console.warn(`${exit.remote} did not load`, error);
+      console.warn(`${remote} did not load`, error);
       failed = true;
     }
     m.redraw();
@@ -25,10 +32,12 @@ export function RemoteView({ attrs: { exit } }: m.Vnode<{ exit: Exit }>): m.Comp
 
   return {
     oninit: () => void open(),
-    view() {
-      if (failed) return roadClosed(exit.label, open);
-      if (!exposed) return m("p.loading[role=status]", `Loading ${exit.label.toLowerCase()}`);
-      return "mount" in exposed ? m(MountPoint, { mount: exposed.mount }) : m(exposed.default);
+    view({ attrs: { name, options } }) {
+      if (failed) return offline(name, open);
+      if (!exposed) return null;
+      return "mount" in exposed
+        ? m(MountPoint, { mount: exposed.mount, options })
+        : m(exposed.default);
     },
   };
 }

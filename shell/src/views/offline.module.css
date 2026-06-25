@@ -1,0 +1,24 @@
+.offline {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: 380px;
+  margin: auto;
+  padding: 22px;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+}
+.offline p {
+  margin: 0;
+}
+.offline button {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
