@@ -9,5 +9,5 @@ export const releaseSwitch = () =>
       checked: isCanary(),
       onchange: (event: Event) => setCanary((event.target as HTMLInputElement).checked),
     }),
-    "Try the next price list: no one-way fee, 15% off electric cars",
+    "Try the next prices: no busy hours, 20% off electric",
   ]);

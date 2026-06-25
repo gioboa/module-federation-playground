@@ -1,15 +1,13 @@
 .release {
   display: flex;
-  gap: 10px;
+  gap: 9px;
   align-items: center;
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 24px 24px;
+  padding: 4px 10px;
 }
 .release input {
-  width: 20px;
-  height: 20px;
+  flex: none;
+  width: 19px;
+  height: 19px;
   margin: 0;
-  accent-color: var(--green);
+  accent-color: var(--ink);
 }
