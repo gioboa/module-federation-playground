@@ -48,32 +48,13 @@ importers:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)
 
-  packages/trip: {}
-
-  remotes/booking:
-    dependencies:
-      '@casello/trip':
-        specifier: workspace:*
-        version: link:../../packages/trip
-      alpinejs:
-        specifier: ^3.17.6
-        version: 3.17.6
-    devDependencies:
-      '@module-federation/vite':
-        specifier: file:../../../mf-vite
-        version: file:../mf-vite(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2))
-      '@types/alpinejs':
-        specifier: ^3.17.0
-        version: 3.17.0
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)
+  packages/ride: {}
 
   remotes/garage:
     dependencies:
-      '@casello/trip':
+      '@passaggio/ride':
         specifier: workspace:*
-        version: link:../../packages/trip
+        version: link:../../packages/ride
       mithril:
         specifier: 'catalog:'
         version: 2.3.8
@@ -88,30 +69,11 @@ importers:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)
 
-  remotes/key:
-    dependencies:
-      '@casello/trip':
-        specifier: workspace:*
-        version: link:../../packages/trip
-    devDependencies:
-      '@module-federation/enhanced':
-        specifier: ^2.9.7
-        version: 2.9.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(typescript@7.1.2)
-      '@rspack/cli':
-        specifier: ^2.3.7
-        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.5(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
-      '@rspack/core':
-        specifier: ^2.3.7
-        version: 2.3.7(@module-federation/runtime-tools@2.9.7)
-      '@rspack/dev-server':
-        specifier: ^2.2.5
-        version: 2.2.5(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))
-
   remotes/map:
     dependencies:
-      '@casello/trip':
+      '@passaggio/ride':
         specifier: workspace:*
-        version: link:../../packages/trip
+        version: link:../../packages/ride
     devDependencies:
       '@module-federation/vite':
         specifier: file:../../../mf-vite
@@ -126,11 +88,30 @@ importers:
         specifier: ^4.2.0
         version: 4.2.0(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2))
 
+  remotes/panel:
+    dependencies:
+      '@passaggio/ride':
+        specifier: workspace:*
+        version: link:../../packages/ride
+      alpinejs:
+        specifier: ^3.17.6
+        version: 3.17.6
+    devDependencies:
+      '@module-federation/vite':
+        specifier: file:../../../mf-vite
+        version: file:../mf-vite(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2))
+      '@types/alpinejs':
+        specifier: ^3.17.0
+        version: 3.17.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)
+
   remotes/pricing:
     dependencies:
-      '@casello/trip':
+      '@passaggio/ride':
         specifier: workspace:*
-        version: link:../../packages/trip
+        version: link:../../packages/ride
     devDependencies:
       '@module-federation/vite':
         specifier: file:../../../mf-vite
@@ -139,17 +120,36 @@ importers:
         specifier: ^7.3.8
         version: 7.3.8(@types/node@26.6.12)(jiti@2.4.2)(lightningcss@1.33.0)
 
+  remotes/receipt:
+    dependencies:
+      '@passaggio/ride':
+        specifier: workspace:*
+        version: link:../../packages/ride
+    devDependencies:
+      '@module-federation/enhanced':
+        specifier: ^2.9.7
+        version: 2.9.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(typescript@7.1.2)
+      '@rspack/cli':
+        specifier: ^2.3.7
+        version: 2.3.7(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))(@rspack/dev-server@2.2.5(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7)))
+      '@rspack/core':
+        specifier: ^2.3.7
+        version: 2.3.7(@module-federation/runtime-tools@2.9.7)
+      '@rspack/dev-server':
+        specifier: ^2.2.5
+        version: 2.2.5(@rspack/core@2.3.7(@module-federation/runtime-tools@2.9.7))
+
   shell:
     dependencies:
-      '@casello/trip':
-        specifier: workspace:*
-        version: link:../packages/trip
-      '@fontsource/overpass':
+      '@fontsource/familjen-grotesk':
         specifier: ^6.0.1
         version: 6.0.1
       '@module-federation/runtime':
         specifier: 'catalog:'
         version: 2.9.7
+      '@passaggio/ride':
+        specifier: workspace:*
+        version: link:../packages/ride
       mithril:
         specifier: 'catalog:'
         version: 2.3.8
@@ -356,8 +356,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/overpass@6.0.1':
-    resolution: {integrity: sha512-zdo0PTWButdWnVh63Ck/nJMeSWORUOv05mxZymEiT29FO5WfCk77dCGx0UJx/QNNdKQh7/Z/FQN0zhrCZ5XqwQ==}
+  '@fontsource/familjen-grotesk@6.0.1':
+    resolution: {integrity: sha512-anXgRC1yYEe6HNbawP950tmQcPuHPYoqiChTpYG68bF5wwy9EBayvvT2VNR/2CuVkNGJjgdN2FlW2UmEu/gj9g==}
 
   '@module-federation/bridge-react-webpack-plugin@2.9.7':
     resolution: {integrity: sha512-xZmSwmXRtVbYZRyxuQrvJ61gmnUJdtIfDZb0d1Enrrg0nv7+WzwfyLdA8+YO3sQiBz2FkqnOrvXT1fmeP2yDYw==}
@@ -1440,7 +1440,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/overpass@6.0.1': {}
+  '@fontsource/familjen-grotesk@6.0.1': {}
 
   '@module-federation/bridge-react-webpack-plugin@2.9.7':
     dependencies:
