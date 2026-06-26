@@ -1,5 +1,5 @@
 {
-  "name": "@casello/shell",
+  "name": "@passaggio/shell",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,8 +8,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@casello/trip": "workspace:*",
-    "@fontsource/overpass": "^6.0.1",
+    "@passaggio/ride": "workspace:*",
+    "@fontsource/familjen-grotesk": "^6.0.1",
     "@module-federation/runtime": "catalog:",
     "mithril": "catalog:"
   },
