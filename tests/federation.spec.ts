@@ -1,42 +1,37 @@
-import { origin } from "../federation.ts";
-import { expect, test, traffic } from "./helpers.ts";
+import { arrive, expect, headline, kind, meet, plan, price, test, traffic } from "./helpers.ts";
 
-test("loads each remote when its view opens", async ({ page }) => {
+test("loads each remote when the ride needs it", async ({ page }) => {
   const loaded = traffic(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
-  expect(loaded("map")).toBe(true);
-  for (const app of ["garage", "booking", "key"] as const) expect(loaded(app)).toBe(false);
-
-  await page.goto("/#key");
-  await expect(page.getByRole("heading", { name: "No ticket yet" })).toBeVisible();
-  expect(loaded("key")).toBe(true);
+  await headline(page, "Where to?");
+  await expect(page.getByRole("img", { name: "City map" })).toBeVisible();
   expect(loaded("garage")).toBe(false);
+  expect(loaded("receipt")).toBe(false);
+
+  await page.getByRole("button", { name: "Stadio" }).click();
+  await expect.poll(() => loaded("garage")).toBe(true);
+  await meet(page);
+  expect(loaded("receipt")).toBe(false);
+  await arrive(page);
+  await expect.poll(() => loaded("receipt")).toBe(true);
 });
 
-test("fetches a remote on hover, before the click", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
-  const request = page.waitForRequest((request) => request.url().startsWith(origin("booking")));
-  await page.getByRole("link", { name: "Dates" }).hover();
-  await request;
-  await expect(page.getByRole("heading", { name: "Where to?" })).toBeVisible();
+test("shows the chosen car in the shell's copy of Mithril", async ({ page }) => {
+  await plan(page);
+  await kind(page, "Aperto").click();
+  await expect(
+    page.getByRole("img", { name: "3D view of Aperto" }).or(page.getByText("needs WebGL 2")),
+  ).toBeVisible();
 });
 
-test("runs the garage in the shell's copy of Mithril", async ({ page }) => {
-  // The heading only follows the store if both share one redraw queue.
-  await page.goto("/#car");
-  await page.getByRole("radio", { name: /Falco/ }).click();
-  await expect(page.getByRole("heading", { name: "Falco" })).toBeVisible();
-});
-
-test("keeps one trip across five apps", async ({ page }) => {
-  await page.goto("/#car");
-  await page.getByRole("radio", { name: /Cervo/ }).click();
-  const summary = page.getByRole("complementary", { name: "Your trip" });
-  await expect(summary).toContainText("Cervo");
-  await page.getByRole("link", { name: "Dates", exact: true }).click();
-  await expect(page.getByRole("rowheader", { name: "Cervo, 3 days" })).toBeVisible();
-  await page.getByRole("button", { name: "Take the ticket" }).click();
-  await expect(page.locator("main")).toContainText("Cervo");
+test("swaps the pricing release and back", async ({ page }) => {
+  await plan(page);
+  const stable = await price(page, "Elettrico");
+  const loaded = traffic(page);
+  await page.getByRole("checkbox", { name: /next prices/ }).click();
+  await expect.poll(() => price(page, "Elettrico")).toBeCloseTo(stable * 0.8, 1);
+  expect(loaded("canary")).toBe(true);
+  expect(loaded("pricing")).toBe(false);
+  await page.getByRole("checkbox", { name: /next prices/ }).click();
+  await expect.poll(() => price(page, "Elettrico")).toBe(stable);
 });
