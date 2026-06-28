@@ -12,10 +12,9 @@ allowBuilds:
   elm: true
   esbuild: true
 
-# The plugin is taken from a sibling checkout, to test its latest changes.
-# Build it first: pnpm --dir ../mf-vite build
+# A preview build of the plugin, to test its latest changes.
 overrides:
-  "@module-federation/vite": file:../mf-vite
+  "@module-federation/vite": https://pkg.pr.new/@module-federation/vite@b3c6180
 
 minimumReleaseAgeExclude:
   - svelte@5.63.1

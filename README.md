@@ -6,20 +6,16 @@ A ride across town, from request to receipt. Search for a place or tap the map, 
 
 ## Run it
 
-You need Node 22.18 or later and pnpm. The federation plugin comes from a sibling checkout, to test its latest changes:
+You need Node 22.18 or later and pnpm.
 
 ```sh
-git clone https://github.com/module-federation/vite ../mf-vite
-pnpm --dir ../mf-vite install
-pnpm --dir ../mf-vite build
-
 pnpm install
 pnpm dev
 ```
 
 Open <http://localhost:5300>. For production builds, use `pnpm build && pnpm preview`.
 
-To use the published plugin instead, remove `overrides` from [`pnpm-workspace.yaml`](pnpm-workspace.yaml) and install again. After rebuilding `../mf-vite`, run `pnpm install --force` to pick up the changes.
+The federation plugin is a preview build of its main branch. To use the published version instead, remove `overrides` from [`pnpm-workspace.yaml`](pnpm-workspace.yaml) and install again.
 
 ## Follow a ride
 
