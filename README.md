@@ -1,8 +1,8 @@
-# Casello
+# Passaggio
 
-Car rental at the toll booth. Pick two stations on the motorway, walk around the car in 3D, find the cheapest hour, then hold to unlock. Each step is a separate app, loaded at runtime with [Module Federation for Vite](https://github.com/module-federation/vite).
+A ride across town, from request to receipt. Search for a place or tap the map, choose a car, watch the driver come to you, then rate the trip. The map, the ride panel, the 3D car, the prices and the receipt are separate apps, loaded at runtime with [Module Federation for Vite](https://github.com/module-federation/vite).
 
-![A route from Torino to Napoli on the motorway map](docs/route.png)
+![A route from Stazione Centrale to Porto Vecchio, with four kinds of ride](docs/choose.png)
 
 ## Run it
 
@@ -21,39 +21,41 @@ Open <http://localhost:5300>. For production builds, use `pnpm build && pnpm pre
 
 To use the published plugin instead, remove `overrides` from [`pnpm-workspace.yaml`](pnpm-workspace.yaml) and install again. After rebuilding `../mf-vite`, run `pnpm install --force` to pick up the changes.
 
+## Follow a ride
+
+Choose where to go. The panel compares fares while the camera frames the route. The car next to it is built in code from its dimensions, and its headlights are on if it is dark where you are.
+
+Once a driver accepts, the car changes to theirs. It drives to you in real time, with one simulated minute every two seconds.
+
+![The driver is two minutes away](docs/arriving.png)
+
+Give the driver your PIN and get in. The camera follows what is left of the route.
+
+![On the way to Porto Vecchio](docs/riding.png)
+
+At the end, leave a rating and a tip.
+
+![The receipt, with stars, tip and fare](docs/receipt.png)
+
+You can reload at any point. The ride is worked out from [timestamps](packages/ride/src/timeline.ts), so it continues where it should be by then.
+
 ## The apps
 
 | App | Built with | Port | Delivered as |
 | --- | --- | --- | --- |
 | Shell | Mithril, Vite 8 | 5300 | Host, with `shareStrategy: "loaded-first"` |
 | Garage | Mithril, Three.js, Vite 8 | 5301 | ES module, sharing the shell's Mithril |
-| Map | Elm, Vite 8 | 5302 | Manifest under `/motorway/`, hashed entry |
+| Map | Elm, Vite 8 | 5302 | Manifest under `/city/`, hashed entry |
 | Pricing | TypeScript, Vite 7 | 5303 | Manifest, no interface of its own |
-| Booking | Alpine.js, Vite 8 | 5304 | Manifest. Also a host: it loads Pricing itself |
-| Key | No framework, Rspack | 5305 | Classic `var` container |
+| Panel | Alpine.js, Vite 8 | 5304 | Manifest. Also a host: it loads Pricing itself |
+| Receipt | No framework, Rspack | 5305 | Classic `var` container |
 | Next pricing | Same source as Pricing | 5306 | Canary release |
 
-They share one trip through [`@casello/trip`](packages/trip/src/store.ts). The shell provides it as a singleton and remotes consume it with `import: false`, because two copies would be two bookings.
+They share one ride through [`@passaggio/ride`](packages/ride/src/store.ts). The shell provides it as a singleton and remotes consume it with `import: false`, because two copies would be two rides.
 
-## Things to try
+The garage and the receipt load only when the ride needs them. If a remote is down, the rest carries on and **Try again** brings it back.
 
-**Change the pickup hour, then look at the car.** The sky follows the booking, and the headlights come on after dark. The cars have no model files: the garage builds them from the dimensions in [`packages/trip/src/cars`](packages/trip/src/cars).
-
-![A grand tourer at nine in the evening](docs/garage-night.png)
-
-**Find a cheaper hour.** The bars are quotes from the Pricing remote, which also calculates the total in the shell.
-
-![Pickup hours with their prices, extras and the total](docs/dates.png)
-
-**Switch to the next price list.** The checkbox under each view moves Pricing to its canary release after a reload. A small [runtime plugin](canary-plugin.ts) changes the entry in both hosts, so the shell and Booking always show the same price.
-
-**Take the ticket.** Its barcode is real Code 39. Hold the button to unlock the car.
-
-![A ticket with its barcode, next to the unlocked car](docs/key.png)
-
-**Stop a remote.** Its exit closes and the rest of the site keeps working. The trip is kept, and **Try again** reopens the exit once the remote is back.
-
-![The garage is closed while the other exits work](docs/outage.png)
+The checkbox under the panel moves Pricing to its canary release after a reload. A small [runtime plugin](canary-plugin.ts) changes the entry in both hosts, so the panel and the receipt always agree.
 
 ## Tests
 
@@ -65,10 +67,10 @@ pnpm typecheck
 pnpm screenshots     # refreshes docs/, after pnpm build
 ```
 
-Run `pnpm exec playwright install` first if you have no Playwright browsers. The tests follow a trip through all the apps, compare prices between the two hosts, swap releases and cut off each remote in turn. Tests that need WebGL 2 are skipped where the browser has none.
+Run `pnpm exec playwright install` first if you have no Playwright browsers. The browser tests control the clock, so a whole ride takes a few seconds. They also reload halfway, swap pricing releases and cut off each remote in turn.
 
 ## On a phone
 
-<img src="docs/phone.png" alt="The garage at phone width" width="300">
+<img src="docs/phone.png" alt="Choosing a ride at phone width" width="300">
 
-Prices and cars are invented, and distances are approximate.
+The city, its drivers and its prices are invented.
