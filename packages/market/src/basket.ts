@@ -14,3 +14,19 @@ export interface Item {
   /** Anything the stall wants to remember about it. */
   data?: Record<string, string | number>;
 }
+
+const KEY = "bancarelle:basket";
+
+export function createBasket() {
+  let items: readonly Item[] = restore(read(KEY));
+  const listeners = new Set<() => void>();
+
+  function show(next: readonly Item[]) {
+    items = next;
+    for (const listener of [...listeners]) listener();
+  }
+
+  function change(next: readonly Item[]) {
+    write(KEY, next);
+    show(next);
+  }
