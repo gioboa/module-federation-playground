@@ -30,3 +30,8 @@ export function createBasket() {
     write(KEY, next);
     show(next);
   }
+
+  // Another tab on the same street shares the basket.
+  globalThis.window?.addEventListener("storage", (event) => {
+    if (event.key === KEY || event.key === null) show(restore(read(KEY)));
+  });
