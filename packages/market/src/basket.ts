@@ -62,3 +62,21 @@ export function createBasket() {
     clear: () => change([]),
   };
 }
+
+/** Keeps the items that still make sense, whatever was saved. */
+export function restore(saved: unknown): Item[] {
+  if (!Array.isArray(saved)) return [];
+  return saved.filter(
+    (item) =>
+      item !== null &&
+      typeof item === "object" &&
+      ["id", "stall", "title", "detail", "picture"].every((key) => typeof item[key] === "string") &&
+      Number.isInteger(item.price) &&
+      item.price >= 0 &&
+      Number.isInteger(item.quantity) &&
+      item.quantity > 0,
+  );
+}
+
+export type Basket = ReturnType<typeof createBasket>;
+export const basket = createBasket();
