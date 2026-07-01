@@ -35,3 +35,30 @@ export function createBasket() {
   globalThis.window?.addEventListener("storage", (event) => {
     if (event.key === KEY || event.key === null) show(restore(read(KEY)));
   });
+
+  return {
+    /** The same array until something changes, as useSyncExternalStore wants. */
+    items: () => items,
+    count: () => items.reduce((sum, item) => sum + item.quantity, 0),
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    add(item: Omit<Item, "quantity">, quantity = 1) {
+      const known = items.some(({ id }) => id === item.id);
+      change(
+        known
+          ? items.map((old) => (old.id === item.id ? { ...item, quantity: old.quantity + quantity } : old))
+          : [...items, { ...item, quantity }],
+      );
+    },
+    setQuantity(id: string, quantity: number) {
+      change(
+        quantity > 0
+          ? items.map((item) => (item.id === id ? { ...item, quantity } : item))
+          : items.filter((item) => item.id !== id),
+      );
+    },
+    clear: () => change([]),
+  };
+}
