@@ -18,3 +18,8 @@ export type Mount = (element: HTMLElement) => () => void;
 export interface StallModule {
   mount: Mount;
 }
+
+/** The manifest hook of both the Vite and the Rspack plugin. */
+export function writeSign(sign: StallSign) {
+  return ({ stats }: { stats: object }) => Object.assign(stats, { stall: sign }) as never;
+}
