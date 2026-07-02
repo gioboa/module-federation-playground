@@ -1,0 +1,13 @@
+/**
+ * What a stall says about itself. It travels in the remote's mf-manifest.json,
+ * so the street can put up the awning before it downloads any code.
+ */
+export interface StallSign {
+  title: string;
+  trade: string;
+  /** Awning colour, and a dark one that is readable on white. */
+  color: string;
+  ink: string;
+  /** An extra module to mount above the street, such as "./string". */
+  overhead?: string;
+}
