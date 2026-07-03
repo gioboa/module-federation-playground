@@ -14,3 +14,10 @@ test("adding the same goods twice adds up", () => {
   assert.equal(basket.items().length, 1);
   assert.equal(basket.count(), 3);
 });
+
+test("a quantity of zero takes the item out", () => {
+  const basket = createBasket();
+  basket.add(pear);
+  basket.setQuantity("pear", 0);
+  assert.deepEqual(basket.items(), []);
+});
