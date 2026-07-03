@@ -31,3 +31,9 @@ test("listeners hear about changes until they leave", () => {
   basket.clear();
   assert.equal(calls, 1);
 });
+
+test("a damaged basket keeps the items that make sense", () => {
+  const good = { ...pear, quantity: 1 };
+  assert.deepEqual(restore([good, null, 3, { ...good, price: -1 }, { ...good, quantity: 0.5 }, { id: "x" }]), [good]);
+  assert.deepEqual(restore("nonsense"), []);
+});
