@@ -21,3 +21,13 @@ test("a quantity of zero takes the item out", () => {
   basket.setQuantity("pear", 0);
   assert.deepEqual(basket.items(), []);
 });
+
+test("listeners hear about changes until they leave", () => {
+  const basket = createBasket();
+  let calls = 0;
+  const leave = basket.subscribe(() => calls++);
+  basket.add(pear);
+  leave();
+  basket.clear();
+  assert.equal(calls, 1);
+});
