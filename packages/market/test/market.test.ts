@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createBasket, restore } from "../src/basket.ts";
+import { CLOSES, createClock, formatTime, OPENS } from "../src/clock.ts";
+import { picture } from "../src/picture.ts";
+import { readSign, writeSign } from "../src/sign.ts";
+
+const pear = { id: "pear", stall: "Frutta", title: "Pear", detail: "1 kg", price: 250, picture: "data:," };
+
+test("adding the same goods twice adds up", () => {
+  const basket = createBasket();
+  basket.add(pear);
+  basket.add(pear, 2);
+  assert.equal(basket.items().length, 1);
+  assert.equal(basket.count(), 3);
+});
