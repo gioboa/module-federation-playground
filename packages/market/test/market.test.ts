@@ -57,3 +57,7 @@ test("a manifest without a proper sign is not a stall", () => {
   assert.equal(readSign({ id: "someone" }), undefined);
   assert.equal(readSign({ stall: { title: "Bad", color: "red;}", ink: "#000000" } }), undefined);
 });
+
+test("pictures are images, not markup", () => {
+  assert.match(picture("<svg viewBox='0 0 1 1'></svg>"), /^data:image\/svg\+xml,%3Csvg%20xmlns/);
+});
