@@ -51,3 +51,9 @@ test("a sign survives the trip through a manifest", () => {
   const sign = { title: "Terra", trade: "Vases", color: "#c2512f", ink: "#6d2413", overhead: undefined };
   assert.deepEqual(readSign(writeSign(sign)({ stats: { id: "terra" } })), sign);
 });
+
+test("a manifest without a proper sign is not a stall", () => {
+  assert.equal(readSign(null), undefined);
+  assert.equal(readSign({ id: "someone" }), undefined);
+  assert.equal(readSign({ stall: { title: "Bad", color: "red;}", ink: "#000000" } }), undefined);
+});
