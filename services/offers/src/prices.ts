@@ -13,3 +13,12 @@ const STREET_DISCOUNTS = [
   { stalls: 4, percent: 10 },
   { stalls: 3, percent: 5 },
 ];
+
+export interface Bill {
+  subtotal: number;
+  percent: number;
+  discount: number;
+  total: number;
+  /** What one more stall would bring, if anything. */
+  next?: { missing: number; percent: number };
+}
