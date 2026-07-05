@@ -22,3 +22,18 @@ export interface Bill {
   /** What one more stall would bring, if anything. */
   next?: { missing: number; percent: number };
 }
+
+export function bill(items: readonly { stall: string; price: number; quantity: number }[]): Bill {
+  const stalls = new Set(items.map((item) => item.stall)).size;
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const percent = STREET_DISCOUNTS.find((step) => stalls >= step.stalls)?.percent ?? 0;
+  const discount = Math.round((subtotal * percent) / 100);
+  const better = STREET_DISCOUNTS.findLast((step) => step.stalls > stalls);
+  return {
+    subtotal,
+    percent,
+    discount,
+    total: subtotal - discount,
+    next: better && stalls > 0 ? { missing: better.stalls - stalls, percent: better.percent } : undefined,
+  };
+}
