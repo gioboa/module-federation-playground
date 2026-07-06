@@ -20,3 +20,10 @@ test("the discount grows with the stalls, not with the items", () => {
   assert.equal(bill(from("a", "b", "c", "d")).percent, 10);
   assert.equal(bill(from("a", "b", "c", "d", "e", "f")).percent, 15);
 });
+
+test("the bill adds up", () => {
+  const { subtotal, discount, total } = bill([...from("a", "b"), { stall: "c", price: 333, quantity: 3 }]);
+  assert.equal(subtotal, 2999);
+  assert.equal(discount, 150);
+  assert.equal(total, 2849);
+});
