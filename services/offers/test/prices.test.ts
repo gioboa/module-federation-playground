@@ -8,3 +8,8 @@ test("fresh goods cost the same all morning", () => {
   assert.equal(freshPrice(400, 7 * 60), 400);
   assert.equal(freshPrice(400, 12 * 60), 400);
 });
+
+test("fresh goods drop to half by closing time", () => {
+  assert.equal(freshPrice(400, 13 * 60), 300);
+  assert.equal(freshPrice(400, 14 * 60), 200);
+});
