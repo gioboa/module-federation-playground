@@ -27,3 +27,10 @@ test("the bill adds up", () => {
   assert.equal(discount, 150);
   assert.equal(total, 2849);
 });
+
+test("the bill says how far the next discount is", () => {
+  assert.deepEqual(bill(from("a")).next, { missing: 2, percent: 5 });
+  assert.deepEqual(bill(from("a", "b", "c")).next, { missing: 1, percent: 10 });
+  assert.equal(bill(from("a", "b", "c", "d", "e")).next, undefined);
+  assert.equal(bill([]).next, undefined);
+});
