@@ -13,3 +13,10 @@ test("fresh goods drop to half by closing time", () => {
   assert.equal(freshPrice(400, 13 * 60), 300);
   assert.equal(freshPrice(400, 14 * 60), 200);
 });
+
+test("the discount grows with the stalls, not with the items", () => {
+  assert.equal(bill(from("a", "a", "a")).percent, 0);
+  assert.equal(bill(from("a", "b", "c")).percent, 5);
+  assert.equal(bill(from("a", "b", "c", "d")).percent, 10);
+  assert.equal(bill(from("a", "b", "c", "d", "e", "f")).percent, 15);
+});
