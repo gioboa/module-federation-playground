@@ -1,0 +1,6 @@
+[
+  "http://localhost:5401/mf-manifest.json",
+  "http://localhost:5402/lume/mf-manifest.json",
+  "http://localhost:5403/mf-manifest.json",
+  "http://localhost:5404/mf-manifest.json"
+]
