@@ -23,3 +23,10 @@ async function register(address: string) {
   known.set(name, address);
   return { name, manifest };
 }
+
+export async function findStall(address: string): Promise<Stall> {
+  const { name, manifest } = await register(address);
+  const sign = readSign(manifest);
+  if (!sign) throw new Error(`${name} has no stall to put up`);
+  return { name, address, sign };
+}
