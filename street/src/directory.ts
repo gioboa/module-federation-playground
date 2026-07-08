@@ -30,3 +30,9 @@ export async function findStall(address: string): Promise<Stall> {
   if (!sign) throw new Error(`${name} has no stall to put up`);
   return { name, address, sign };
 }
+
+export async function loadStall(name: string, expose = "./stall"): Promise<StallModule> {
+  const module = await loadRemote<StallModule>(`${name}/${expose.replace(/^\.\//, "")}`);
+  if (typeof module?.mount !== "function") throw new Error(`${name} does not export mount()`);
+  return module;
+}
