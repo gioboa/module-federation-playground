@@ -26,3 +26,22 @@ export function putUp({ name, sign }: Stall, onPackUp?: () => void) {
   const cleanups: (() => void)[] = [];
   let gone = false;
   const keep = (cleanup: () => void) => (gone ? cleanup() : cleanups.push(cleanup));
+
+  async function open() {
+    knock.hidden = true;
+    status.textContent = "Opening…";
+    try {
+      const { mount } = await loadStall(name);
+      if (gone) return;
+      keep(mount(goods));
+      element.dataset.open = "";
+      shutter.inert = true;
+      status.textContent = "";
+    } catch (error) {
+      console.error(error);
+      status.textContent = "Nobody is answering.";
+      knock.hidden = false;
+      return;
+    }
+    if (sign.overhead) await decorate(sign.overhead);
+  }
