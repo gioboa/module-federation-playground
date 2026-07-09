@@ -36,3 +36,9 @@ export async function loadStall(name: string, expose = "./stall"): Promise<Stall
   if (typeof module?.mount !== "function") throw new Error(`${name} does not export mount()`);
   return module;
 }
+
+/** Remotes without a sign, such as the till. */
+export async function loadService(address: string, expose: string) {
+  const { name } = await register(address);
+  return loadStall(name, expose);
+}
