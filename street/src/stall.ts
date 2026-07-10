@@ -69,3 +69,15 @@ export function putUp({ name, sign }: Stall, onPackUp?: () => void) {
   );
   passerby.observe(element);
   keep(() => passerby.disconnect());
+
+  if (onPackUp) {
+    const packUp = () => {
+      gone = true;
+      for (const cleanup of cleanups) cleanup();
+      element.remove();
+      onPackUp();
+    };
+    trade.append(el("button", { type: "button", onclick: packUp }, `Send ${sign.title} home`));
+  }
+  return element;
+}
