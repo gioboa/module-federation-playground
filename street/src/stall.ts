@@ -81,3 +81,27 @@ export function putUp({ name, sign }: Stall, onPackUp?: () => void) {
   }
   return element;
 }
+
+/** A stall whose manifest did not answer: no name, no colours, just a shutter. */
+export function deserted(address: string, retry: () => Promise<void>) {
+  const host = new URL(address, location.href).host;
+  const status = el("p", {}, "Nobody has shown up yet.");
+  status.role = "status";
+  const knock = el("button", { type: "button" }, "Knock again");
+  const element = el(
+    "section",
+    { className: "stall deserted", ariaLabel: `Closed stall at ${host}` },
+    el("div", { className: "awning" }, el("h2", {}, "Closed")),
+    el("div", { className: "counter" }, el("div", { className: "shutter" }, status, knock)),
+    el("div", { className: "trade" }, host),
+  );
+  knock.onclick = async () => {
+    knock.disabled = true;
+    status.textContent = "Knocking…";
+    await retry().catch(() => {
+      status.textContent = "Still nobody.";
+      knock.disabled = false;
+    });
+  };
+  return element;
+}
