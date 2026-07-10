@@ -45,3 +45,16 @@ export function putUp({ name, sign }: Stall, onPackUp?: () => void) {
     }
     if (sign.overhead) await decorate(sign.overhead);
   }
+
+  /** Decorations are a bonus: without them the stall is still open. */
+  async function decorate(expose: string) {
+    try {
+      const { mount } = await loadStall(name, expose);
+      const place = el("div");
+      $("overhead").append(place);
+      keep(mount(place));
+      keep(() => place.remove());
+    } catch (error) {
+      console.error(error);
+    }
+  }
