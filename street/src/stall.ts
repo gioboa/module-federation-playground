@@ -58,3 +58,14 @@ export function putUp({ name, sign }: Stall, onPackUp?: () => void) {
       console.error(error);
     }
   }
+
+  const passerby = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      passerby.disconnect();
+      void open();
+    },
+    { root: $("street"), rootMargin: "0px 25%" },
+  );
+  passerby.observe(element);
+  keep(() => passerby.disconnect());
