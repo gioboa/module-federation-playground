@@ -59,3 +59,9 @@ async function invite(address: string) {
   guests.add(address);
   walkTo(place);
 }
+
+function walkTo(place: HTMLElement) {
+  place.scrollIntoView({ inline: "center", block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+}
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
