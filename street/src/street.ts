@@ -30,3 +30,20 @@ export async function openStreet() {
     }),
   );
 }
+
+function setUp(stall: Stall, place: HTMLElement, guest: boolean) {
+  const stop = el("li", {}, el("button", { type: "button", onclick: () => walkTo(place) }, stall.sign.title));
+  stop.style.setProperty("--awning", stall.sign.color);
+  const packUp = () => {
+    guests.remove(stall.address);
+    place.remove();
+    stop.remove();
+    $("pitch-address").focus();
+  };
+  place.replaceChildren(putUp(stall, guest ? packUp : undefined));
+  // Keep the stops in the order of the street, not of arrival.
+  const position = [...street.querySelectorAll(".place")].indexOf(place);
+  stop.dataset.position = String(position);
+  const after = [...stops.children].find((other) => Number((other as HTMLElement).dataset.position) > position);
+  stops.insertBefore(stop, after ?? null);
+}
