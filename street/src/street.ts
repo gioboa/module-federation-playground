@@ -47,3 +47,15 @@ function setUp(stall: Stall, place: HTMLElement, guest: boolean) {
   const after = [...stops.children].find((other) => Number((other as HTMLElement).dataset.position) > position);
   stops.insertBefore(stop, after ?? null);
 }
+
+/** Somebody new asks for the empty pitch. */
+async function invite(address: string) {
+  const present = [...document.querySelectorAll<HTMLElement>(".place")];
+  const stall = await findStall(address);
+  if (document.getElementById(`stall-${stall.name}`)) throw new Error(`${stall.sign.title} is already on the street`);
+  const place = el("div", { className: "place" });
+  (present.at(-1) ?? $("houses")).after(place);
+  setUp(stall, place, true);
+  guests.add(address);
+  walkTo(place);
+}
