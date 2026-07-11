@@ -65,3 +65,19 @@ function walkTo(place: HTMLElement) {
 }
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+/** A mouse wheel walks along the street, once the page itself has nowhere left to scroll. */
+export function walkWithWheel() {
+  street.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.ctrlKey || event.deltaX !== 0) return;
+      const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+      const left = event.deltaY > 0 ? scrollHeight - clientHeight - scrollTop : scrollTop;
+      if (left > 1) return;
+      event.preventDefault();
+      street.scrollLeft += event.deltaY;
+    },
+    { passive: false },
+  );
+}
