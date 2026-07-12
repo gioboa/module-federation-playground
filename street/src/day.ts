@@ -10,3 +10,30 @@ const SKIES = [
 ] as const;
 
 const MS_PER_MINUTE = 2000;
+
+export function startDay() {
+  const slider = $<HTMLInputElement>("sun");
+  const pause = $<HTMLButtonElement>("pause");
+  let paused = false;
+
+  function draw() {
+    const now = clock.now();
+    const time = formatTime(now);
+    slider.value = String(now);
+    slider.setAttribute("aria-valuetext", time);
+    $("time").textContent = time;
+    paint(document.documentElement.style, now);
+  }
+
+  slider.oninput = () => clock.set(slider.valueAsNumber);
+  pause.onclick = () => {
+    paused = !paused;
+    pause.ariaPressed = String(paused);
+  };
+  slider.disabled = pause.disabled = false;
+  clock.subscribe(draw);
+  draw();
+  setInterval(() => {
+    if (!paused && !document.hidden && !slider.matches(":active")) clock.set(clock.now() + 1);
+  }, MS_PER_MINUTE);
+}
