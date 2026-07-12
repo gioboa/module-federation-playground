@@ -37,3 +37,17 @@ export function startDay() {
     if (!paused && !document.hidden && !slider.matches(":active")) clock.set(clock.now() + 1);
   }, MS_PER_MINUTE);
 }
+
+function paint(style: CSSStyleDeclaration, now: number) {
+  const next = Math.max(1, SKIES.findIndex((sky) => sky.at >= now));
+  const [from, to] = [SKIES[next - 1], SKIES[next]];
+  const part = (now - from.at) / (to.at - from.at);
+  const mix = (a: number, b: number) => a + (b - a) * part;
+  const rgb = (key: "top" | "low") => `rgb(${from[key].map((value, i) => Math.round(mix(value, to[key][i]))).join(" ")})`;
+  const day = (now - OPENS) / (CLOSES - OPENS);
+  style.setProperty("--sky-top", rgb("top"));
+  style.setProperty("--sky-low", rgb("low"));
+  style.setProperty("--light", mix(from.light, to.light).toFixed(3));
+  style.setProperty("--day", day.toFixed(4));
+  style.setProperty("--height", Math.sin(Math.PI * (0.12 + day * 0.72)).toFixed(4));
+}
