@@ -30,3 +30,9 @@ export function buildHouses() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${x}" height="620" viewBox="0 0 ${x} 620">${parts.join("")}</svg>`;
   const houses = $("houses");
   houses.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+  // The houses are further away than the stalls, so they pass by more slowly.
+  const street = $("street");
+  const move = () => houses.style.setProperty("--walked", `${street.scrollLeft * -0.35}px`);
+  street.addEventListener("scroll", move, { passive: true });
+}
