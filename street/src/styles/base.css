@@ -1,0 +1,26 @@
+:root {
+  --text: #2b2320;
+  --quiet: #6d5f58;
+  --red: #d8412f;
+  --paper: #ffffff;
+  --display: "Shrikhand", Georgia, serif;
+  font: 16px/1.45 "Instrument Sans Variable", system-ui, sans-serif;
+  color: var(--text);
+  background: #cfc8c4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  grid-template: auto 132px 1fr / minmax(0, 1fr);
+  background: linear-gradient(var(--sky-top), var(--sky-low) 480px);
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid #1b4fd8; outline-offset: 2px; }
