@@ -37,3 +37,16 @@ export function wireTill() {
       status.after(el("button", { type: "button", className: "retry", onclick: () => void open() }, "Call again"));
     }
   }
+
+  // Disabled in the page until it can do something.
+  const opener = $<HTMLButtonElement>("open-till");
+  opener.onclick = () => void open();
+  opener.disabled = false;
+  $("close-till").onclick = () => dialog.close();
+  dialog.onclick = (event) => event.target === dialog && dialog.close();
+  dialog.onclose = () => {
+    unmount?.();
+    unmount = undefined;
+    body.replaceChildren();
+  };
+}
