@@ -12,3 +12,20 @@
   background: #ffd84a;
   box-shadow: 0 0 0 10px rgb(255 226 120 / .35), 0 0 0 24px rgb(255 226 120 / .18);
 }
+
+#sun {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+}
+#sun::-webkit-slider-runnable-track { height: 100%; }
+#sun::-webkit-slider-thumb { appearance: none; width: 64px; height: 100%; opacity: 0; }
+#sun::-moz-range-track { height: 100%; }
+#sun::-moz-range-thumb { width: 64px; height: 100%; opacity: 0; border: 0; }
+#sun:focus-visible { outline-offset: -4px; }
