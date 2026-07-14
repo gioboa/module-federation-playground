@@ -47,3 +47,27 @@ h1 { font: 400 30px/1.2 var(--display); color: var(--red); }
   font-weight: 600;
 }
 #stops button:hover { background: color-mix(in srgb, var(--awning) 16%, transparent); }
+
+.basket {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 8px 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--text);
+  color: #fff;
+  font-weight: 600;
+}
+.count {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.bump { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.35); } }
