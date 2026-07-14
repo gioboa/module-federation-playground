@@ -1,0 +1,14 @@
+.sky { position: relative; overflow: visible; }
+
+/* The visible sun follows a curve; the slider on top of it is as tall as the sky. */
+.sun {
+  position: absolute;
+  left: calc(32px + var(--day) * (100% - 64px));
+  bottom: calc(var(--height) * 84px - 34px);
+  width: 64px;
+  aspect-ratio: 1;
+  translate: -50%;
+  border-radius: 50%;
+  background: #ffd84a;
+  box-shadow: 0 0 0 10px rgb(255 226 120 / .35), 0 0 0 24px rgb(255 226 120 / .18);
+}
