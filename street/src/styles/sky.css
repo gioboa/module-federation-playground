@@ -29,3 +29,23 @@
 #sun::-moz-range-track { height: 100%; }
 #sun::-moz-range-thumb { width: 64px; height: 100%; opacity: 0; border: 0; }
 #sun:focus-visible { outline-offset: -4px; }
+
+.overhead { position: absolute; inset: 0; pointer-events: none; }
+
+.time {
+  position: absolute;
+  z-index: 2;
+  right: 28px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 20px;
+  background: var(--paper);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.time button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #ffd84a; display: grid; place-items: center; }
+.time button::before { content: ""; width: 10px; height: 12px; border: solid var(--text); border-width: 0 3px; }
+.time button[aria-pressed="true"]::before { width: 0; height: 0; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--text); translate: 1px; }
