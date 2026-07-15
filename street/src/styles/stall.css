@@ -13,3 +13,26 @@
   /* Paving, from the kerb down. */
   background: linear-gradient(transparent 420px, #b5aba6 420px, #cfc8c4 428px);
 }
+
+.houses {
+  position: sticky;
+  left: 0;
+  z-index: 0;
+  flex: none;
+  width: 100vw;
+  height: 420px;
+  /* Takes no room in the row: the first stall starts where the houses start. */
+  margin: 0 calc(var(--edge) - 100vw - var(--gap)) 0 calc(-1 * var(--edge));
+  background: 0 0 / auto 620px repeat-x;
+  background-position-x: var(--walked, 0);
+  filter: brightness(var(--light));
+}
+
+.place { flex: none; width: var(--stall); min-height: 680px; scroll-snap-align: center; }
+
+.stall {
+  --shade: calc((var(--day) - .5) * -60px);
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shade) 18px 0 rgb(43 35 32 / .16);
+}
