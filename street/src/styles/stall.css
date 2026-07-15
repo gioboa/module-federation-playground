@@ -36,3 +36,28 @@
   z-index: 1;
   box-shadow: var(--shade) 18px 0 rgb(43 35 32 / .16);
 }
+
+/* Canvas stripes that end in one scallop each. */
+.awning {
+  --stripe: calc(100% / 11);
+  position: relative;
+  z-index: 2;
+  height: 96px;
+  margin: 0 -10px;
+  background: linear-gradient(90deg, var(--awning) 50%, #fff 0) 0 0 / calc(200% / 11) 100%;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 28px) no-repeat,
+    radial-gradient(ellipse 50% 100% at 50% 0, #000 98%, transparent) 0 100% / calc(100% / 11) 28.5px;
+  display: grid;
+  place-items: start center;
+}
+.awning::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: var(--ink); }
+
+.awning h2 {
+  position: relative;
+  margin-top: 16px;
+  padding: 0 22px 2px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 32px/1.35 var(--display);
+}
