@@ -1,0 +1,15 @@
+.street {
+  --edge: max(20px, calc(50vw - 640px));
+  --gap: 72px;
+  --stall: min(600px, 100vw - 40px);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+  padding: 0 var(--edge) 24px;
+  overflow: auto hidden;
+  scroll-snap-type: x proximity;
+  outline: 0;
+  /* Paving, from the kerb down. */
+  background: linear-gradient(transparent 420px, #b5aba6 420px, #cfc8c4 428px);
+}
