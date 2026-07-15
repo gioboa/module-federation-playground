@@ -61,3 +61,27 @@
   color: var(--ink);
   font: 400 32px/1.35 var(--display);
 }
+
+.counter {
+  position: relative;
+  height: 560px;
+  margin-top: -28px;
+  padding-top: 28px;
+  overflow: hidden;
+  background: #fff;
+}
+.goods { height: 100%; }
+
+.shutter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: repeating-linear-gradient(#8e979d 0 3px, #b9c1c6 3px 16px);
+  transition: translate .8s cubic-bezier(.6, 0, .3, 1), visibility 0s .8s;
+}
+.shutter p { padding: 4px 14px; background: #fff; font-weight: 600; }
+.shutter p:empty { display: none; }
+[data-open] .shutter { translate: 0 -100%; visibility: hidden; }
