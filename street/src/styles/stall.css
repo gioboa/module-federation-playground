@@ -102,3 +102,28 @@
 
 .trade button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
 .trade :focus-visible { outline-color: #ffd84a; }
+
+/* Chalk lines on the ground, waiting for somebody. */
+.pitch {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  scroll-snap-align: center;
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  width: min(420px, 100vw - 40px);
+  height: 628px;
+  padding: 32px;
+  border: 5px dashed #fff;
+  background: rgb(43 35 32 / .72);
+  color: #fff;
+}
+.pitch h2 { font: 400 32px/1.2 var(--display); }
+.pitch form { display: grid; gap: 8px; margin-top: 18px; }
+.pitch label { font-weight: 600; }
+.pitch input { min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: #fff; color: var(--text); }
+.pitch button { background: #fff; color: var(--text); }
+.pitch .hint { background: #ffd84a; }
+.pitch-status { min-height: 1.45em; }
+.pitch :focus-visible { outline-color: #ffd84a; }
