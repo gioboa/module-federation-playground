@@ -1,0 +1,8 @@
+{
+  "name": "@bancarelle/terra",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@bancarelle/market": "workspace:*", "react": "catalog:", "react-dom": "catalog:", "three": "^0.188.0" },
+  "devDependencies": { "@module-federation/vite": "catalog:", "vite": "catalog:" }
+}
