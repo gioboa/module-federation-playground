@@ -85,3 +85,20 @@
 .shutter p { padding: 4px 14px; background: #fff; font-weight: 600; }
 .shutter p:empty { display: none; }
 [data-open] .shutter { translate: 0 -100%; visibility: hidden; }
+
+.shutter button, .pitch button, .retry {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: #fff;
+  font-weight: 600;
+}
+.shutter button[hidden] { display: none; }
+
+.trade { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 0 18px; background: var(--ink); color: #fff; font-weight: 500; }
+.deserted { --awning: #a39b96; --ink: #4d4541; }
+
+.trade button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.trade :focus-visible { outline-color: #ffd84a; }
