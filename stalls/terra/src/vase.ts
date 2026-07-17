@@ -1,0 +1,21 @@
+/** Radius of the clay at evenly spaced heights, from the foot to the rim. */
+export type Shape = readonly number[];
+
+export const RINGS = 7;
+export const THINNEST = 0.22;
+export const WIDEST = 1.15;
+
+export const SHAPES: Record<string, Shape> = {
+  Amphora: [0.42, 0.72, 1.0, 1.02, 0.7, 0.36, 0.52],
+  Bottle: [0.7, 0.86, 0.84, 0.6, 0.32, 0.26, 0.34],
+  Bowl: [0.4, 0.52, 0.68, 0.84, 0.98, 1.08, 1.14],
+};
+
+export const GLAZES = {
+  "Raw clay": { color: "#c9704a", price: 0 },
+  "Sea green": { color: "#3f8f86", price: 400 },
+  "Cobalt": { color: "#2d4fa3", price: 600 },
+  "Milk": { color: "#f0e8da", price: 300 },
+} as const;
+
+export type Glaze = keyof typeof GLAZES;
