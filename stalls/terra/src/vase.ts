@@ -27,3 +27,13 @@ export function pull(shape: Shape, ring: number, by: number): Shape {
     return Math.min(WIDEST, Math.max(THINNEST, radius + by * weight));
   });
 }
+
+/** Radius at any height from 0 to 1, along a smooth curve through the rings. */
+export function radiusAt(shape: Shape, height: number) {
+  const position = height * (shape.length - 1);
+  const i = Math.min(shape.length - 2, Math.floor(position));
+  const t = position - i;
+  const [a, b, c, d] = [shape[i - 1] ?? shape[i], shape[i], shape[i + 1], shape[i + 2] ?? shape[i + 1]];
+  const value = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
+  return Math.max(THINNEST * 0.9, value);
+}
