@@ -19,3 +19,11 @@ export const GLAZES = {
 } as const;
 
 export type Glaze = keyof typeof GLAZES;
+
+/** Pulls one ring, and its neighbours a little, as wet clay would. */
+export function pull(shape: Shape, ring: number, by: number): Shape {
+  return shape.map((radius, i) => {
+    const weight = [1, 0.45, 0.1][Math.abs(i - ring)] ?? 0;
+    return Math.min(WIDEST, Math.max(THINNEST, radius + by * weight));
+  });
+}
