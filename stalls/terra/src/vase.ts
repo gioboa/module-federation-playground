@@ -37,3 +37,9 @@ export function radiusAt(shape: Shape, height: number) {
   const value = 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
   return Math.max(THINNEST * 0.9, value);
 }
+
+/** Bigger vases need more clay. In cents, rounded to half a euro. */
+export function price(shape: Shape, glaze: Glaze) {
+  const clay = shape.reduce((sum, radius) => sum + radius, 0) / shape.length;
+  return Math.round((900 + clay * 2200) / 50) * 50 + GLAZES[glaze].price;
+}
