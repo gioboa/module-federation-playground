@@ -1,0 +1,34 @@
+import {
+  AmbientLight, CylinderGeometry, DirectionalLight, DoubleSide, LatheGeometry, Mesh, MeshStandardMaterial,
+  PerspectiveCamera, Scene, Vector2, WebGLRenderer,
+} from "three";
+import { radiusAt, type Shape } from "./vase.ts";
+
+const HEIGHT = 2.6;
+const STEPS = 120;
+
+/** The potter's wheel: a turning vase that follows the shape it is given. */
+export function createWheel(canvas: HTMLCanvasElement) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(32, 1, 0.1, 50);
+  camera.position.set(0, 1.4, 7.4);
+  camera.lookAt(0, 0.12, 0);
+
+  const sun = new DirectionalLight("#fff4e0", 3);
+  sun.position.set(-3, 4, 4);
+  scene.add(sun, new AmbientLight("#dfe9ff", 1.4));
+
+  const clay = new MeshStandardMaterial({ side: DoubleSide });
+  const vase = new Mesh(new LatheGeometry(), clay);
+  vase.position.y = -HEIGHT / 2;
+  const plate = new Mesh(
+    new CylinderGeometry(1.2, 1.24, 0.14, 64),
+    new MeshStandardMaterial({ color: "#6b625d", roughness: 0.7 }),
+  );
+  plate.position.y = -HEIGHT / 2 - 0.08;
+  scene.add(vase, plate);
+
+  let shown: number[] = [];
+  let target: Shape = [];
