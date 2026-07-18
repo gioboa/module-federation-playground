@@ -51,3 +51,30 @@ export function createWheel(canvas: HTMLCanvasElement) {
     }
     vase.geometry.computeVertexNormals();
   }
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+  const resizing = new ResizeObserver(resize);
+  resizing.observe(canvas);
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  function frame() {
+    const moving = target.some((radius, i) => Math.abs(radius - shown[i]) > 0.001);
+    if (moving) {
+      shown = target.map((radius, i) => shown[i] + (radius - shown[i]) * 0.25);
+      throwClay();
+    }
+    if (!calm.matches) vase.rotation.y += 0.03;
+    renderer.render(scene, camera);
+  }
+
+  // A stall nobody is looking at does not need to turn.
+  const watching = new IntersectionObserver(([entry]) =>
+    renderer.setAnimationLoop(entry.isIntersecting ? frame : null),
+  );
+  watching.observe(canvas);
