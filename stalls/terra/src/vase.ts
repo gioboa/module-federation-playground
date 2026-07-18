@@ -43,3 +43,15 @@ export function price(shape: Shape, glaze: Glaze) {
   const clay = shape.reduce((sum, radius) => sum + radius, 0) / shape.length;
   return Math.round((900 + clay * 2200) / 50) * 50 + GLAZES[glaze].price;
 }
+
+/** A side view, for the basket. */
+export function drawing(shape: Shape, glaze: Glaze) {
+  const steps = 24;
+  const right = Array.from({ length: steps + 1 }, (_, i) => {
+    const height = i / steps;
+    return [40 + radiusAt(shape, height) * 28, 74 - height * 66] as const;
+  });
+  const left = right.map(([x, y]) => [80 - x, y] as const).reverse();
+  const points = [...right, ...left].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 80 80"><polygon points="${points}" fill="${GLAZES[glaze].color}" stroke="#7a2a14" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
