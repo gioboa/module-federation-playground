@@ -78,3 +78,32 @@ export function createWheel(canvas: HTMLCanvasElement) {
     renderer.setAnimationLoop(entry.isIntersecting ? frame : null),
   );
   watching.observe(canvas);
+
+  return {
+    shape(next: Shape) {
+      target = next;
+      if (shown.length) return;
+      shown = [...next];
+      throwClay();
+    },
+    glaze(color: string, raw: boolean) {
+      clay.color.set(color);
+      clay.roughness = raw ? 0.95 : 0.22;
+    },
+    /** Height on the vase, from 0 to 1, for a height on the canvas. */
+    heightAt(y: number) {
+      const visible = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.length();
+      return Math.min(1, Math.max(0, 0.5 + ((0.5 - y / canvas.clientHeight) * visible + 0.12) / HEIGHT));
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      watching.disconnect();
+      resizing.disconnect();
+      vase.geometry.dispose();
+      plate.geometry.dispose();
+      clay.dispose();
+      plate.material.dispose();
+      renderer.dispose();
+    },
+  };
+}
