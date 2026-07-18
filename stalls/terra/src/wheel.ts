@@ -32,3 +32,22 @@ export function createWheel(canvas: HTMLCanvasElement) {
 
   let shown: number[] = [];
   let target: Shape = [];
+
+  function throwClay() {
+    // Fingers leave fine rings in the clay, and one mark that shows it turning.
+    const points = Array.from({ length: STEPS + 1 }, (_, i) => {
+      const height = i / STEPS;
+      return new Vector2(radiusAt(shown, height) + Math.sin(i * 0.9) * 0.006, height * HEIGHT);
+    });
+    vase.geometry.dispose();
+    vase.geometry = new LatheGeometry([new Vector2(0, 0), ...points], 72);
+    const position = vase.geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const z = position.getZ(i);
+      const wobble = 1 + 0.018 * Math.sin(Math.atan2(z, x) * 3 + position.getY(i) * 2);
+      position.setX(i, x * wobble);
+      position.setZ(i, z * wobble);
+    }
+    vase.geometry.computeVertexNormals();
+  }
