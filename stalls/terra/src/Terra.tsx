@@ -49,3 +49,15 @@ export function Terra() {
     held.x = event.clientX;
     setShape((before) => pull(before, held.ring, by));
   }
+
+  function buy() {
+    const name = Object.keys(SHAPES).find((key) => SHAPES[key] === shape);
+    basket.add({
+      id: `terra:${glaze}:${shape.map((radius) => radius.toFixed(2)).join("-")}`,
+      stall: "Terra",
+      title: name ?? "Vase of your own",
+      detail: glaze,
+      price: price(shape, glaze),
+      picture: picture(drawing(shape, glaze)),
+    });
+  }
