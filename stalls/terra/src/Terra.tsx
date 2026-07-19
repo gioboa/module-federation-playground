@@ -30,3 +30,22 @@ export function Terra() {
   }, []);
   useEffect(() => wheel.current?.shape(shape), [shape]);
   useEffect(() => wheel.current?.glaze(GLAZES[glaze].color, glaze === "Raw clay"), [glaze]);
+
+  function touch(event: PointerEvent<HTMLCanvasElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    const height = wheel.current?.heightAt(event.clientY - box.top) ?? 1 - (event.clientY - box.top) / box.height;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    hand.current = {
+      ring: Math.round(height * (RINGS - 1)),
+      side: event.clientX < box.left + box.width / 2 ? -1 : 1,
+      x: event.clientX,
+    };
+  }
+
+  function drag(event: PointerEvent) {
+    const held = hand.current;
+    if (!held) return;
+    const by = ((event.clientX - held.x) * held.side) / 95;
+    held.x = event.clientX;
+    setShape((before) => pull(before, held.ring, by));
+  }
