@@ -61,3 +61,59 @@ export function Terra() {
       picture: picture(drawing(shape, glaze)),
     });
   }
+
+  return (
+    <div className="terra">
+      <canvas
+        ref={canvas}
+        aria-hidden="true"
+        onPointerDown={touch}
+        onPointerMove={drag}
+        onPointerUp={() => (hand.current = null)}
+        onPointerCancel={() => (hand.current = null)}
+      />
+      {flat && <img className="flat" src={picture(drawing(shape, glaze))} alt="" />}
+      <div className="tools">
+        <div className="group" role="group" aria-label="Start from">
+          {Object.entries(SHAPES).map(([name, start]) => (
+            <button key={name} type="button" aria-pressed={shape === start} onClick={() => setShape(start)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <fieldset className="glazes">
+          <legend>Glaze</legend>
+          {(Object.keys(GLAZES) as Glaze[]).map((name) => (
+            <label key={name}>
+              <input type="radio" name="glaze" checked={glaze === name} onChange={() => setGlaze(name)} />
+              <i style={{ background: GLAZES[name].color }} />
+              {name}
+            </label>
+          ))}
+        </fieldset>
+        <details>
+          <summary>Shape it with sliders</summary>
+          {PARTS.map((part, ring) => (
+            <label key={part}>
+              {part}
+              <input
+                type="range"
+                min={THINNEST}
+                max={WIDEST}
+                step="0.01"
+                value={shape[ring]}
+                onChange={(event) => {
+                  const radius = event.currentTarget.valueAsNumber;
+                  setShape((before) => before.map((old, i) => (i === ring ? radius : old)));
+                }}
+              />
+            </label>
+          ))}
+        </details>
+        <button className="buy" type="button" onClick={buy}>
+          Fire it <b>{euro(price(shape, glaze))}</b>
+        </button>
+      </div>
+    </div>
+  );
+}
