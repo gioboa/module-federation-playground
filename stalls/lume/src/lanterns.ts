@@ -19,3 +19,19 @@ export type Paper = keyof typeof PAPERS;
 
 export const isForm = (value: unknown): value is Form => typeof value === "string" && Object.hasOwn(FORMS, value);
 export const isPaper = (value: unknown): value is Paper => typeof value === "string" && Object.hasOwn(PAPERS, value);
+
+/** Markup of one lantern in an 80 by 84 box. */
+export function lantern(form: Form, paper: Paper, lit = true) {
+  const { path, ribs } = FORMS[form];
+  const color = PAPERS[paper];
+  const lines = ribs.map((y) => `<path d="M6 ${y}q34 7 68 0" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1.5"/>`);
+  const id = `${form}-${paper}`;
+  return (
+    `<defs><clipPath id="c-${id}"><path d="${path}"/></clipPath>` +
+    `<radialGradient id="g-${id}"><stop stop-color="#fffbe0"/><stop offset="1" stop-color="${color}"/></radialGradient></defs>` +
+    `<path d="M40 0v14" stroke="#4a3a20" stroke-width="2"/>` +
+    `<path d="${path}" fill="${lit ? `url(#g-${id})` : color}"/>` +
+    `<g clip-path="url(#c-${id})">${lines.join("")}</g>` +
+    `<path d="M31 13h18v4H31zM33 70h14v4H33zM40 74v10" fill="#4a3a20" stroke="#4a3a20"/>`
+  );
+}
