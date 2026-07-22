@@ -28,3 +28,37 @@ function buy() {
   });
 }
 </script>
+
+<template>
+  <div class="lume" :class="{ lit }" :style="{ '--paper-color': color }">
+    <div class="booth">
+      <div :key="pulls" class="swing">
+        <svg viewBox="0 0 80 84" aria-hidden="true" v-html="drawing" />
+        <button class="cord" type="button" :aria-pressed="lit" @click="pullCord">
+          <span>{{ lit ? "Switch off" : "Switch on" }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="choices">
+      <fieldset class="forms">
+        <legend>Form</legend>
+        <label v-for="(details, name) in FORMS" :key="name">
+          <input v-model="form" type="radio" name="lume-form" :value="name" />
+          <svg viewBox="0 0 80 84" aria-hidden="true"><path :d="details.path" /></svg>
+          {{ name }}
+        </label>
+      </fieldset>
+      <fieldset class="papers">
+        <legend>Paper</legend>
+        <label v-for="(value, name) in PAPERS" :key="name">
+          <input v-model="paper" type="radio" name="lume-paper" :value="name" />
+          <i :style="{ background: value }" />{{ name }}
+        </label>
+      </fieldset>
+      <button class="buy" type="button" @click="buy">
+        Hang it up <b>{{ euro(FORMS[form].price) }}</b>
+      </button>
+    </div>
+  </div>
+</template>
