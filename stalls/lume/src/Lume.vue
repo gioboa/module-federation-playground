@@ -62,3 +62,19 @@ function buy() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.lume { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.booth {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  background: #3a2a4d;
+  transition: background .4s;
+}
+.lit .booth { background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--paper-color) 62%, #3a2a4d), #3a2a4d 62%); }
+.swing { position: relative; height: 100%; display: grid; transform-origin: 50% 0; animation: swing 1.8s ease-out; }
+.swing svg { height: calc(100% - 44px); max-height: 270px; }
+@keyframes swing { 15% { rotate: 6deg; } 40% { rotate: -4deg; } 65% { rotate: 2deg; } 85% { rotate: -1deg; } }
+.cord { position: absolute; bottom: 0; left: 50%; translate: -50%; min-height: 44px; padding: 0 16px; border: 0; background: none; color: #fff; font-weight: 600; white-space: nowrap; }
+.cord span { border-bottom: 2px solid var(--paper-color); }
