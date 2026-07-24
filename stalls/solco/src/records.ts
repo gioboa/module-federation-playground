@@ -14,3 +14,18 @@ export interface Record {
   price: number;
   tune: Tune;
 }
+
+export const RECORDS: readonly Record[] = [
+  {
+    title: "Lungomare", artist: "I Gabbiani", color: "#f2643d", bpm: 104, wave: "triangle", price: 1800,
+    tune: ["....x.......x...", "..x...x...x.....", "x.......x.....x.", "...x.......x....", ".....x.......x..", "x...x...x...x.x."],
+  },
+  {
+    title: "Motorino", artist: "Due Tempi", color: "#f0b51f", bpm: 148, wave: "square", price: 1600,
+    tune: ["..x...x...x...x.", "x...x...........", "........x...x...", ".x.x.....x.x....", ".....x.x.....x.x", "x.x.x.x.x.x.x.xx"],
+  },
+  {
+    title: "Dopopranzo", artist: "Trio Persiana", color: "#3aa787", bpm: 76, wave: "sine", price: 2200,
+    tune: ["........x.......", "x...........x...", "....x.........x.", "..x.......x.....", "......x.........", "x.......x......."],
+  },
+];
