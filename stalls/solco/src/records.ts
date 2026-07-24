@@ -29,3 +29,13 @@ export const RECORDS: readonly Record[] = [
     tune: ["........x.......", "x...........x...", "....x.........x.", "..x.......x.....", "......x.........", "x.......x......."],
   },
 ];
+
+export const PRESSING = 600;
+
+export function toggle(tune: Tune, row: number, beat: number): Tune {
+  return tune.map((line, i) =>
+    i === row ? line.slice(0, beat) + (line[beat] === "x" ? "." : "x") + line.slice(beat + 1) : line,
+  );
+}
+
+export const isEdited = (record: Record, tune: Tune) => tune.join() !== record.tune.join();
