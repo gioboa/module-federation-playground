@@ -39,3 +39,13 @@ export function toggle(tune: Tune, row: number, beat: number): Tune {
 }
 
 export const isEdited = (record: Record, tune: Tune) => tune.join() !== record.tune.join();
+
+/** The sleeve shows the tune itself. */
+export function sleeve(record: Record, tune: Tune) {
+  const notes = tune.flatMap((line, row) =>
+    [...line].flatMap((mark, beat) =>
+      mark === "x" ? [`<rect x="${8 + beat * 4}" y="${10 + row * 10}" width="4" height="8"/>`] : [],
+    ),
+  );
+  return `<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="${record.color}"/><g fill="#fff">${notes.join("")}</g></svg>`;
+}
