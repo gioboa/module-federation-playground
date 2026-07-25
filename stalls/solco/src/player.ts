@@ -27,3 +27,14 @@ export function createPlayer(current: () => { record: Record; tune: Tune }, onBe
     oscillator.start(at);
     oscillator.stop(at + 0.5);
   }
+
+  function drum(at: number) {
+    const oscillator = new OscillatorNode(audio!, { frequency: 130 });
+    const volume = new GainNode(audio!, { gain: 0.5 });
+    oscillator.frequency.exponentialRampToValueAtTime(45, at + 0.12);
+    volume.gain.setValueAtTime(0.5, at);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + 0.16);
+    oscillator.connect(volume).connect(output);
+    oscillator.start(at);
+    oscillator.stop(at + 0.2);
+  }
