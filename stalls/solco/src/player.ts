@@ -38,3 +38,17 @@ export function createPlayer(current: () => { record: Record; tune: Tune }, onBe
     oscillator.start(at);
     oscillator.stop(at + 0.2);
   }
+
+  function schedule() {
+    while (next < now() + AHEAD) {
+      const { record, tune } = current();
+      ROWS.forEach((_, row) => {
+        if (!sound || tune[row][beat] !== "x") return;
+        if (row < NOTES.length) note(NOTES[row], record.wave, next);
+        else drum(next);
+      });
+      onBeat(beat);
+      beat = (beat + 1) % BEATS;
+      next += 60 / record.bpm / 2;
+    }
+  }
