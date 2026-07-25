@@ -16,3 +16,14 @@ export function createPlayer(current: () => { record: Record; tune: Tune }, onBe
   let sound = false;
 
   const now = () => (sound ? audio!.currentTime : performance.now() / 1000);
+
+  function note(frequency: number, wave: OscillatorType, at: number) {
+    const oscillator = new OscillatorNode(audio!, { type: wave, frequency });
+    const volume = new GainNode(audio!, { gain: 0 });
+    volume.gain.setValueAtTime(0, at);
+    volume.gain.linearRampToValueAtTime(wave === "square" ? 0.09 : 0.24, at + 0.01);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + 0.45);
+    oscillator.connect(volume).connect(output);
+    oscillator.start(at);
+    oscillator.stop(at + 0.5);
+  }
