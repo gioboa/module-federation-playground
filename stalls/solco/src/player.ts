@@ -1,0 +1,18 @@
+import { BEATS, type Record, ROWS, type Tune } from "./records.ts";
+
+const NOTES = [523.25, 440, 392, 329.63, 293.66];
+/** How far ahead notes are handed to the audio clock, which never stutters. */
+const AHEAD = 0.12;
+
+/** Plays a tune in a loop. It reads the tune at every beat, so edits are heard at once. */
+export function createPlayer(current: () => { record: Record; tune: Tune }, onBeat: (beat: number) => void) {
+  let audio: AudioContext | undefined;
+  let output: GainNode;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  let beat = 0;
+  let next = 0;
+  let playing = false;
+  /** False without a sound device. The record still turns, in silence. */
+  let sound = false;
+
+  const now = () => (sound ? audio!.currentTime : performance.now() / 1000);
