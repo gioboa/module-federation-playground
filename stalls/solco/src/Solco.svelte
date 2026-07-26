@@ -38,3 +38,19 @@
     });
   }
 </script>
+
+<div class="solco" style:--record={record.color} style:--turn="{(60 / record.bpm) * 4}s">
+  <div class="deck">
+    <button class="disc" type="button" aria-label={playing ? "Stop the record" : "Play the record"} aria-pressed={playing} onclick={press}>
+      <span class={["platter", { playing }]}></span>
+      <span class={["icon", { stop: playing }]}></span>
+    </button>
+    <svg class={["arm", { playing }]} viewBox="0 0 40 160" aria-hidden="true">
+      <circle cx="28" cy="14" r="12" /><path d="M28 14v96l-14 32" /><path class="head" d="M8 138l12 5-6 14-12-5z" />
+    </svg>
+    <div class="now">
+      <h3>{record.title}</h3>
+      <p>{record.artist}</p>
+      <p>{record.bpm} bpm</p>
+    </div>
+  </div>
