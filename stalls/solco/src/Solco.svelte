@@ -80,3 +80,42 @@
     <button class="buy" type="button" onclick={buy}>{edited ? "Press it" : "Take it"} <b>{euro(price)}</b></button>
   </div>
 </div>
+
+<style>
+  .solco { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; background: #fff; }
+  .deck { position: relative; display: flex; align-items: center; gap: 56px; padding: 18px 28px; background: #dbe5fa; overflow: hidden; }
+
+  .disc {
+    flex: none;
+    width: 216px;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: none;
+  }
+  .disc > * { grid-area: 1 / 1; }
+  .platter {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      linear-gradient(#fff 0 0) 50% calc(50% - 27px) / 26px 5px no-repeat,
+      radial-gradient(var(--record) 38px, transparent 39px),
+      conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / .16) 12%, transparent 17% 50%, rgb(255 255 255 / .16) 62%, transparent 67%),
+      repeating-radial-gradient(#1d1b22 0 2px, #2c2932 3px 4px);
+  }
+  .playing.platter { animation: turn var(--turn) linear infinite; }
+  .icon { position: relative; width: 0; border: solid transparent; border-width: 11px 0 11px 18px; border-left-color: #1d1b22; translate: 3px; }
+  .icon.stop { width: 18px; height: 18px; border: 0; background: #1d1b22; translate: 0; }
+  @keyframes turn { to { rotate: 1turn; } }
+
+  .arm { position: absolute; left: 226px; top: 14px; height: 176px; fill: #8b97b5; transform-origin: 70% 9%; rotate: -12deg; transition: rotate .5s; pointer-events: none; }
+  .arm.playing { rotate: 14deg; }
+  .arm path { fill: none; stroke: #5e6a88; stroke-width: 5; stroke-linejoin: round; }
+  .arm .head { fill: #1b2f63; stroke: none; }
+  .now { min-width: 0; }
+  h3 { margin: 0; font: 400 34px/1.15 "Shrikhand", Georgia, serif; color: #1b2f63; }
+  p { margin: 0; }
