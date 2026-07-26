@@ -52,3 +52,34 @@ export function createPlayer(current: () => { record: Record; tune: Tune }, onBe
       next += 60 / record.bpm / 2;
     }
   }
+
+  return {
+    async play() {
+      playing = true;
+      if (!audio) {
+        audio = new AudioContext();
+        output = new GainNode(audio, { gain: 0.5 });
+        output.connect(audio.destination);
+      }
+      // Without a sound device some browsers never answer.
+      await Promise.race([audio.resume(), new Promise((resolve) => setTimeout(resolve, 500))]);
+      if (!playing) return;
+      sound = audio.state === "running";
+      clearInterval(timer);
+      beat = 0;
+      next = now() + 0.05;
+      timer = setInterval(schedule, 40);
+    },
+    stop() {
+      playing = false;
+      clearInterval(timer);
+      void audio?.suspend();
+      onBeat(-1);
+    },
+    dispose() {
+      playing = false;
+      clearInterval(timer);
+      void audio?.close();
+    },
+  };
+}
