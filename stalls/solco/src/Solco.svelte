@@ -54,3 +54,29 @@
       <p>{record.bpm} bpm</p>
     </div>
   </div>
+
+  <div class="grid" role="group" aria-label="Tune">
+    {#each ROWS as row, r}
+      <span class="note">{row}</span>
+      {#each { length: BEATS }, b}
+        <button
+          type="button"
+          class={{ on: tune[r][b] === "x", now: beat === b, bar: b % 4 === 0 }}
+          aria-label="{row}, beat {b + 1}"
+          aria-pressed={tune[r][b] === "x"}
+          onclick={() => change(toggle(tune, r, b))}
+        ></button>
+      {/each}
+    {/each}
+  </div>
+
+  <div class="bottom">
+    <div class="sleeves" role="group" aria-label="Records">
+      {#each RECORDS as other, i}
+        <button type="button" style:background={other.color} aria-label={other.title} aria-pressed={i === chosen} onclick={() => (chosen = i)}></button>
+      {/each}
+    </div>
+    <button class="undo" type="button" disabled={!edited} onclick={() => change(record.tune)}>Original tune</button>
+    <button class="buy" type="button" onclick={buy}>{edited ? "Press it" : "Take it"} <b>{euro(price)}</b></button>
+  </div>
+</div>
