@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "paths": { "offers/prices": ["../../services/offers/src/prices.ts"] }
+  },
+  "include": ["src", "vite.config.ts"],
+  "exclude": []
+}
