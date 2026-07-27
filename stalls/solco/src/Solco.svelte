@@ -119,3 +119,33 @@
   .now { min-width: 0; }
   h3 { margin: 0; font: 400 34px/1.15 "Shrikhand", Georgia, serif; color: #1b2f63; }
   p { margin: 0; }
+
+  .grid { display: grid; grid-template-columns: 52px repeat(16, minmax(0, 1fr)); gap: 3px; padding: 16px 24px 0; }
+  .note { align-self: center; font-size: 14px; font-weight: 600; }
+  .grid button { height: 26px; padding: 0; border: 0; border-radius: 3px; background: #e6ebf6; }
+  .grid button.bar { background: #cfd8ec; }
+  .grid button:hover { background: #b9c6e4; }
+  .grid button.on { background: var(--record); }
+  .grid button.now { box-shadow: inset 0 0 0 2px #1b2f63; }
+
+  .bottom { display: flex; align-items: center; gap: 14px; padding: 16px 24px 24px; }
+  .sleeves { display: flex; gap: 8px; }
+  .sleeves button { width: 44px; height: 44px; border: 0; border-radius: 3px; }
+  .sleeves button[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #1b2f63; }
+  .undo { min-height: 44px; margin-left: 4px; padding: 0 8px; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+  .undo:disabled { opacity: 0; }
+  .buy { flex: 1; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 6px; background: #1b2f63; color: #fff; font-weight: 600; }
+  .buy:hover { background: #28448d; }
+  .buy b { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 560px) {
+    .deck { gap: 40px; padding: 12px; }
+    .disc { width: 140px; }
+    .arm { left: 128px; height: 132px; }
+    h3 { font-size: 21px; }
+    .grid { grid-template-columns: 38px repeat(16, minmax(0, 1fr)); gap: 2px; padding: 12px 12px 0; }
+    .grid button { height: 32px; }
+    .bottom { flex-wrap: wrap; padding: 12px 16px 16px; }
+    .buy { flex-basis: 100%; }
+  }
+</style>
