@@ -39,3 +39,36 @@ export function Frutta() {
     });
     setPieces(0);
   }
+
+  return (
+    <div class="frutta">
+      <div class="frutta-scale">
+        <div class="frutta-pan" aria-hidden="true">
+          <For each={Array.from({ length: Math.min(pieces(), 14) })}>
+            {(_, i) => <svg viewBox="0 0 48 48" innerHTML={fruit().svg} style={{ "--turn": `${(i() * 47) % 60 - 30}deg` }} />}
+          </For>
+        </div>
+        <svg class="frutta-dial" viewBox="0 0 160 110" aria-hidden="true">
+          <path d="M22 0h116l14 110H8z" fill="#1d4a1f" />
+          <circle cx="80" cy="54" r="46" fill="#fff" />
+          <For each={Array.from({ length: 13 })}>
+            {(_, i) => (
+              <path d={i() % 4 ? "M80 14v5" : "M80 12v10"} stroke="#1d4a1f" stroke-width="2" transform={`rotate(${i() * 20 - 120} 80 54)`} />
+            )}
+          </For>
+          <g class="frutta-needle" style={{ transform: `rotate(${(grams() / MOST) * 240 - 120}deg)` }}>
+            <path d="M78 60V18h4v42z" fill="#e0392b" />
+          </g>
+          <circle cx="80" cy="54" r="5" fill="#1d4a1f" />
+        </svg>
+        <div class="frutta-reading">
+          <p class="frutta-weight" role="status">{kilos(grams())}</p>
+          <p>{pieces() ? fruit().name : "The scale is empty"}</p>
+          <button type="button" class="frutta-less" disabled={!pieces()} onClick={() => setPieces(pieces() - 1)}>
+            Take one off
+          </button>
+          <button type="button" class="frutta-buy" disabled={!pieces()} onClick={bag}>
+            Bag it <b>{euro(price())}</b>
+          </button>
+        </div>
+      </div>
