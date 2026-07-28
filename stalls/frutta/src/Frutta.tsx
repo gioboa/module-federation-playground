@@ -25,3 +25,17 @@ export function Frutta() {
       setPieces(pieces() + 1);
     }
   }
+
+  function bag() {
+    const { name, svg } = fruit();
+    basket.add({
+      // The price is part of the deal: the same pears later on are another bag.
+      id: `frutta:${name}:${grams()}:${price()}`,
+      stall: "Frutta",
+      title: name,
+      detail: `${kilos(grams())} at ${euro(kilo(fruit()))} a kilo`,
+      price: price(),
+      picture: picture(`<svg viewBox="0 0 48 48">${svg}</svg>`),
+    });
+    setPieces(0);
+  }
