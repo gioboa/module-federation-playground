@@ -37,3 +37,8 @@ export const FRUIT: readonly Fruit[] = [
     svg: `<path d="M33 13c8 5 5 15-3 22S9 45 6 38s5-10 11-15 8-15 16-10z" fill="#3f2456"/><path d="M29 11c4-1 8 2 9 7-4 0-6-1-9 1-1-3-2-5 0-8z" fill="#4b9b46"/><path d="M36 13l5-7" stroke="#3c7f38" stroke-width="4" stroke-linecap="round"/>`,
   },
 ];
+
+/** The most the scale can take. */
+export const MOST = 3000;
+
+export const kilos = (grams: number) => `${(grams / 1000).toFixed(2)} kg`;
