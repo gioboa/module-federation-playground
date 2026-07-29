@@ -72,3 +72,27 @@ export function Frutta() {
           </button>
         </div>
       </div>
+
+      <p class="frutta-board">
+        <Show when={off() > 0} fallback="Full price until noon">
+          <b>{off()}% off</b> at {formatTime(minute())}
+        </Show>
+      </p>
+
+      <div class="frutta-crates" role="group" aria-label="Crates">
+        <For each={FRUIT}>
+          {(one) => (
+            <button type="button" onClick={() => put(one)} aria-label={`Put one on the scale: ${one.name}, ${euro(kilo(one))} a kilo`}>
+              <span class="frutta-pile" aria-hidden="true">
+                <For each={[0, 1, 2, 3, 4]}>{() => <svg viewBox="0 0 48 48" innerHTML={one.svg} />}</For>
+              </span>
+              <span class="frutta-tag">
+                {one.name} <b>{euro(kilo(one))}</b>
+              </span>
+            </button>
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}
