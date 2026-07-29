@@ -24,3 +24,24 @@
 .frutta-buy { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 18px; border: 0; border-radius: 6px; background: #1d4a1f; color: #fff; font-weight: 600; }
 .frutta-buy:hover:enabled { background: #2d6a30; }
 .frutta-buy b { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+.frutta-board { padding: 8px 28px; background: #2b2320; color: #fff; font-weight: 500; }
+.frutta-board b { color: #ffd84a; }
+
+.frutta-crates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 20px 20px; background: #fff; }
+.frutta-crates button { display: grid; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: repeating-linear-gradient(#c99556 0 14px, #a87636 14px 16px); }
+.frutta-pile { display: flex; justify-content: center; padding: 10px 6px 0; height: 54px; overflow: hidden; }
+.frutta-pile svg { flex: none; width: 46px; height: 46px; margin: 0 -6px; transition: translate .2s; }
+.frutta-pile svg:nth-child(even) { translate: 0 6px; }
+.frutta-crates button:hover svg:nth-child(3) { translate: 0 -8px; }
+.frutta-tag { display: flex; justify-content: space-between; gap: 6px; margin: 0 8px 8px; padding: 5px 8px; background: #fff; font-size: 14px; font-weight: 600; }
+.frutta-tag b { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  .frutta-scale { grid-template-columns: 1fr 1fr; padding: 8px 14px 0; column-gap: 12px; }
+  .frutta-pan { padding: 0 8px 6px; }
+  .frutta-dial { width: 130px; }
+  .frutta-weight { font-size: 32px; }
+  .frutta-crates { gap: 6px; padding: 10px; }
+  .frutta-tag { flex-direction: column; gap: 0; margin: 0 5px 5px; font-size: 13px; }
+}
