@@ -31,3 +31,24 @@ export function describe(bunch: Bunch) {
     .map(({ name, count }) => `${name} × ${count}`)
     .join(", ");
 }
+
+/** Stems fan out from the ribbon. The golden angle keeps the heads apart. */
+export function arrange(bunch: Bunch) {
+  return bunch.map((flower, i) => {
+    const turn = i * 2.39996;
+    const reach = Math.sqrt(i / MOST);
+    return { flower, x: 150 + Math.cos(turn) * reach * 104, y: 92 + Math.sin(turn) * reach * 62 };
+  });
+}
+
+/** The whole bouquet in a 300 by 300 box. */
+export function drawing(bunch: Bunch) {
+  // Back rows first, so the front ones are not covered.
+  const placed = arrange(bunch).sort((a, b) => a.y - b.y);
+  const stems = placed.map(({ x, y }) => `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${((x + 300) / 3).toFixed(1)} 190 150 222L${(150 - (x - 150) * 0.3).toFixed(1)} 292"/>`);
+  const heads = placed.map(({ flower, x, y }) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.15)">${FLOWERS[flower].head}</g>`);
+  return (
+    `<g fill="none" stroke="#4d8a45" stroke-width="4" stroke-linecap="round">${stems.join("")}</g>${heads.join("")}` +
+    (bunch.length ? `<path d="M96 168l54 34 54-34-30 106h-48z" fill="#f6d9e6"/><path d="M126 218h48v12h-48z" fill="#711d45"/>` : "")
+  );
+}
