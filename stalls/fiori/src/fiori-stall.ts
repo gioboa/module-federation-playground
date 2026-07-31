@@ -23,3 +23,30 @@ export class FioriStall extends LitElement {
       picture: picture(`<svg viewBox="0 0 300 300">${drawing(this.bunch)}</svg>`),
     });
   }
+
+  protected override render() {
+    const empty = this.bunch.length === 0;
+    return html`
+      <div class="bouquet">
+        <svg viewBox="0 0 300 300" role="img" aria-label=${describe(this.bunch) || "Empty bouquet"}>
+          ${unsafeSVG(drawing(this.bunch))}
+        </svg>
+        <button class="undo" type="button" ?disabled=${empty} @click=${() => (this.bunch = this.bunch.slice(0, -1))}>
+          Take the last one out
+        </button>
+      </div>
+      <div class="buckets" role="group" aria-label="Flowers">
+        ${FLOWERS.map(
+          (flower, i) => html`
+            <button type="button" ?disabled=${this.bunch.length >= MOST} @click=${() => (this.bunch = [...this.bunch, i])}>
+              <svg viewBox="-36 -36 72 72" aria-hidden="true">${svg`${unsafeSVG(flower.head)}`}</svg>
+              ${flower.name}<b>${euro(flower.price)}</b>
+            </button>
+          `,
+        )}
+      </div>
+      <button class="buy" type="button" ?disabled=${empty} @click=${this.buy}>
+        Wrap it <b>${euro(empty ? 0 : price(this.bunch))}</b>
+      </button>
+    `;
+  }
