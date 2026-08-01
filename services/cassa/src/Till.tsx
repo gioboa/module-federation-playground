@@ -58,3 +58,20 @@ export function Till() {
     </div>
   );
 }
+
+function Sum({ bill }: { bill: Bill }) {
+  return (
+    <dl>
+      {bill.percent > 0 && (
+        <>
+          <dt>Subtotal</dt>
+          <dd>{euro(bill.subtotal)}</dd>
+          <dt>Street discount, {bill.percent}%</dt>
+          <dd>−{euro(bill.discount)}</dd>
+        </>
+      )}
+      <dt className="cassa-total">Total</dt>
+      <dd className="cassa-total">{euro(bill.total)}</dd>
+    </dl>
+  );
+}
