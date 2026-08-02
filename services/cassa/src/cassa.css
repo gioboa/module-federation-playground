@@ -19,3 +19,12 @@
 .cassa-next { padding: 12px 14px; background: #fff0bf; }
 .cassa-pay { min-height: 56px; margin-top: auto; border: 0; border-radius: 6px; background: #c4321f; color: #fff; font-size: 18px; font-weight: 700; }
 .cassa-pay:hover { background: #a62615; }
+
+/* The receipt comes out of a slot, a line at a time. */
+.cassa-done { background: #efeae7; }
+.cassa-slot { overflow: hidden; border-top: 8px solid #2b2320; padding: 0 12px 24px; }
+.cassa-receipt { display: grid; gap: 14px; padding: 24px 22px 34px; background: #fff; mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / 16px 100%; animation: cassa-print 1.6s steps(14); }
+@keyframes cassa-print { from { translate: 0 -100%; } }
+.cassa-shop { font: 400 24px/1.2 "Shrikhand", Georgia, serif; }
+.cassa-line { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.cassa-receipt dl { padding-top: 14px; border-top: 2px dashed #b5aba6; }
