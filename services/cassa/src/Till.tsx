@@ -75,3 +75,32 @@ function Sum({ bill }: { bill: Bill }) {
     </dl>
   );
 }
+
+function Receipt({ items, bill, time }: Paid) {
+  const stalls = [...new Set(items.map((item) => item.stall))];
+  return (
+    <div className="cassa cassa-done">
+      <div role="status">
+        <h2>Grazie!</h2>
+      </div>
+      <div className="cassa-slot">
+        <div className="cassa-receipt">
+          <p className="cassa-shop">Bancarelle</p>
+          <p>Paid at {time}. This is a demo, so no money moved.</p>
+          {stalls.map((stall) => (
+            <section key={stall}>
+              <h3>{stall}</h3>
+              {items.filter((item) => item.stall === stall).map((item) => (
+                <p key={item.id} className="cassa-line">
+                  <span>{item.quantity} × {item.title}</span>
+                  <span>{euro(item.price * item.quantity)}</span>
+                </p>
+              ))}
+            </section>
+          ))}
+          <Sum bill={bill} />
+        </div>
+      </div>
+    </div>
+  );
+}
