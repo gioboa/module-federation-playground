@@ -37,3 +37,15 @@ test("a stall without a manifest stays closed until somebody answers", async ({ 
   await expect(stall(page, "Lume").getByRole("button", { name: /Hang it up/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Stalls" }).getByRole("button").nth(1)).toHaveText("Lume");
 });
+
+test("a stall whose code fails opens when somebody knocks again", async ({ page }) => {
+  const entry = `${origin("solco")}/remoteEntry.js*`;
+  await page.route(entry, (route) => route.abort());
+  await page.goto("/");
+  const solco = await walkTo(page, "Solco");
+  await expect(solco.getByRole("status")).toHaveText("Nobody is answering.");
+
+  await page.unroute(entry);
+  await solco.getByRole("button", { name: "Knock again" }).click();
+  await expect(solco.getByRole("button", { name: /Take it/ })).toBeVisible();
+});
