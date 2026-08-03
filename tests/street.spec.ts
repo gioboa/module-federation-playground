@@ -24,3 +24,16 @@ test("downloads the code of a stall when somebody gets close", async ({ page }) 
   await expect(stall(page, "Frutta").getByRole("button", { name: /Bag it/ })).toBeVisible();
   expect(loaded).toContain(origin("frutta"));
 });
+
+test("a stall without a manifest stays closed until somebody answers", async ({ page }) => {
+  await page.route(MANIFESTS.lume, (route) => route.abort());
+  await page.goto("/");
+  const closed = page.getByRole("region", { name: /Closed stall/ });
+  await expect(closed.getByRole("status")).toHaveText("Nobody has shown up yet.");
+  await expect(stall(page, "Terra").getByRole("button", { name: /Fire it/ })).toBeVisible();
+
+  await page.unroute(MANIFESTS.lume);
+  await closed.getByRole("button", { name: "Knock again" }).click();
+  await expect(stall(page, "Lume").getByRole("button", { name: /Hang it up/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Stalls" }).getByRole("button").nth(1)).toHaveText("Lume");
+});
