@@ -49,3 +49,18 @@ test("a stall whose code fails opens when somebody knocks again", async ({ page 
   await solco.getByRole("button", { name: "Knock again" }).click();
   await expect(solco.getByRole("button", { name: /Take it/ })).toBeVisible();
 });
+
+test("the florist takes the free pitch and comes back after a reload", async ({ page }) => {
+  await page.goto("/");
+  await callFlorist(page);
+  await expect(stall(page, "Fiori").getByRole("button", { name: /Wrap it/ })).toBeVisible();
+
+  await page.reload();
+  const fiori = await walkTo(page, "Fiori");
+  await fiori.getByRole("button", { name: "Send Fiori home" }).click();
+  await expect(fiori).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Frutta" })).toBeAttached();
+  await expect(fiori).toHaveCount(0);
+});
