@@ -34,3 +34,24 @@ test("Terra: its styles stay in its shadow root", async ({ page }) => {
   await expect(page.locator(`link[rel="stylesheet"][href^="${origin("terra")}"]`)).toHaveCount(1); // Playwright looks into shadow roots.
   expect(await page.evaluate((from) => document.querySelectorAll(`link[rel="stylesheet"][href^="${from}"]`).length, origin("terra"))).toBe(0);
 });
+
+test("Lume: a lantern that is bought hangs over the street", async ({ page }) => {
+  await page.goto("/");
+  const lume = stall(page, "Lume");
+  await lume.getByText("Pumpkin").click();
+  await lume.getByText("Coral").click();
+  await lume.getByRole("button", { name: /Hang it up/ }).dblclick();
+  await expect(page.getByRole("img", { name: "2 lanterns across the street" })).toBeVisible();
+
+  const till = await openTill(page);
+  await expect(till.getByText("Pumpkin lantern")).toBeVisible();
+  await till.getByRole("button", { name: "One less" }).click();
+  await expect(page.getByLabel("1 lantern across the street")).toBeAttached();
+});
+
+test("Lume: the cord switches the lantern off", async ({ page }) => {
+  await page.goto("/");
+  const lume = stall(page, "Lume");
+  await lume.getByRole("button", { name: "Switch off" }).click();
+  await expect(lume.getByRole("button", { name: "Switch on" })).toHaveAttribute("aria-pressed", "false");
+});
