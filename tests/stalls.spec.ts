@@ -1,0 +1,36 @@
+import { origin } from "../addresses.ts";
+import { callFlorist, expect, openTill, setTime, stall, test, walkTo } from "./market.ts";
+
+test("Terra: pulling the clay makes a bigger and dearer vase", async ({ page }) => {
+  await page.goto("/");
+  const terra = stall(page, "Terra");
+  const buy = terra.getByRole("button", { name: /Fire it/ });
+  await expect(buy).toHaveText("Fire it €24.00");
+
+  const box = (await terra.locator("canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.35);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.35, { steps: 5 });
+  await page.mouse.up();
+  await expect(buy).not.toHaveText("Fire it €24.00");
+  await expect(terra.getByRole("button", { name: "Amphora" })).toHaveAttribute("aria-pressed", "false");
+
+  await buy.click();
+  await expect((await openTill(page)).getByText("Vase of your own")).toBeVisible();
+});
+
+test("Terra: the sliders do the same without a mouse", async ({ page }) => {
+  await page.goto("/");
+  const terra = stall(page, "Terra");
+  await terra.getByText("Shape it with sliders").click();
+  await terra.getByRole("slider", { name: "Rim" }).fill("1.15");
+  await terra.getByText("Cobalt").click();
+  await expect(terra.getByRole("button", { name: /Fire it/ })).toHaveText("Fire it €32.00");
+});
+
+test("Terra: its styles stay in its shadow root", async ({ page }) => {
+  await page.goto("/");
+  await expect(stall(page, "Terra").getByRole("button", { name: /Fire it/ })).toHaveCSS("background-color", "rgb(184, 67, 31)");
+  await expect(page.locator(`link[rel="stylesheet"][href^="${origin("terra")}"]`)).toHaveCount(1); // Playwright looks into shadow roots.
+  expect(await page.evaluate((from) => document.querySelectorAll(`link[rel="stylesheet"][href^="${from}"]`).length, origin("terra"))).toBe(0);
+});
