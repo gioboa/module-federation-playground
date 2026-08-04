@@ -64,3 +64,23 @@ test("the florist takes the free pitch and comes back after a reload", async ({ 
   await expect(page.getByRole("heading", { name: "Frutta" })).toBeAttached();
   await expect(fiori).toHaveCount(0);
 });
+
+test("the free pitch explains why it turns somebody away", async ({ page }) => {
+  await page.goto("/");
+  const pitch = page.getByRole("region", { name: "Free pitch" });
+  const ask = async (address: string) => {
+    await pitch.getByLabel("Address of the stall’s manifest").fill(address);
+    await pitch.getByRole("button", { name: "Set up the stall" }).click();
+  };
+  const answer = pitch.getByRole("status");
+  await expect(page.getByRole("navigation", { name: "Stalls" }).getByRole("button")).toHaveCount(4);
+
+  await ask(MANIFESTS.terra);
+  await expect(answer).toHaveText("Terra is already on the street");
+  await ask(MANIFESTS.offers);
+  await expect(answer).toHaveText("offers has no stall to put up");
+  await ask("http://localhost:5999/mf-manifest.json");
+  await expect(answer).toHaveText("Nobody answers at that address");
+  await ask("ftp://example.com/mf-manifest.json");
+  await expect(answer).toHaveText("The address must start with http or https");
+});
