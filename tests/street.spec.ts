@@ -84,3 +84,11 @@ test("the free pitch explains why it turns somebody away", async ({ page }) => {
   await ask("ftp://example.com/mf-manifest.json");
   await expect(answer).toHaveText("The address must start with http or https");
 });
+
+test("the wheel walks along the street", async ({ page }) => {
+  await page.goto("/");
+  await expect(stall(page, "Terra").getByRole("button", { name: /Fire it/ })).toBeVisible();
+  await page.mouse.move(700, 850);
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => page.locator("#street").evaluate((street) => street.scrollLeft)).toBeGreaterThan(300);
+});
