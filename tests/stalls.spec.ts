@@ -75,3 +75,25 @@ test("Solco: the needle follows the beats", async ({ page }) => {
   await solco.getByRole("button", { name: "Stop the record" }).click();
   await expect(solco.locator(".grid button.now")).toHaveCount(0);
 });
+
+test("Frutta: weighs, and gets cheaper towards closing time", async ({ page }) => {
+  await page.goto("/");
+  await setTime(page, 10 * 60);
+  const frutta = await walkTo(page, "Frutta");
+  const pears = frutta.getByRole("button", { name: /Pears/ });
+  for (let i = 0; i < 5; i++) await pears.click();
+  await expect(frutta.getByRole("status").filter({ hasText: "kg" })).toHaveText("0.90 kg");
+  await expect(frutta.getByRole("button", { name: /Bag it/ })).toHaveText("Bag it €2.88");
+
+  await setTime(page, 14 * 60);
+  await expect(frutta.getByText("50% off at 14:00")).toBeVisible();
+  await expect(frutta.getByRole("button", { name: /Bag it/ })).toHaveText("Bag it €1.44");
+});
+
+test("Frutta: the scale takes three kilos", async ({ page }) => {
+  await page.goto("/");
+  const frutta = await walkTo(page, "Frutta");
+  const aubergines = frutta.getByRole("button", { name: /Aubergines/ });
+  for (let i = 0; i < 12; i++) await aubergines.click();
+  await expect(frutta.getByRole("status").filter({ hasText: "kg" })).toHaveText("3.00 kg");
+});
