@@ -28,3 +28,15 @@ test("shopping at every stall earns the biggest discount", async ({ page }) => {
   await till.getByRole("button", { name: "Close the till" }).click();
   await expect(page.getByRole("button", { name: "Basket 0" })).toBeVisible();
 });
+
+test("the basket survives a reload and reaches other tabs", async ({ page, context }) => {
+  await page.goto("/");
+  await stall(page, "Lume").getByRole("button", { name: /Hang it up/ }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Basket 1" })).toBeVisible();
+
+  const other = await context.newPage();
+  await other.goto("/");
+  await stall(other, "Terra").getByRole("button", { name: /Fire it/ }).click();
+  await expect(page.getByRole("button", { name: "Basket 2" })).toBeVisible();
+});
