@@ -97,3 +97,14 @@ test("Frutta: the scale takes three kilos", async ({ page }) => {
   for (let i = 0; i < 12; i++) await aubergines.click();
   await expect(frutta.getByRole("status").filter({ hasText: "kg" })).toHaveText("3.00 kg");
 });
+
+test("Fiori: a bouquet grows one stem at a time", async ({ page }) => {
+  await page.goto("/");
+  await callFlorist(page);
+  const fiori = stall(page, "Fiori");
+  await expect(fiori.getByRole("button", { name: /Wrap it/ })).toHaveText(/€9\.20/);
+  await fiori.getByRole("button", { name: /Sunflower/ }).click();
+  await expect(fiori.getByRole("button", { name: /Wrap it/ })).toHaveText(/€12\.40/);
+  await fiori.getByRole("button", { name: /Wrap it/ }).click();
+  await expect((await openTill(page)).getByText(/Sunflower × 1/)).toBeVisible();
+});
