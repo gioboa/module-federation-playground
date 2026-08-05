@@ -55,3 +55,23 @@ test("Lume: the cord switches the lantern off", async ({ page }) => {
   await lume.getByRole("button", { name: "Switch off" }).click();
   await expect(lume.getByRole("button", { name: "Switch on" })).toHaveAttribute("aria-pressed", "false");
 });
+
+test("Solco: a rewritten tune is pressed for you", async ({ page }) => {
+  await page.goto("/");
+  const solco = await walkTo(page, "Solco");
+  await solco.getByRole("button", { name: "Dopopranzo" }).click();
+  await expect(solco.getByRole("button", { name: /Take it/ })).toHaveText("Take it €22.00");
+  await solco.getByRole("button", { name: "Drum, beat 3", exact: true }).click();
+  await expect(solco.getByRole("button", { name: /Press it/ })).toHaveText("Press it €28.00");
+  await solco.getByRole("button", { name: "Original tune" }).click();
+  await expect(solco.getByRole("button", { name: /Take it/ })).toBeVisible();
+});
+
+test("Solco: the needle follows the beats", async ({ page }) => {
+  await page.goto("/");
+  const solco = await walkTo(page, "Solco");
+  await solco.getByRole("button", { name: "Play the record" }).click();
+  await expect(solco.locator(".grid button.now")).toHaveCount(6);
+  await solco.getByRole("button", { name: "Stop the record" }).click();
+  await expect(solco.locator(".grid button.now")).toHaveCount(0);
+});
