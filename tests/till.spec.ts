@@ -55,3 +55,19 @@ test("without a cashier the basket is safe, and calling again helps", async ({ p
   await till.getByRole("button", { name: "Call again" }).click();
   await expect(till.getByRole("heading", { name: "Your basket is empty" })).toBeVisible();
 });
+
+test("the till and Terra run on one copy of React", async ({ page }) => {
+  await page.goto("/");
+  await expect(stall(page, "Terra").getByRole("button", { name: /Fire it/ })).toBeVisible();
+  await expect((await openTill(page)).getByRole("heading")).toBeVisible();
+  const users = await page.evaluate(() => {
+    const { __FEDERATION__ } = globalThis as unknown as {
+      __FEDERATION__: { __SHARE__: Record<string, Record<string, Record<string, Record<string, { useIn?: string[] }>>>> };
+    };
+    const used = Object.values(__FEDERATION__.__SHARE__).flatMap((scopes) =>
+      Object.values(scopes.default?.react ?? {}).filter((share) => share.useIn?.length),
+    );
+    return [...new Set(used)].map((share) => share.useIn);
+  });
+  expect(users).toHaveLength(1);
+});
