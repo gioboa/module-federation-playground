@@ -40,3 +40,18 @@ test("the basket survives a reload and reaches other tabs", async ({ page, conte
   await stall(other, "Terra").getByRole("button", { name: /Fire it/ }).click();
   await expect(page.getByRole("button", { name: "Basket 2" })).toBeVisible();
 });
+
+test("an empty basket says so", async ({ page }) => {
+  await page.goto("/");
+  await expect((await openTill(page)).getByRole("heading", { name: "Your basket is empty" })).toBeVisible();
+});
+
+test("without a cashier the basket is safe, and calling again helps", async ({ page }) => {
+  await page.route(MANIFESTS.cassa, (route) => route.abort());
+  await page.goto("/");
+  const till = await openTill(page);
+  await expect(till.getByRole("status")).toHaveText("The cashier is not there. Your basket is safe.");
+  await page.unroute(MANIFESTS.cassa);
+  await till.getByRole("button", { name: "Call again" }).click();
+  await expect(till.getByRole("heading", { name: "Your basket is empty" })).toBeVisible();
+});
