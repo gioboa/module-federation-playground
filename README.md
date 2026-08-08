@@ -78,3 +78,20 @@ If a stall does not answer, its shutter stays down and the others work as usual.
 Basket and clock live in [`@bancarelle/market`](packages/market/src/index.ts). The street provides it as a singleton and the others use `import: false`, because a second copy would be a second basket.
 
 A stall runs with full access to the page, so only invite addresses that you trust.
+
+## Tests
+
+```sh
+pnpm test            # unit tests, then production builds in Chromium
+pnpm test:dev        # the same browser tests on the dev servers
+pnpm test:browsers   # production builds in Chromium, Firefox and WebKit
+pnpm typecheck
+pnpm screenshots     # takes the pictures on this page again
+```
+
+Browsers for the tests come from `pnpm exec playwright install`.
+
+## Two things to know in dev
+
+- `disableShared` and `disableRemote` are on only in builds. In dev, Vite puts these flags on the window, where they switch off sharing in the other remotes too.
+- Terra does without the React plugin. Fast refresh needs a script in the host page, and the street has no React.
