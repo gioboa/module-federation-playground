@@ -53,3 +53,28 @@ On a phone, you see one stall at a time.
 | [Fiori](stalls/fiori) | Lit, Vite 8 | 5405 | Joins at runtime, by address |
 | [Offers](services/offers) | TypeScript, Vite 8 | 5406 | Functions only, with `disableRemote` and `disableShared` |
 | [Cassa](services/cassa) | React, Rspack | 5407 | The till. Shares React with Terra, and imports Offers |
+
+## How a stall gets on the street
+
+Each stall describes itself in its `mf-manifest.json`, through the `additionalData` hook:
+
+```ts
+manifest: {
+  additionalData: writeSign({
+    title: "Fiori",
+    trade: "Bouquets, one stem at a time.",
+    color: "#d8548f",
+    ink: "#711d45",
+  }),
+},
+```
+
+1. The street fetches the manifests listed in [`market.json`](street/public/market.json). The sign is enough to put up the awning, with the shutter down.
+2. When you get close, it loads `./stall` and calls `mount(element)`. The shutter goes up.
+3. If the sign has an `overhead`, that module is mounted above the street. This is how Lume hangs its lanterns.
+
+If a stall does not answer, its shutter stays down and the others work as usual. **Knock again** retries it.
+
+Basket and clock live in [`@bancarelle/market`](packages/market/src/index.ts). The street provides it as a singleton and the others use `import: false`, because a second copy would be a second basket.
+
+A stall runs with full access to the page, so only invite addresses that you trust.
