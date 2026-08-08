@@ -40,3 +40,16 @@ Buying from three stalls or more earns a discount on everything. The basket is s
 On a phone, you see one stall at a time.
 
 <img src="docs/phone.png" width="300" alt="The Lume stall on a phone">
+
+## The apps
+
+| App | Built with | Port | Federation setup |
+| --- | --- | --- | --- |
+| [Street](street) | TypeScript, Vite 8 | 5400 | Host without any `remotes`: it registers them at runtime. `loaded-first` |
+| [Terra](stalls/terra) | React, Three.js, Vite 8 | 5401 | Shadow root with a `?url` stylesheet, relative base |
+| [Lume](stalls/lume) | Vue, Vite 8 | 5402 | Own config file, hashed entry under `/lume/`, two exposes |
+| [Solco](stalls/solco) | Svelte, Vite 8 | 5403 | Shares only the market package |
+| [Frutta](stalls/frutta) | Solid, Vite 7 | 5404 | Remote and host: it imports Offers |
+| [Fiori](stalls/fiori) | Lit, Vite 8 | 5405 | Joins at runtime, by address |
+| [Offers](services/offers) | TypeScript, Vite 8 | 5406 | Functions only, with `disableRemote` and `disableShared` |
+| [Cassa](services/cassa) | React, Rspack | 5407 | The till. Shares React with Terra, and imports Offers |
