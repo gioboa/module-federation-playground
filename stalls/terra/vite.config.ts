@@ -1,10 +1,9 @@
 import { writeSign } from "@bancarelle/market/sign";
 import { federation } from "@module-federation/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { marketShare, remoteBuild, serve } from "../../addresses.ts";
 
-// No React plugin: fast refresh needs a script in the host page, and the street has no React.
-// Vite compiles JSX without it.
 export default defineConfig({
   // Relative, so the ?url stylesheet is found next to this app and not on the street.
   base: "./",
@@ -12,6 +11,7 @@ export default defineConfig({
   preview: serve("terra"),
   build: remoteBuild("src/stall.tsx"),
   plugins: [
+    react(),
     federation({
       name: "terra",
       filename: "remoteEntry.js",

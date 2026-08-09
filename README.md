@@ -15,6 +15,8 @@ pnpm dev
 
 Open <http://localhost:5400>. For production builds, use `pnpm build && pnpm preview`.
 
+The federation plugin is a preview build of its main branch, set in [`pnpm-workspace.yaml`](pnpm-workspace.yaml). It has two fixes that version 1.26.3 lacks: [#1754](https://github.com/module-federation/vite/pull/1754) and [#1807](https://github.com/module-federation/vite/pull/1807).
+
 ## Around the market
 
 **Terra** sells vases. Drag the clay on the wheel to shape one; the more clay, the higher the price.
@@ -90,8 +92,3 @@ pnpm screenshots     # takes the pictures on this page again
 ```
 
 Browsers for the tests come from `pnpm exec playwright install`.
-
-## Two things to know in dev
-
-- `disableShared` and `disableRemote` are on only in builds. In dev, Vite puts these flags on the window, where they switch off sharing in the other remotes too.
-- Terra does without the React plugin. Fast refresh needs a script in the host page, and the street has no React.
