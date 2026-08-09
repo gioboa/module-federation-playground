@@ -1,7 +1,0 @@
-{
-  "name": "@bancarelle/offers",
-  "private": true,
-  "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "devDependencies": { "@module-federation/vite": "catalog:", "vite": "catalog:" }
-}
