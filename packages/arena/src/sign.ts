@@ -9,3 +9,16 @@ export interface World {
   /** Text that is readable on the sky. */
   ink: string;
 }
+
+/**
+ * What a giant says about itself. It travels in the remote's mf-manifest.json,
+ * so the arena can change its colours before it downloads any code.
+ */
+export interface GiantSign {
+  title: string;
+  /** One line under the name. */
+  epithet: string;
+  /** Name of the weapon that it leaves behind. */
+  weapon: string;
+  world: World;
+}
