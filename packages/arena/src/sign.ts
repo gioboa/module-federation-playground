@@ -22,3 +22,8 @@ export interface GiantSign {
   weapon: string;
   world: World;
 }
+
+/** For the `additionalData` hook of the Vite plugin, which puts it into the manifest. */
+export function writeSign(sign: GiantSign) {
+  return ({ stats }: { stats: object }) => Object.assign(stats, { giant: sign }) as never;
+}
