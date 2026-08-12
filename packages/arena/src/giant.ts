@@ -20,3 +20,29 @@ export interface Bullet {
   hold?: number;
   color?: string;
 }
+
+/** Everything a giant can do to the player. */
+export interface Fight {
+  readonly giant: { x: number; z: number };
+  readonly player: { readonly x: number; readonly z: number };
+  /** Radius of the arena, whose centre is 0, 0. */
+  readonly radius: number;
+  /** Seconds since the fight began. */
+  readonly time: number;
+  /** Beats of the music so far, with fractions. */
+  readonly beat: number;
+  /** The weapon that the player holds. */
+  readonly weapon: string;
+  /** Angle from the giant, or another place, to the player. */
+  aim(x?: number, z?: number): number;
+  shoot(bullet: Bullet): void;
+  ring(count: number, bullet: Bullet): void;
+  /** A ray that is drawn thin for `warn` seconds and then burns. The angle can move. */
+  beam(ray: { angle: number | (() => number); width?: number; warn?: number; seconds: number }): void;
+  /** Marks a circle on the floor, then hits it. */
+  slam(circle: { x: number; z: number; radius: number; warn?: number }): void;
+  /** Glides the giant to a place in the arena. */
+  move(x: number, z: number, seconds: number): void;
+  shake(strength: number): void;
+  random(): number;
+}
