@@ -46,3 +46,32 @@ export interface Fight {
   shake(strength: number): void;
   random(): number;
 }
+
+/** Makes a toy material that takes part in hit flashes. */
+export type Paint = (color: string, options?: { shine?: boolean; glow?: number }) => Material;
+
+export interface Giant {
+  /** Stands on the floor, facing the camera. */
+  object: Object3D;
+  /** Of the part that can be hit. */
+  radius: number;
+  /** `mood` goes from 0, on show, to 1, 2 and 3 as it gets angrier. */
+  update(dt: number, time: number, mood: number, beat: number): void;
+  /** One per phase. Each is started again when it ends. */
+  attacks: ((fight: Fight) => Script)[];
+}
+
+export interface Theme {
+  bpm: number;
+  /** Semitones above A2, one for each scale step. */
+  scale: readonly number[];
+  /** Sixteen steps. A digit is a scale step, a dot is a rest. */
+  bass: string;
+  lead: string;
+  wave: OscillatorType;
+}
+
+export interface GiantModule {
+  theme: Theme;
+  create(paint: Paint): Giant;
+}
