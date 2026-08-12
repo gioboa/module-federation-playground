@@ -75,3 +75,33 @@ export interface GiantModule {
   theme: Theme;
   create(paint: Paint): Giant;
 }
+
+export interface GunShot {
+  /** Away from the line to the target. */
+  angle?: number;
+  speed?: number;
+  damage?: number;
+  size?: number;
+  /** How fast it turns towards the target, in radians per second. */
+  home?: number;
+  /** Sideways swing. */
+  wave?: number;
+  /** Sideways start. */
+  side?: number;
+}
+
+export interface Gun {
+  shoot(shot: GunShot): void;
+}
+
+export interface Weapon {
+  name: string;
+  color: string;
+  /** Seconds between two calls of fire. */
+  interval: number;
+  fire(gun: Gun, count: number): void;
+}
+
+export interface WeaponModule {
+  weapon: Weapon;
+}
