@@ -44,3 +44,55 @@ export type Command =
   | { type: "assist"; on: boolean }
   | { type: "sound"; on: boolean }
   | { type: "summon"; address: string; done: (error?: string) => void };
+
+export function createGame() {
+  let state: GameState = {
+    screen: "title",
+    giants: [],
+    selected: 0,
+    arrival: "coming",
+    beaten: [],
+    weapons: [],
+    weapon: "",
+    hp: 5,
+    maxHp: 5,
+    dash: 1,
+    health: 1,
+    phase: 0,
+    phases: 3,
+    score: 0,
+    grazes: 0,
+    seconds: 0,
+    best: {},
+    assist: false,
+    sound: false,
+  };
+  const watchers = new Set<(state: GameState) => void>();
+  const servants = new Set<(command: Command) => void>();
+
+  return {
+    get: () => state,
+    /** Only the stage changes the state. Nobody is told when nothing changed. */
+    set(change: Partial<GameState>) {
+      const keys = Object.keys(change) as (keyof GameState)[];
+      if (keys.every((key) => Object.is(state[key], change[key]))) return;
+      state = { ...state, ...change };
+      for (const watcher of [...watchers]) watcher(state);
+    },
+    /** Calls back now and after every change. */
+    watch(watcher: (state: GameState) => void) {
+      watchers.add(watcher);
+      watcher(state);
+      return () => void watchers.delete(watcher);
+    },
+    send(command: Command) {
+      for (const servant of [...servants]) servant(command);
+    },
+    serve(servant: (command: Command) => void) {
+      servants.add(servant);
+      return () => void servants.delete(servant);
+    },
+  };
+}
+
+export const game = createGame();
