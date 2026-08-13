@@ -32,3 +32,15 @@ export interface GameState {
   assist: boolean;
   sound: boolean;
 }
+
+/** What the screens can ask the stage to do. */
+export type Command =
+  | { type: "select"; step: number }
+  | { type: "start" }
+  | { type: "again" }
+  | { type: "leave" }
+  | { type: "retry" }
+  | { type: "wield"; weapon: string }
+  | { type: "assist"; on: boolean }
+  | { type: "sound"; on: boolean }
+  | { type: "summon"; address: string; done: (error?: string) => void };
