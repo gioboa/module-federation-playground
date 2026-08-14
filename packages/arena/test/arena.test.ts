@@ -20,3 +20,24 @@ test("turning stops at the target", () => {
   assert.equal(turnTowards(0, 1, 0.25), 0.25);
   assert.ok(Math.abs(turnTowards(0, 0.1, 0.25) - 0.1) < 1e-9);
 });
+
+test("watchers hear about real changes only", () => {
+  const game = createGame();
+  const seen: number[] = [];
+  const leave = game.watch(({ score }) => seen.push(score));
+  game.set({ score: 0 });
+  game.set({ score: 10 });
+  leave();
+  game.set({ score: 20 });
+  assert.deepEqual(seen, [0, 10]);
+});
+
+test("commands reach whoever serves", () => {
+  const game = createGame();
+  const heard: string[] = [];
+  const leave = game.serve(({ type }) => heard.push(type));
+  game.send({ type: "start" });
+  leave();
+  game.send({ type: "again" });
+  assert.deepEqual(heard, ["start"]);
+});
