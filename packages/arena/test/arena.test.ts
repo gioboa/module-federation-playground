@@ -41,3 +41,14 @@ test("commands reach whoever serves", () => {
   game.send({ type: "again" });
   assert.deepEqual(heard, ["start"]);
 });
+
+test("a sign survives the trip through a manifest", () => {
+  assert.deepEqual(readSign(JSON.parse(JSON.stringify(writeSign(sign)({ stats: { id: "girandola" } })))), sign);
+});
+
+test("a manifest without a proper sign is not a giant", () => {
+  assert.equal(readSign(null), undefined);
+  assert.equal(readSign({ id: "hud" }), undefined);
+  assert.equal(readSign({ giant: { ...sign, world: { ...sign.world, ink: "red;}" } } }), undefined);
+  assert.equal(readSign({ giant: { ...sign, title: "" } }), undefined);
+});
