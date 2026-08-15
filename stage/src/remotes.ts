@@ -26,3 +26,21 @@ async function register(address: string) {
   known.set(name, address);
   return { name, manifest };
 }
+
+export async function findGiant(address: string): Promise<GiantSign & { id: string }> {
+  const { name, manifest } = await register(address);
+  const sign = readSign(manifest);
+  if (!sign) throw new Error(`${name} is not a giant`);
+  return { id: name, ...sign };
+}
+
+export async function load<T>(name: string, expose: string): Promise<T> {
+  const module = await loadRemote<T>(`${name}/${expose}`);
+  if (!module) throw new Error(`${name} has no ${expose}`);
+  return module;
+}
+
+export async function loadFrom<T>(address: string, expose: string) {
+  const { name } = await register(address);
+  return load<T>(name, expose);
+}
