@@ -1,0 +1,19 @@
+:root {
+  --ink: #5a1220;
+  --sky: #ff7a59;
+  /* A text stroke leaves spikes on round letters, and a ring of shadows does not. */
+  --outline: 0.035em 0em var(--ink), 0.032em 0.013em var(--ink), 0.025em 0.025em var(--ink), 0.013em 0.032em var(--ink), 0em 0.035em var(--ink), -0.013em 0.032em var(--ink), -0.025em 0.025em var(--ink), -0.032em 0.013em var(--ink), -0.035em 0em var(--ink), -0.032em -0.013em var(--ink), -0.025em -0.025em var(--ink), -0.013em -0.032em var(--ink), 0em -0.035em var(--ink), 0.013em -0.032em var(--ink), 0.025em -0.025em var(--ink), 0.032em -0.013em var(--ink);
+  --thick-outline: 0.075em 0em var(--ink), 0.069em 0.029em var(--ink), 0.053em 0.053em var(--ink), 0.029em 0.069em var(--ink), 0em 0.075em var(--ink), -0.029em 0.069em var(--ink), -0.053em 0.053em var(--ink), -0.069em 0.029em var(--ink), -0.075em 0em var(--ink), -0.069em -0.029em var(--ink), -0.053em -0.053em var(--ink), -0.029em -0.069em var(--ink), 0em -0.075em var(--ink), 0.029em -0.069em var(--ink), 0.053em -0.053em var(--ink), 0.069em -0.029em var(--ink);
+  --display: "Bowlby One", Impact, sans-serif;
+  font: 16px/1.4 "Lexend Variable", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--sky);
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; overflow: hidden; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
+#hud, #title { position: fixed; inset: 0; pointer-events: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#notice { position: fixed; inset: auto 0 45%; margin: 0; padding: 0 24px; text-align: center; font-weight: 600; }
