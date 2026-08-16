@@ -25,3 +25,19 @@ export function changeWorld(world: World) {
   }
   worldUniforms.uWipe.value = 0;
 }
+
+export const worldGLSL = /* glsl */ `
+  uniform float uTime;
+  uniform float uBeat;
+  uniform float uWipe;
+  uniform vec3 uSkyTop[2];
+  uniform vec3 uSkyLow[2];
+  uniform vec3 uFloor[2];
+  uniform vec3 uLine[2];
+
+  // 1 where the new world has arrived, with an edge that wobbles.
+  float arrived(float far, float angle) {
+    float edge = uWipe + 0.5 * sin(angle * 7.0 + uTime * 5.0) + 0.3 * sin(angle * 13.0 - uTime * 7.0);
+    return step(far, edge);
+  }
+`;
