@@ -86,3 +86,39 @@ const floor = new ShaderMaterial({
 export function ripple(x: number, z: number, strength = 1) {
   ripples[nextRipple++ % RIPPLES].set(x, z, 0, strength);
 }
+
+/** The painted board, the sky, and the toys that float around them. */
+export function createBackdrop() {
+  const group = new Group();
+  const board = new Mesh(new CircleGeometry(RADIUS, 96), floor);
+  board.rotation.x = -Math.PI / 2;
+  const shadows = new Mesh(new CircleGeometry(RADIUS, 48), new ShadowMaterial({ opacity: 0.2 }));
+  shadows.rotation.x = -Math.PI / 2;
+  shadows.position.y = 0.02;
+  shadows.receiveShadow = true;
+
+  const rimPaint = new MeshToonMaterial();
+  const rim = new Mesh(new CylinderGeometry(RADIUS + 0.25, RADIUS - 0.9, 1.6, 96, 1), rimPaint);
+  rim.position.y = -0.83;
+  group.add(new Mesh(new SphereGeometry(90, 48, 24), sky), board, shadows, rim);
+
+  const drifting = [
+    new BoxGeometry(1.2, 1.2, 1.2), new ConeGeometry(0.8, 1.5, 24), new SphereGeometry(0.75, 24, 16), new TorusGeometry(0.7, 0.28, 12, 28),
+  ].map((shape, kind) => {
+    const paint = new MeshToonMaterial();
+    const mesh = new InstancedMesh(shape, paint, 14);
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    const places = Array.from({ length: 14 }, (_, i) => {
+      const n = i * 4 + kind;
+      return { angle: n * 2.39996, far: 14 + ((n * 7) % 17), high: -9 + ((n * 5) % 15), size: 0.7 + ((n * 3) % 5) * 0.28, spin: 0.2 + ((n * 11) % 7) * 0.08 };
+    });
+    return { mesh, paint, places };
+  });
+
+  const target = { rim: new Color(), drift: [new Color(), new Color(), new Color(), new Color()] };
+  const matrix = new Matrix4();
+  const turn = new Quaternion();
+  const axis = new Vector3(0.4, 1, 0.3).normalize();
+  const place = new Vector3();
+  const size = new Vector3();
