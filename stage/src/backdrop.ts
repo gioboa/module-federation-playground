@@ -122,3 +122,40 @@ export function createBackdrop() {
   const axis = new Vector3(0.4, 1, 0.3).normalize();
   const place = new Vector3();
   const size = new Vector3();
+
+  return {
+    group,
+    world(world: World, atOnce = false) {
+      changeWorld(world);
+      if (atOnce) {
+        changeWorld(world);
+        worldUniforms.uWipe.value = 100;
+      }
+      target.rim.set(world.line);
+      [world.line, world.floor, world.bullet, world.skyLow].forEach((color, i) => target.drift[i].set(color));
+      if (atOnce) {
+        rimPaint.color.copy(target.rim);
+        drifting.forEach(({ paint }, i) => paint.color.copy(target.drift[i]));
+      }
+    },
+    update(dt: number, time: number, beat: number) {
+      worldUniforms.uTime.value = time;
+      worldUniforms.uBeat.value = beat;
+      worldUniforms.uWipe.value += dt * (8 + worldUniforms.uWipe.value * 1.6);
+      for (const ripple of ripples) ripple.z += dt;
+      const ease = 1 - Math.exp(-dt * 4);
+      rimPaint.color.lerp(target.rim, ease);
+      drifting.forEach(({ mesh, paint, places }, kind) => {
+        paint.color.lerp(target.drift[kind], ease);
+        places.forEach(({ angle, far, high, size: scale, spin }, i) => {
+          const now = angle + time * 0.02 * (1 + (i % 3));
+          place.set(Math.cos(now) * far, high + Math.sin(time * 0.6 + i) * 0.6, Math.sin(now) * far);
+          turn.setFromAxisAngle(axis, (time * spin + i) % TAU);
+          mesh.setMatrixAt(i, matrix.compose(place, turn, size.setScalar(scale)));
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      });
+    },
+  };
+}
+
