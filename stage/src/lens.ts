@@ -45,3 +45,31 @@ export function createLens(renderer: WebGLRenderer) {
   const eye = new OrthographicCamera();
   const { uniforms } = material;
   const spot = new Vector3();
+
+  return {
+    resize(width: number, height: number, ratio: number) {
+      target.setSize(Math.round(width * ratio), Math.round(height * ratio));
+      uniforms.uAspect.value = width / height;
+    },
+    /** A shock wave through the picture, from a place in the world. */
+    burst(at: { x: number; y: number; z: number }, camera: Camera, power = 1) {
+      spot.set(at.x, at.y, at.z).project(camera);
+      uniforms.uCentre.value.set(spot.x / 2 + 0.5, spot.y / 2 + 0.5);
+      uniforms.uAge.value = 0;
+      uniforms.uPower.value = power;
+    },
+    hurt: () => (uniforms.uSplit.value = 1),
+    flash: (strength: number) => (uniforms.uFlash.value = Math.max(uniforms.uFlash.value, strength)),
+    update(dt: number) {
+      uniforms.uAge.value += dt;
+      uniforms.uSplit.value *= Math.exp(-dt * 5);
+      uniforms.uFlash.value *= Math.exp(-dt * 6);
+    },
+    render(scene: Scene, camera: Camera) {
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(quad, eye);
+    },
+  };
+}
