@@ -76,3 +76,12 @@ export function createSwarm(most: number, stretch = 0) {
     },
   };
 }
+
+/** Removes without keeping the order, which nobody needs. */
+export function sweep<T>(list: T[], stays: (item: T) => boolean) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (stays(list[i])) continue;
+    list[i] = list[list.length - 1];
+    list.pop();
+  }
+}
