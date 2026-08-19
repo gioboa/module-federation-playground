@@ -50,3 +50,58 @@ export function createPlayer() {
     top.rotation.set(0, 0, 0);
     group.visible = trail.visible = true;
   }
+
+  return {
+    group,
+    trail,
+    state,
+    reset,
+    paint: (color: string) => ribbonPaint.color.copy(new Color(color)),
+    /** Moves by a wish of length 0 to 1. Returns true when a dash begins. */
+    step(dt: number, wish: { x: number; z: number }, dash: boolean) {
+      const length = Math.hypot(wish.x, wish.z);
+      const scale = length > 1 ? 1 / length : 1;
+      if (length > 0.1) {
+        way.x = wish.x / length;
+        way.z = wish.z / length;
+      }
+      const starts = dash && state.rest <= 0;
+      if (starts) {
+        state.dashing = DASH.seconds;
+        state.safe = Math.max(state.safe, DASH.safe);
+        state.rest = DASH.rest;
+      }
+      if (state.dashing > 0) {
+        state.vx = way.x * DASH.speed;
+        state.vz = way.z * DASH.speed;
+      } else {
+        const grip = 1 - Math.exp(-dt * 18);
+        state.vx = lerp(state.vx, wish.x * scale * SPEED, grip);
+        state.vz = lerp(state.vz, wish.z * scale * SPEED, grip);
+      }
+      state.dashing -= dt;
+      state.safe -= dt;
+      state.rest -= dt;
+      state.x += state.vx * dt;
+      state.z += state.vz * dt;
+      const far = Math.hypot(state.x, state.z);
+      if (far > RADIUS - 0.5) {
+        state.x *= (RADIUS - 0.5) / far;
+        state.z *= (RADIUS - 0.5) / far;
+      }
+      return starts;
+    },
+    dash: () => clamp(1 - state.rest / DASH.rest),
+    draw(dt: number, time: number) {
+      group.position.set(state.x, 0, state.z);
+      if (state.out) {
+        // Out of spin: it wobbles and falls over.
+        top.rotation.z = lerp(top.rotation.z, 1.45, 1 - Math.exp(-dt * 3));
+        top.rotation.y += dt * 3 * (1.45 - top.rotation.z);
+      } else {
+        body.rotation.y = band.rotation.z = time * 22;
+        spot.position.set(Math.cos(time * 22) * 0.24, 0.9, Math.sin(time * 22) * 0.24);
+        top.rotation.set(state.vz * 0.045, 0, state.vx * -0.045 + Math.sin(time * 9) * 0.03);
+      }
+      heart.visible = !state.out;
+      top.visible = state.out || state.safe <= 0 || state.dashing > 0 || Math.sin(time * 40) > -0.3;
