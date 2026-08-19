@@ -105,3 +105,20 @@ export function createPlayer() {
       }
       heart.visible = !state.out;
       top.visible = state.out || state.safe <= 0 || state.dashing > 0 || Math.sin(time * 40) > -0.3;
+
+      path.unshift({ x: state.x, z: state.z });
+      path.length = Math.min(path.length, TRAIL);
+      for (let i = 0; i < TRAIL; i++) {
+        const here = path[Math.min(i, path.length - 1)];
+        const next = path[Math.min(i + 1, path.length - 1)];
+        const dx = here.x - next.x;
+        const dz = here.z - next.z;
+        const step = Math.hypot(dx, dz) || 1;
+        const wide = 0.24 * (1 - i / (TRAIL - 1));
+        points.setXYZ(i * 2, here.x - (dz / step) * wide, 0.12, here.z + (dx / step) * wide);
+        points.setXYZ(i * 2 + 1, here.x + (dz / step) * wide, 0.12, here.z - (dx / step) * wide);
+      }
+      points.needsUpdate = true;
+    },
+  };
+}
