@@ -30,3 +30,23 @@ export function createPlayer() {
   heart.rotation.x = -Math.PI / 2;
   heart.position.y = 0.7;
   heart.renderOrder = 5;
+
+  const ribbon = new BufferGeometry();
+  const points = new BufferAttribute(new Float32Array(TRAIL * 6), 3).setUsage(DynamicDrawUsage);
+  ribbon.setAttribute("position", points);
+  ribbon.setIndex(Array.from({ length: TRAIL - 1 }, (_, i) => [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]).flat());
+  const ribbonPaint = new MeshBasicMaterial({ color: "#fff3d6", side: DoubleSide });
+  const trail = new Mesh(ribbon, ribbonPaint);
+  trail.frustumCulled = false;
+  const path: { x: number; z: number }[] = [];
+
+  group.add(top, heart);
+  const state = { x: 0, z: 6.5, vx: 0, vz: 0, safe: 0, dashing: 0, rest: 0, out: false };
+  const way = { x: 0, z: -1 };
+
+  function reset() {
+    Object.assign(state, { x: 0, z: 6.5, vx: 0, vz: 0, safe: 1.5, dashing: 0, rest: 0, out: false });
+    path.length = 0;
+    top.rotation.set(0, 0, 0);
+    group.visible = trail.visible = true;
+  }
