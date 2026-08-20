@@ -65,3 +65,58 @@ export function createHazards() {
     hazard.mesh.geometry.dispose();
     hazard.mesh.material.dispose();
   }
+
+  return {
+    group,
+    beam(from: { x: number; z: number }, color: string, { angle, width = 0.7, warn = 0.8, seconds }: { angle: number | (() => number); width?: number; warn?: number; seconds: number }) {
+      const mesh = new Mesh(new PlaneGeometry(LONG, width), material(color, BEAM));
+      const now = () => (typeof angle === "function" ? angle() : angle);
+      add({
+        mesh, warn, ends: warn + seconds,
+        move() {
+          const turn = now();
+          mesh.position.set(from.x + (Math.cos(turn) * LONG) / 2, 0.6, from.z + (Math.sin(turn) * LONG) / 2);
+          mesh.rotation.y = -turn;
+        },
+        hits(x, z, reach) {
+          const turn = now();
+          const along = (x - from.x) * Math.cos(turn) + (z - from.z) * Math.sin(turn);
+          const across = Math.abs((z - from.z) * Math.cos(turn) - (x - from.x) * Math.sin(turn));
+          return along > 0 && across < width * 0.42 + reach;
+        },
+      });
+    },
+    slam(color: string, { x, z, radius, warn = 0.9 }: { x: number; z: number; radius: number; warn?: number }, onStrike: () => void) {
+      const mesh = new Mesh(new PlaneGeometry(radius * 2, radius * 2), material(color, CIRCLE));
+      mesh.position.set(x, 0.05, z);
+      add({ mesh, warn, ends: warn + 0.16, onStrike, move() {}, hits: (px, pz, reach) => Math.hypot(px - x, pz - z) < radius + reach * 0.5 });
+    },
+    /** Returns true if something hits a player at this place. */
+    step(dt: number, x: number, z: number, reach: number) {
+      let hit = false;
+      sweep(hazards, (hazard) => {
+        hazard.age += dt;
+        if (hazard.age >= hazard.ends) {
+          remove(hazard);
+          return false;
+        }
+        hazard.move();
+        const burning = hazard.age >= hazard.warn;
+        const { uWarn, uBurn, uTime } = hazard.mesh.material.uniforms;
+        uTime.value = hazard.age;
+        uWarn.value = burning ? 0 : clamp(hazard.age / hazard.warn);
+        uBurn.value = burning ? clamp(Math.min((hazard.age - hazard.warn) * 14, (hazard.ends - hazard.age) * 9)) : 0;
+        if (burning && !hazard.struck) {
+          hazard.struck = true;
+          hazard.onStrike?.();
+        }
+        hit ||= burning && hazard.hits(x, z, reach);
+        return true;
+      });
+      return hit;
+    },
+    clear() {
+      hazards.splice(0).forEach(remove);
+    },
+  };
+}
