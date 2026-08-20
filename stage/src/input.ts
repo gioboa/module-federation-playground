@@ -20,3 +20,32 @@ export function createInput(canvas: HTMLCanvasElement) {
   });
   addEventListener("keyup", (event) => held.delete(event.code));
   addEventListener("blur", () => held.clear());
+
+  canvas.addEventListener("pointerdown", (event) => {
+    // A second finger, or a quick second tap, is a dash.
+    if (finger || event.timeStamp - tapped < 280) dash = true;
+    tapped = event.timeStamp;
+    if (finger) return;
+    canvas.setPointerCapture(event.pointerId);
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (finger?.id !== event.pointerId) return;
+    // A stick that appears under the finger and follows it.
+    const reach = 46;
+    const dx = event.clientX - finger.x;
+    const dy = event.clientY - finger.y;
+    const far = Math.hypot(dx, dy);
+    if (far > reach) {
+      finger.x += dx * (1 - reach / far);
+      finger.y += dy * (1 - reach / far);
+    }
+    drag = { x: dx / Math.max(reach, far), z: dy / Math.max(reach, far) };
+  });
+  const lift = (event: PointerEvent) => {
+    if (finger?.id !== event.pointerId) return;
+    finger = undefined;
+    drag = { x: 0, z: 0 };
+  };
+  canvas.addEventListener("pointerup", lift);
+  canvas.addEventListener("pointercancel", lift);
