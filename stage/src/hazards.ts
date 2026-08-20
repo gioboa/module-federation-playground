@@ -44,3 +44,24 @@ const CIRCLE = /* glsl */ `
     float stripes = step(0.5, fract((vUv.x + vUv.y) * 9.0 - uTime)) * 0.18;
     gl_FragColor = vec4(mix(uColor, vec3(1.0), uBurn), max(fill + stripes, uBurn) );
   }`;
+
+/** Rays and circles: they announce themselves on the floor before they hurt. */
+export function createHazards() {
+  const group = new Group();
+  const hazards: Hazard[] = [];
+
+  function add(hazard: Omit<Hazard, "age" | "struck">) {
+    hazard.mesh.rotation.order = "YXZ";
+    hazard.mesh.rotation.x = -Math.PI / 2;
+    hazard.mesh.renderOrder = 1;
+    group.add(hazard.mesh);
+    const complete = { ...hazard, age: 0, struck: false };
+    complete.move();
+    hazards.push(complete);
+  }
+
+  function remove(hazard: Hazard) {
+    group.remove(hazard.mesh);
+    hazard.mesh.geometry.dispose();
+    hazard.mesh.material.dispose();
+  }
