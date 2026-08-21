@@ -49,3 +49,29 @@ export function createInput(canvas: HTMLCanvasElement) {
   };
   canvas.addEventListener("pointerup", lift);
   canvas.addEventListener("pointercancel", lift);
+
+  return {
+    wish() {
+      let { x, z } = drag;
+      for (const key of held) {
+        x += KEYS[key][0];
+        z += KEYS[key][1];
+      }
+      const pad = navigator.getGamepads?.().find((one) => one?.connected);
+      if (pad && Math.hypot(pad.axes[0], pad.axes[1]) > 0.2) {
+        x += pad.axes[0];
+        z += pad.axes[1];
+      }
+      const down = Boolean(pad?.buttons[0]?.pressed);
+      if (down && !padDown) dash = true;
+      padDown = down;
+      return { x, z };
+    },
+    /** True once for every press. */
+    dash() {
+      const pressed = dash;
+      dash = false;
+      return pressed;
+    },
+  };
+}
