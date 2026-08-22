@@ -44,3 +44,27 @@ export function createMusic(address: string) {
   };
   addEventListener("pointerdown", wake);
   addEventListener("keydown", wake);
+
+  return {
+    play(next: Theme) {
+      theme = next;
+      counted = 0;
+      orchestra?.play(next);
+    },
+    mood(next: number) {
+      level = next;
+      orchestra?.mood(next);
+    },
+    sound: (name: Sound) => orchestra?.sound(name),
+    mute(on: boolean) {
+      muted = on;
+      orchestra?.mute(on);
+    },
+    beat(dt: number) {
+      counted += (dt * (theme?.bpm ?? 100)) / 60;
+      return orchestra?.beat() ?? counted;
+    },
+  };
+}
+
+export type Music = ReturnType<typeof createMusic>;
