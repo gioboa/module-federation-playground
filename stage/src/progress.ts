@@ -24,3 +24,19 @@ export function restore(saved: unknown): Progress {
     sound: old.sound !== false,
   };
 }
+
+export function readProgress() {
+  try {
+    return restore(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+  } catch {
+    return restore(null);
+  }
+}
+
+export function saveProgress(progress: Progress) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(progress));
+  } catch {
+    // The game goes on, and forgets when the page is closed.
+  }
+}
