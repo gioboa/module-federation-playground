@@ -100,3 +100,27 @@ export function createFight(crew: Crew) {
       });
     },
   };
+
+  function clearShots() {
+    for (const { x, z, color: tint } of shots.splice(0)) confetti.throw(x, 0.7, z, 1, [`#${tint.getHexString()}`], 2);
+    hazards.clear();
+  }
+
+  function nextPhase() {
+    clearShots();
+    phase++;
+    if (phase >= phases) {
+      ended = "won";
+      return;
+    }
+    health = PHASE_HEALTH[phase];
+    script = undefined;
+    wait = 1.5;
+    actor.move(HOME.x, HOME.z, 1);
+    ripple(actor.position.x, actor.position.z, 1.6);
+    crew.burst(actor.position.x, actor.position.z, 0.8);
+    crew.shake(0.7);
+    crew.slow(0.5);
+    music.mood(phase + 1);
+    music.sound("phase");
+  }
