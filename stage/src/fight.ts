@@ -36,3 +36,27 @@ export interface Crew {
   burst(x: number, z: number, power: number): void;
   slow(seconds: number): void;
 }
+
+/** One fight, from the first shot to the last. `step` runs at a fixed pace. */
+export function createFight(crew: Crew) {
+  const { actor, player, hazards, confetti, music, weapon, rim } = crew;
+  const { giant } = actor;
+  const shots: Shot[] = [];
+  const sparks: Spark[] = [];
+  const colors = new Map<string, Color>();
+  const color = (name: string) => colors.get(name) ?? colors.set(name, new Color(name)).get(name)!;
+  const { assist, maxHp } = game.get();
+  const phases = Math.min(PHASE_HEALTH.length, giant.attacks.length);
+
+  let time = 0;
+  let beat = 0;
+  let phase = 0;
+  let health = PHASE_HEALTH[0];
+  let hp = maxHp;
+  let score = 0;
+  let grazes = 0;
+  let wait = 0.6;
+  let script: Script | undefined;
+  let reload = 0;
+  let fired = 0;
+  let ended: "won" | "lost" | undefined;
