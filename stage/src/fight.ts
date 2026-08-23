@@ -88,3 +88,15 @@ export function createFight(crew: Crew) {
     shake: crew.shake,
     random: Math.random,
   };
+
+  const gun: Gun = {
+    shoot({ angle = 0, speed = 21, damage = 1, size = 0.34, home = 0, wave = 0, side = 0 }) {
+      const { x, z } = player.state;
+      const ahead = Math.atan2(actor.position.z - z, actor.position.x - x);
+      sparks.push({
+        x: x + Math.cos(ahead) * 0.6 - Math.sin(ahead) * side,
+        z: z + Math.sin(ahead) * 0.6 + Math.cos(ahead) * side,
+        angle: ahead + angle, speed, damage: assist ? damage * 6 : damage, size, home, wave, age: 0, life: 1.7, color: color(weapon.color),
+      });
+    },
+  };
