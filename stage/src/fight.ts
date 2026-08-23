@@ -60,3 +60,31 @@ export function createFight(crew: Crew) {
   let reload = 0;
   let fired = 0;
   let ended: "won" | "lost" | undefined;
+
+  const fight: Fight = {
+    giant: actor.position,
+    player: player.state,
+    radius: RADIUS,
+    weapon: weapon.name,
+    get time() { return time; },
+    get beat() { return beat; },
+    aim: (x = actor.position.x, z = actor.position.z) => Math.atan2(player.state.z - z, player.state.x - x),
+    shoot({ angle, speed, size = 0.62, x = actor.position.x, z = actor.position.z, turn = 0, push = 0, hold = 0, color: tint = rim }) {
+      if (shots.length >= crew.bullets.most) return;
+      shots.push({ x, z, angle, speed, size, turn, push, hold, age: 0, color: color(tint), grazed: false });
+    },
+    ring(count, bullet) {
+      for (let i = 0; i < count; i++) fight.shoot({ ...bullet, angle: bullet.angle + (i / count) * TAU });
+    },
+    beam: (ray) => hazards.beam(actor.position, rim, ray),
+    slam: (circle) =>
+      hazards.slam(rim, circle, () => {
+        ripple(circle.x, circle.z, 1);
+        crew.shake(0.35);
+        music.sound("slam");
+        confetti.throw(circle.x, 0.2, circle.z, 10, [rim, "#ffffff"], 5);
+      }),
+    move: (x, z, seconds) => actor.move(x, z, seconds),
+    shake: crew.shake,
+    random: Math.random,
+  };
