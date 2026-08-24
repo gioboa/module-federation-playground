@@ -142,3 +142,39 @@ export function createFight(crew: Crew) {
       player.state.out = true;
     }
   }
+
+  return {
+    get mood() { return phase + 1; },
+    get ended() { return ended; },
+    result: () => ({ score: Math.round(score + (ended === "won" ? 3000 + hp * 500 + Math.max(0, 120 - time) * 25 : 0)), seconds: Math.round(time), grazes }),
+    /** The end: nothing flies any more. */
+    clear() {
+      clearShots();
+      sparks.length = 0;
+      this.draw();
+    },
+    step(dt: number, now: number, wish: { x: number; z: number }, dash: boolean) {
+      time += dt;
+      beat = now;
+      if (player.step(dt, wish, dash)) {
+        music.sound("dash");
+        ripple(player.state.x, player.state.z, 0.5);
+      }
+      const { x, z } = player.state;
+
+      // The giant. A long wait in slow frames must not lose attacks, so waits add up.
+      wait -= dt;
+      for (let guard = 0; wait <= 0 && guard < 40; guard++) {
+        script ??= giant.attacks[phase](fight);
+        const step = script.next();
+        if (step.done) script = undefined;
+        wait += step.done ? 0.35 : Math.max(0.001, step.value);
+      }
+
+      // The player's weapon fires by itself.
+      reload -= dt;
+      if (reload <= 0) {
+        reload += weapon.interval;
+        weapon.fire(gun, fired++);
+        if (fired % 2) music.sound("shot");
+      }
