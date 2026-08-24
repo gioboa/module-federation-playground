@@ -124,3 +124,21 @@ export function createFight(crew: Crew) {
     music.mood(phase + 1);
     music.sound("phase");
   }
+
+  function takeHit() {
+    const { x, z } = player.state;
+    player.state.safe = 1.5;
+    if (!assist) hp--;
+    crew.hurt();
+    crew.shake(0.6);
+    crew.slow(0.25);
+    ripple(x, z, 1.2);
+    music.sound("hurt");
+    confetti.throw(x, 0.7, z, 26, ["#ff4b33", "#fff3d6"], 7);
+    // A little room to recover.
+    sweep(shots, (shot) => Math.hypot(shot.x - x, shot.z - z) > 3.5);
+    if (hp <= 0) {
+      ended = "lost";
+      player.state.out = true;
+    }
+  }
