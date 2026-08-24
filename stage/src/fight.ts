@@ -178,3 +178,24 @@ export function createFight(crew: Crew) {
         weapon.fire(gun, fired++);
         if (fired % 2) music.sound("shot");
       }
+
+      let damage = 0;
+      const target = actor.position;
+      sweep(sparks, (spark) => {
+        spark.age += dt;
+        if (spark.home) spark.angle = turnTowards(spark.angle, Math.atan2(target.z - spark.z, target.x - spark.x), spark.home * dt);
+        const swing = spark.wave ? Math.cos(spark.age * 14) * spark.wave : 0;
+        spark.x += (Math.cos(spark.angle) * spark.speed - Math.sin(spark.angle) * swing) * dt;
+        spark.z += (Math.sin(spark.angle) * spark.speed + Math.cos(spark.angle) * swing) * dt;
+        if (Math.hypot(spark.x - target.x, spark.z - target.z) < giant.radius + spark.size * 0.5) {
+          damage += spark.damage;
+          if (Math.random() < 0.35) confetti.throw(spark.x, 0.9, spark.z, 1, [weapon.color, "#ffffff"], 4);
+          return false;
+        }
+        return spark.age < spark.life && Math.hypot(spark.x, spark.z) < OUTSIDE;
+      });
+      if (damage) {
+        actor.hit();
+        score += damage * 5;
+        health -= damage;
+      }
