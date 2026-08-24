@@ -234,3 +234,24 @@ export function createFight(crew: Crew) {
       }
       if ((struck || burnt || near > 0) && player.state.safe <= 0) takeHit();
       if (health <= 0 && !ended) nextPhase();
+
+      game.set({
+        hp, phase: Math.min(phase, phases - 1), phases, grazes,
+        health: ended === "won" ? 0 : clamp(Math.ceil((health / PHASE_HEALTH[Math.min(phase, phases - 1)]) * 100) / 100),
+        score: Math.round(score),
+        dash: Math.floor(player.dash() * 20) / 20,
+      });
+    },
+    draw() {
+      crew.bullets.draw(shots);
+      crew.sparks.draw(sparks);
+    },
+    dispose() {
+      shots.length = sparks.length = 0;
+      hazards.clear();
+      crew.bullets.draw(shots);
+      crew.sparks.draw(sparks);
+    },
+  };
+}
+
