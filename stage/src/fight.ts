@@ -199,3 +199,38 @@ export function createFight(crew: Crew) {
         score += damage * 5;
         health -= damage;
       }
+
+      let struck = false;
+      sweep(shots, (shot) => {
+        shot.age += dt;
+        if (shot.age > shot.hold) {
+          shot.speed = Math.max(0.4, shot.speed + shot.push * dt);
+          shot.angle += shot.turn * dt;
+          shot.x += Math.cos(shot.angle) * shot.speed * dt;
+          shot.z += Math.sin(shot.angle) * shot.speed * dt;
+        }
+        const far = Math.hypot(shot.x - x, shot.z - z);
+        if (far < shot.size * 0.36 + REACH && shot.age > shot.hold) {
+          if (player.state.safe > 0) return true;
+          struck = true;
+          return false;
+        }
+        if (!shot.grazed && far < shot.size * 0.5 + 0.7 && player.state.safe <= 0) {
+          shot.grazed = true;
+          grazes++;
+          score += 25;
+          music.sound("graze");
+          confetti.throw((shot.x + x) / 2, 0.7, (shot.z + z) / 2, 1, ["#ffffff"], 2);
+        }
+        return shot.age < 14 && Math.hypot(shot.x, shot.z) < OUTSIDE;
+      });
+      const burnt = hazards.step(dt, x, z, REACH);
+      // Leaning on a giant hurts as well, and pushes away.
+      const near = giant.radius + 0.35 - Math.hypot(x - target.x, z - target.z);
+      if (near > 0) {
+        const away = Math.atan2(z - target.z, x - target.x);
+        player.state.x += Math.cos(away) * near;
+        player.state.z += Math.sin(away) * near;
+      }
+      if ((struck || burnt || near > 0) && player.state.safe <= 0) takeHit();
+      if (health <= 0 && !ended) nextPhase();
