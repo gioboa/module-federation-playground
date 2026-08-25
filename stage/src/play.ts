@@ -1,0 +1,60 @@
+import { AmbientLight, DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from "three";
+import { clamp, type Command, game, type GiantModule, type GiantSign, lerp, type Weapon, type WeaponModule } from "@colossi/arena";
+import { type Actor, createActor } from "./actor.ts";
+import { createBackdrop, ripple } from "./backdrop.ts";
+import { createBanner } from "./banner.ts";
+import { createConfetti } from "./confetti.ts";
+import { createFight, HOME } from "./fight.ts";
+import { createHazards } from "./hazards.ts";
+import { createInput } from "./input.ts";
+import { createLens } from "./lens.ts";
+import { createMusic } from "./music.ts";
+import { createPlayer } from "./player.ts";
+import { readProgress, saveProgress } from "./progress.ts";
+import { findGiant, load, type Roster } from "./remotes.ts";
+import { spark } from "./spark.ts";
+import { createSwarm } from "./swarm.ts";
+
+const STEP = 1 / 60;
+const INTRO = 2.1;
+
+export async function play(canvas: HTMLCanvasElement, roster: Roster) {
+  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(42, 1, 0.1, 220);
+  const lens = createLens(renderer);
+  const backdrop = createBackdrop();
+  const banner = createBanner(renderer.capabilities.getMaxAnisotropy());
+  const player = createPlayer();
+  const bullets = createSwarm(1400);
+  const sparks = createSwarm(300, 1.6);
+  const hazards = createHazards();
+  const confetti = createConfetti();
+  const input = createInput(canvas);
+  const music = createMusic(roster.orchestra);
+  const progress = readProgress();
+
+  const sun = new DirectionalLight("#fff6e8", 2.6);
+  sun.position.set(-6, 15, 9);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 });
+  sun.shadow.normalBias = 0.05;
+  scene.add(sun, new AmbientLight("#ffffff", 0.7), new HemisphereLight("#ffffff", "#c9a9b8", 1.1));
+  scene.add(backdrop.group, banner.group, player.group, player.trail, hazards.group, bullets.mesh, sparks.mesh, confetti.mesh);
+  player.group.visible = player.trail.visible = false;
+
+  let actor: Actor | undefined;
+  let module: GiantModule | undefined;
+  let fight: ReturnType<typeof createFight> | undefined;
+  let weapon: Weapon = spark;
+  let time = 0;
+  let since = 0;
+  let slow = 0;
+  let shaking = 0;
+  let fighting = 0;
+  let debt = 0;
+  let visit = 0;
+  let freshWorld = true;
