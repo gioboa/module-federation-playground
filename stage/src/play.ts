@@ -156,3 +156,30 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     music.mood(0);
     game.set({ screen: won ? "won" : "lost", score, seconds, grazes, beaten: [...progress.beaten], best: { ...progress.best } });
   }
+
+  // ---- Weapons and guests
+
+  /** The weapons of the beaten giants. Their code is loaded when one is picked up. */
+  async function arm() {
+    const { giants } = game.get();
+    const owned = giants.filter(({ id }) => progress.beaten.includes(id));
+    const cards = owned.map(({ id, weapon: name, world }) => ({ id, name, color: world.bullet }));
+    game.set({ weapons: [{ id: "", name: spark.name, color: spark.color }, ...cards] });
+    if (progress.weapon && !owned.some(({ id }) => id === progress.weapon)) return;
+    await wield(progress.weapon);
+  }
+
+  async function wield(id: string) {
+    let next = spark;
+    try {
+      if (id) next = (await load<WeaponModule>(id, "weapon")).weapon;
+    } catch (error) {
+      // The old spark always works.
+      console.error(error);
+      id = "";
+    }
+    weapon = next;
+    progress.weapon = id;
+    save();
+    game.set({ weapon: id });
+  }
