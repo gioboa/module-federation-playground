@@ -105,3 +105,29 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     actor = createActor(module!);
     scene.add(actor.group);
   }
+
+  function start() {
+    if (!module || !actor || !["title", "won", "lost"].includes(game.get().screen)) return;
+    fight?.dispose();
+    fight = undefined;
+    if (game.get().screen !== "title") put();
+    actor.move(HOME.x, HOME.z, 1);
+    player.reset();
+    player.paint(weapon.color);
+    since = 0;
+    ripple(0, 0, 1.2);
+    music.mood(1);
+    game.set({ screen: "intro", hp: game.get().maxHp, phase: 0, health: 1, score: 0, grazes: 0, dash: 1 });
+  }
+
+  function begin() {
+    fight = createFight({
+      scene, actor: actor!, player, bullets, sparks, hazards, confetti, music, weapon, rim: current().world.bullet,
+      shake: (strength) => (shaking = Math.max(shaking, strength)),
+      hurt: lens.hurt,
+      burst: (x, z, power) => lens.burst({ x, y: 1.4, z }, camera, power),
+      slow: (seconds) => (slow = Math.max(slow, seconds)),
+    });
+    since = 0;
+    game.set({ screen: "fight" });
+  }
