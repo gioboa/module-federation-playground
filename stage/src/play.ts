@@ -58,3 +58,50 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
   let debt = 0;
   let visit = 0;
   let freshWorld = true;
+
+  // ---- What is on the stage
+
+  const save = () => saveProgress(progress);
+  const current = () => game.get().giants[game.get().selected];
+
+  function dress(sign: GiantSign) {
+    backdrop.world(sign.world, freshWorld);
+    freshWorld = false;
+    banner.write(sign.title, sign.world.ink);
+    const { style } = document.documentElement;
+    style.setProperty("--ink", sign.world.ink);
+    style.setProperty("--sky", sign.world.skyLow);
+    document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = sign.world.skyTop;
+  }
+
+  /** Colours change at once, from the manifest. The giant drops in when its code is here. */
+  async function present() {
+    const sign = current();
+    if (!sign) return;
+    const mine = ++visit;
+    fight?.dispose();
+    fight = undefined;
+    actor?.dispose();
+    actor = module = undefined;
+    player.group.visible = player.trail.visible = false;
+    dress(sign);
+    game.set({ screen: "title", arrival: "coming" });
+    try {
+      const loaded = await load<GiantModule>(sign.id, "giant");
+      if (mine !== visit) return;
+      module = loaded;
+      put();
+      music.play(loaded.theme);
+      music.mood(0);
+      game.set({ arrival: "here" });
+    } catch (error) {
+      console.error(error);
+      if (mine === visit) game.set({ arrival: "missing" });
+    }
+  }
+
+  function put() {
+    actor?.dispose();
+    actor = createActor(module!);
+    scene.add(actor.group);
+  }
