@@ -131,3 +131,28 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     since = 0;
     game.set({ screen: "fight" });
   }
+
+  function finish(won: boolean) {
+    const { score, seconds, grazes } = fight!.result();
+    const { id, world } = current();
+    since = 0;
+    slow = 0.9;
+    shaking = 1;
+    fight!.clear();
+    if (won) {
+      const { x, z } = actor!.position;
+      actor!.shatter(scene);
+      confetti.throw(x, 2, z, 320, [world.bullet, world.line, world.skyTop, "#ffffff"], 13);
+      lens.burst({ x, y: 1.6, z }, camera, 2.2);
+      lens.flash(0.55);
+      ripple(x, z, 2.4);
+      if (!progress.beaten.includes(id)) progress.beaten.push(id);
+      progress.best[id] = Math.max(progress.best[id] ?? 0, score);
+      save();
+      void arm();
+      void encore();
+    }
+    music.sound(won ? "burst" : "lose");
+    music.mood(0);
+    game.set({ screen: won ? "won" : "lost", score, seconds, grazes, beaten: [...progress.beaten], best: { ...progress.best } });
+  }
