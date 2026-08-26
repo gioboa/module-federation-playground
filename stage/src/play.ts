@@ -233,3 +233,27 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
         );
     }
   }
+
+  // ---- The picture
+
+  let ratio = Math.min(devicePixelRatio, 2);
+  let late = 0;
+  function resize() {
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(innerWidth, innerHeight, false);
+    lens.resize(innerWidth, innerHeight, ratio);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  /** Fewer pixels for computers that cannot keep up. */
+  function keepUp(dt: number) {
+    late = lerp(late, dt > 1 / 40 ? 1 : 0, 0.03);
+    if (late < 0.8 || ratio <= 0.4) return;
+    late = 0;
+    ratio = Math.max(0.4, ratio * 0.7);
+    sun.castShadow = ratio > 0.6;
+    resize();
+  }
