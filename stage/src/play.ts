@@ -183,3 +183,20 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     save();
     game.set({ weapon: id });
   }
+
+  async function encore() {
+    const regulars = game.get().giants.slice(0, roster.giants.length);
+    if (regulars.length && regulars.every(({ id }) => progress.beaten.includes(id))) await invite(roster.encore).catch(console.error);
+  }
+
+  async function invite(address: string) {
+    const giant = await findGiant(address);
+    const { giants } = game.get();
+    const known = giants.findIndex(({ id }) => id === giant.id);
+    if (known >= 0) return known;
+    game.set({ giants: [...giants, giant] });
+    if (!progress.summoned.includes(address)) progress.summoned.push(address);
+    save();
+    void arm();
+    return giants.length;
+  }
