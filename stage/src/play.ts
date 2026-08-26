@@ -257,3 +257,35 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     sun.castShadow = ratio > 0.6;
     resize();
   }
+
+  const eye = new Vector3(0, 7, 24);
+  const look = new Vector3(0, 3, 0);
+  const wantEye = new Vector3();
+  const wantLook = new Vector3();
+  function film(dt: number) {
+    const { screen } = game.get();
+    // Narrow windows need more distance to see the whole arena.
+    const far = Math.max(1, 1.28 / camera.aspect);
+    const { x, z } = player.state;
+    if (screen === "title") {
+      wantEye.set(Math.sin(time * 0.22) * 3.2, 3.4, 13.5 * Math.max(1, 0.74 / camera.aspect));
+      wantLook.set(0, 1.15, 0);
+    } else if (screen === "intro") {
+      wantEye.set(4.5 - since * 2, 2.2 + since * 1.4, 6.5 * far);
+      wantLook.set(0, 2.4, -3.4);
+    } else if (screen === "won" && since < 1.6) {
+      wantEye.set(3, 6, 10 * far);
+      wantLook.set(0, 1.5, -2);
+    } else {
+      wantEye.set(x * 0.16, 17.5 * far, 12.2 * far + z * 0.12);
+      wantLook.set(x * 0.12, 0, -0.4 + z * 0.08);
+    }
+    const ease = 1 - Math.exp(-dt * (screen === "fight" ? 5 : 3));
+    eye.lerp(wantEye, ease);
+    look.lerp(wantLook, ease);
+    shaking *= Math.exp(-dt * 6);
+    const jolt = shaking * 0.55;
+    camera.position.set(eye.x + Math.sin(time * 71) * jolt, eye.y + Math.sin(time * 83) * jolt, eye.z);
+    camera.lookAt(look);
+    camera.rotation.z += Math.sin(time * 61) * jolt * 0.02;
+  }
