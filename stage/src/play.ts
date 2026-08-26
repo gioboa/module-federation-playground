@@ -289,3 +289,50 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     camera.lookAt(look);
     camera.rotation.z += Math.sin(time * 61) * jolt * 0.02;
   }
+
+  let before = performance.now();
+  function frame(now: number) {
+    const real = Math.min(0.14, (now - before) / 1000);
+    before = now;
+    keepUp(real);
+    slow -= real;
+    const dt = real * (slow > 0 ? 0.25 : 1);
+    time += dt;
+    since += dt;
+    const beat = music.beat(dt);
+    const wish = input.wish();
+    const { screen } = game.get();
+
+    if (screen === "intro" && since > INTRO) begin();
+    if (screen === "fight" && fight) {
+      debt += dt;
+      const dash = input.dash();
+      for (let first = true; debt >= STEP && !fight.ended; first = false) {
+        fight.step(STEP, beat, wish, first && dash);
+        debt -= STEP;
+      }
+      fight.draw();
+      if (fight.ended) finish(fight.ended === "won");
+    } else {
+      debt = 0;
+      input.dash();
+      if (screen === "won") player.step(dt, wish, false);
+    }
+
+    const mood = screen === "fight" && fight ? fight.mood : 0;
+    if (actor?.update(dt, time, mood, beat)) {
+      ripple(actor.position.x, actor.position.z, 2);
+      shaking = Math.max(shaking, 0.8);
+      const { world } = current();
+      confetti.throw(actor.position.x, 0.2, actor.position.z, 40, [world.line, world.bullet, "#ffffff"], 8);
+      music.sound("land");
+    }
+    if (player.group.visible) player.draw(dt, time);
+    fighting = lerp(fighting, screen === "title" ? 0 : 1, 1 - Math.exp(-dt * 3));
+    banner.update(dt, time, clamp(fighting));
+    backdrop.update(dt, time, beat);
+    confetti.update(dt);
+    lens.update(real);
+    film(dt);
+    lens.render(scene, camera);
+  }
