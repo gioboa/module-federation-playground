@@ -200,3 +200,36 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     void arm();
     return giants.length;
   }
+
+  function select(index: number) {
+    const { giants, screen } = game.get();
+    if (screen === "intro" || screen === "fight" || !giants.length) return;
+    game.set({ selected: (index + giants.length) % giants.length });
+    void present();
+  }
+
+  function obey(command: Command) {
+    const { screen, selected } = game.get();
+    switch (command.type) {
+      case "select": return select(selected + command.step);
+      case "start":
+      case "again": return start();
+      case "leave": return screen === "intro" ? undefined : void present();
+      case "retry": return void present();
+      case "wield": return void wield(command.weapon);
+      case "assist":
+        progress.assist = command.on;
+        save();
+        return game.set({ assist: command.on });
+      case "sound":
+        progress.sound = command.on;
+        save();
+        music.mute(!command.on);
+        return game.set({ sound: command.on });
+      case "summon":
+        return void invite(command.address).then(
+          (index) => (command.done(), select(index)),
+          (error) => command.done(error instanceof TypeError ? "Nobody answers at that address" : error.message),
+        );
+    }
+  }
