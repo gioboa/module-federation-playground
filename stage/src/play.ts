@@ -336,3 +336,20 @@ export async function play(canvas: HTMLCanvasElement, roster: Roster) {
     film(dt);
     lens.render(scene, camera);
   }
+
+  // ---- Curtain up
+
+  game.serve(obey);
+  game.set({ assist: progress.assist, sound: progress.sound, beaten: [...progress.beaten], best: { ...progress.best } });
+  music.mute(!progress.sound);
+
+  const addresses = [...roster.giants, ...progress.summoned.filter((address) => !roster.giants.includes(address))];
+  const found = await Promise.allSettled(addresses.map(findGiant));
+  const giants = found.flatMap((result) => (result.status === "fulfilled" ? [result.value] : (console.error(result.reason), [])));
+  if (!giants.length) throw new Error("No giant answered");
+  game.set({ giants });
+  await document.fonts.load('200px "Bowlby One"').catch(() => {});
+  void arm();
+  void present();
+  renderer.setAnimationLoop(frame);
+}
