@@ -22,3 +22,31 @@ function sail() {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+export const create: GiantModule["create"] = (paint) => {
+  const object = new Group();
+  const wheel = new Group();
+  wheel.position.set(0, 2.75, 0.2);
+  PAPERS.forEach((color, i) => {
+    const blade = new Mesh(sail(), paint(color));
+    blade.rotation.z = (i / PAPERS.length) * TAU;
+    wheel.add(blade);
+  });
+  const face = new Group();
+  face.position.set(0, 2.75, 0.75);
+  const nose = new Mesh(new SphereGeometry(0.62, 32, 20), paint("#fff3d6"));
+  nose.scale.z = 0.5;
+  const eyes = [-0.22, 0.22].map((x) => {
+    const eye = new Mesh(new SphereGeometry(0.11, 16, 12), paint("#5a1220", { shine: true }));
+    eye.position.set(x, 0.08, 0.28);
+    return eye;
+  });
+  face.add(nose, ...eyes);
+  for (let i = 0; i < 6; i++) {
+    const piece = new Mesh(new CylinderGeometry(0.15, 0.15, 0.46, 16), paint(i % 2 ? "#fff3d6" : "#ff4b33"));
+    piece.position.y = 0.25 + i * 0.46;
+    object.add(piece);
+  }
+  const foot = new Mesh(new CylinderGeometry(0.75, 1.05, 0.35, 32), paint("#1fb5a8"));
+  foot.position.y = 0.17;
+  object.add(wheel, face, foot);
