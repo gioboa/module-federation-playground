@@ -50,3 +50,20 @@ export const create: GiantModule["create"] = (paint) => {
   const foot = new Mesh(new CylinderGeometry(0.75, 1.05, 0.35, 32), paint("#1fb5a8"));
   foot.position.y = 0.17;
   object.add(wheel, face, foot);
+
+  let speed = 1;
+  return {
+    object,
+    radius: 1.35,
+    update(dt, time, mood, beat) {
+      const wanted = mood === 0 ? 1.1 : (2 + mood * 2.2) * (Math.floor(time / 7) % 2 ? -1 : 1);
+      speed += (wanted - speed) * Math.min(1, dt * 1.5);
+      wheel.rotation.z += speed * dt;
+      wheel.scale.setScalar(1 + Math.exp(-(beat % 1) * 5) * 0.05);
+      object.rotation.z = Math.sin(time * 1.3) * 0.05;
+      const blink = Math.sin(time * 1.7) > 0.985 ? 0.1 : mood > 1 ? 0.55 : 1;
+      for (const eye of eyes) eye.scale.y = blink;
+    },
+    attacks: [breeze, gust, storm],
+  };
+};
