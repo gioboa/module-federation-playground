@@ -82,3 +82,19 @@ function* breeze(fight: Fight): Script {
     }
   }
 }
+
+/** Curved petals while the wheel wanders. */
+function* gust(fight: Fight): Script {
+  for (const [x, z] of [[-4.5, -3], [4.5, -3], [0, -4.5]] as const) {
+    fight.move(x, z, 1.1);
+    for (let i = 0; i < 5; i++) {
+      fight.ring(14, { angle: i * 0.22, speed: 3.6, turn: i % 2 ? 0.55 : -0.55, size: 0.68 });
+      yield 0.34;
+    }
+    for (let i = 0; i < 9; i++) {
+      fight.shoot({ angle: fight.aim() + (i - 4) * 0.11, speed: 9, push: -1.6, size: 0.55, color: "#ff7a1a" });
+      yield 0.05;
+    }
+    yield 0.5;
+  }
+}
