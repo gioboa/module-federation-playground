@@ -98,3 +98,23 @@ function* gust(fight: Fight): Script {
     yield 0.5;
   }
 }
+
+/** Sails fly out, stop, and turn on the player. */
+function* storm(fight: Fight): Script {
+  fight.shake(0.3);
+  for (let i = 0; i < 60; i++) {
+    const angle = i * 0.4;
+    fight.shoot({ angle, speed: 5.2, turn: 0.35, size: 0.58 });
+    fight.shoot({ angle: -angle + 1, speed: 4.2, turn: -0.35, size: 0.58, color: "#ff7a1a" });
+    yield 0.075;
+  }
+  yield 0.3;
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * TAU;
+    const x = fight.giant.x + Math.cos(angle) * 3.4;
+    const z = fight.giant.z + Math.sin(angle) * 3.4;
+    for (const side of [-0.12, 0.12]) fight.shoot({ x, z, angle: fight.aim(x, z) + side, speed: 8.5, hold: 0.75, size: 0.85 });
+    yield 0.13;
+  }
+  yield 0.9;
+}
