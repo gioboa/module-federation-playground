@@ -67,3 +67,18 @@ export const create: GiantModule["create"] = (paint) => {
     attacks: [breeze, gust, storm],
   };
 };
+
+/** Arms of a spiral that change their mind. */
+function* breeze(fight: Fight): Script {
+  for (const way of [1, -1]) {
+    for (let i = 0; i < 42; i++) {
+      for (let arm = 0; arm < 4; arm++) fight.shoot({ angle: (arm / 4) * TAU + i * 0.145 * way, speed: 4.4, size: 0.62 });
+      yield 0.1;
+    }
+    yield 0.5;
+    for (let i = 0; i < 3; i++) {
+      for (const side of [-0.3, 0, 0.3]) fight.shoot({ angle: fight.aim() + side, speed: 7, size: 0.8, color: "#ff7a1a" });
+      yield 0.32;
+    }
+  }
+}
