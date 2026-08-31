@@ -50,3 +50,19 @@ export const create: GiantModule["create"] = (paint) => {
   arms.position.y = 1.62;
   dancer.add(skirt, leg, body, head, bun, hair, arms);
   object.add(base, drum, lid, crank, dancer);
+
+  return {
+    object,
+    radius: 1.75,
+    update(dt, time, mood, beat) {
+      const pace = 0.7 + mood * 0.55;
+      stripes.uniforms.uTurn.value += dt * 0.35 * pace;
+      crank.rotation.x += dt * 2.2 * pace;
+      dancer.rotation.y += dt * 1.8 * pace;
+      dancer.position.y = 2.5 + Math.abs(Math.sin(beat * Math.PI)) * (0.1 + mood * 0.09);
+      skirt.scale.set(1 + mood * 0.09, 1, 1 + mood * 0.09);
+      object.rotation.y = Math.sin(time * 0.5) * 0.12;
+    },
+    attacks: [waltz, polka, finale],
+  };
+};
