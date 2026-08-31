@@ -31,3 +31,22 @@ export const create: GiantModule["create"] = (paint) => {
     return wing;
   });
   crank.add(rod, ...wings);
+
+  const dancer = new Group();
+  dancer.position.y = 2.5;
+  const skirt = new Mesh(new ConeGeometry(0.95, 0.5, 32), paint("#ff8fb4"));
+  skirt.position.y = 0.95;
+  const leg = new Mesh(new CylinderGeometry(0.07, 0.04, 0.8, 12), paint("#ffe3d1"));
+  leg.position.y = 0.4;
+  const body = new Mesh(new CylinderGeometry(0.2, 0.26, 0.6, 20), paint("#e0246f"));
+  body.position.y = 1.4;
+  const head = new Mesh(new SphereGeometry(0.34, 24, 18), paint("#ffe3d1"));
+  head.position.y = 2;
+  const bun = new Mesh(new SphereGeometry(0.17, 16, 12), paint("#073b46"));
+  bun.position.y = 2.38;
+  const hair = new Mesh(new SphereGeometry(0.36, 24, 12, 0, TAU, 0, 1.25), paint("#073b46"));
+  hair.position.set(0, 2.03, -0.04);
+  const arms = new Mesh(new TorusGeometry(0.62, 0.06, 10, 32, Math.PI), paint("#ffe3d1"));
+  arms.position.y = 1.62;
+  dancer.add(skirt, leg, body, head, bun, hair, arms);
+  object.add(base, drum, lid, crank, dancer);
