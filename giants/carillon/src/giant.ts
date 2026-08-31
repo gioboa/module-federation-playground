@@ -105,3 +105,14 @@ function* polka(fight: Fight): Script {
     yield 0.6;
   }
 }
+
+/** Two music rolls that turn against each other, and stamps on the beat. */
+function* finale(fight: Fight): Script {
+  for (let i = 0; i < 36; i++) {
+    fight.ring(7, { angle: i * 0.12, speed: 4.6, size: 0.6 });
+    if (i % 2) fight.ring(5, { angle: -i * 0.17, speed: 3.3, size: 0.74, color: "#ff8a1f" });
+    if (i % 9 === 8) fight.slam({ x: fight.player.x, z: fight.player.z, radius: 2.1, warn: 0.85 });
+    yield 0.24;
+  }
+  yield 0.9;
+}
