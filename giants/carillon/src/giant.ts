@@ -87,3 +87,21 @@ function* waltz(fight: Fight): Script {
   }
   yield 0.8;
 }
+
+/** Staves of notes cross the floor from both sides. */
+function* polka(fight: Fight): Script {
+  for (let bar = 0; bar < 5; bar++) {
+    const from = bar % 2 ? 1 : -1;
+    for (let line = 0; line < 9; line++) {
+      const z = -8 + line * 2 + (bar % 2);
+      for (let note = 0; note < 3; note++) {
+        fight.shoot({ x: from * (9.6 + note * 1.1), z, angle: from > 0 ? Math.PI : 0, speed: 4.2, hold: 0.7, size: 0.7 });
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      yield onBeat(fight, 0.5) + 0.12;
+      fight.shoot({ angle: fight.aim(), speed: 8, size: 0.85, color: "#ff8a1f" });
+    }
+    yield 0.6;
+  }
+}
