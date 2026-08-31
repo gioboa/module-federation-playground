@@ -66,3 +66,24 @@ export const create: GiantModule["create"] = (paint) => {
     attacks: [waltz, polka, finale],
   };
 };
+
+/** Waits for the next beat, so that the music and the bullets agree. */
+function onBeat(fight: Fight, every = 1) {
+  return (Math.ceil(fight.beat / every + 0.02) * every - fight.beat) * 0.52;
+}
+
+/** A ring on each beat, with a gate to slip through. */
+function* waltz(fight: Fight): Script {
+  let gate = fight.aim();
+  for (let i = 0; i < 12; i++) {
+    yield onBeat(fight);
+    gate += (fight.random() - 0.5) * 1.5;
+    const count = 34;
+    for (let k = 0; k < count; k++) {
+      const angle = (k / count) * TAU;
+      if (Math.cos(angle - gate) < 0.9) fight.shoot({ angle, speed: 3.8, size: 0.66 });
+    }
+    if (i % 3 === 2) for (const side of [-0.16, 0.16]) fight.shoot({ angle: fight.aim() + side, speed: 7.5, size: 0.9, color: "#ff8a1f" });
+  }
+  yield 0.8;
+}
