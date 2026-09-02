@@ -29,3 +29,34 @@ export const create: GiantModule["create"] = (paint) => {
     return foot;
   });
   body.add(torso, ...arms);
+
+  // A row of tiles around it that falls over and gets up, one after the other.
+  const row = Array.from({ length: ROW }, (_, i) => {
+    const spot = new Group();
+    const angle = (i / ROW) * TAU;
+    spot.position.set(Math.cos(angle) * 2.5, 0, Math.sin(angle) * 2.5);
+    spot.rotation.y = -angle;
+    const one = tile(paint, i % 7, (i * 3) % 7, 1, i % 2 ? "#e02d1b" : "#2b2b33");
+    spot.add(one);
+    object.add(spot);
+    return one;
+  });
+  object.add(body, ...feet);
+
+  return {
+    object,
+    radius: 1.5,
+    update(_dt, time, mood, beat) {
+      const pace = 0.5 + mood * 0.25;
+      row.forEach((one, i) => {
+        const wave = (time * pace - i / ROW + 9) % 1.6;
+        one.rotation.x = wave < 0.8 ? Math.sin(Math.min(1, wave / 0.8) * Math.PI) ** 0.7 * 1.25 : 0;
+      });
+      const step = Math.sin(beat * Math.PI);
+      body.rotation.z = step * (0.05 + mood * 0.02);
+      body.position.y = 0.55 + Math.abs(step) * 0.12;
+      arms.forEach((arm, i) => (arm.rotation.z = (i ? 1 : -1) * (0.25 + mood * 0.28 + step * 0.12)));
+    },
+    attacks: [rows, stamps, collapse],
+  };
+};
