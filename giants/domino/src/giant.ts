@@ -60,3 +60,20 @@ export const create: GiantModule["create"] = (paint) => {
     attacks: [rows, stamps, collapse],
   };
 };
+
+/** Walls with one missing tile. */
+function* rows(fight: Fight): Script {
+  for (let wall = 0; wall < 7; wall++) {
+    const down = wall % 2 === 0;
+    const gap = Math.floor(2 + fight.random() * 11);
+    for (let i = 0; i < 16; i++) {
+      if (Math.abs(i - gap) <= 1) continue;
+      const at = -9.4 + i * 1.25;
+      if (down) fight.shoot({ x: at, z: -10.5, angle: Math.PI / 2, speed: 4.8, size: 0.85, hold: 0.5 });
+      else fight.shoot({ x: wall % 4 === 1 ? -10.5 : 10.5, z: at, angle: wall % 4 === 1 ? 0 : Math.PI, speed: 4.8, size: 0.85, hold: 0.5 });
+    }
+    yield 0.65;
+    for (const side of [-0.2, 0, 0.2]) fight.shoot({ angle: fight.aim() + side, speed: 6.5, size: 0.6, color: "#2b2b33" });
+    yield 0.75;
+  }
+}
