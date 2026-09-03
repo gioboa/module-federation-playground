@@ -77,3 +77,20 @@ function* rows(fight: Fight): Script {
     yield 0.75;
   }
 }
+
+/** A line of tiles falls towards the player. */
+function* stamps(fight: Fight): Script {
+  for (let chain = 0; chain < 4; chain++) {
+    const angle = fight.aim();
+    const { x, z } = fight.giant;
+    for (let i = 1; i <= 7; i++) {
+      fight.slam({ x: x + Math.cos(angle) * i * 1.9, z: z + Math.sin(angle) * i * 1.9, radius: 1.35, warn: 0.75 });
+      yield 0.085;
+    }
+    fight.ring(18, { angle: angle + 0.1, speed: 4.3, size: 0.66 });
+    yield 0.55;
+    fight.move((fight.random() - 0.5) * 9, -5 + fight.random() * 2.5, 0.8);
+    fight.ring(12, { angle, speed: 6, size: 0.55, color: "#2b2b33" });
+    yield 0.75;
+  }
+}
