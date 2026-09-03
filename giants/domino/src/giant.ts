@@ -94,3 +94,21 @@ function* stamps(fight: Fight): Script {
     yield 0.75;
   }
 }
+
+/** Everything at once, in sixes. */
+function* collapse(fight: Fight): Script {
+  for (let round = 0; round < 5; round++) {
+    for (let i = 0; i < 6; i++) {
+      const angle = round * 0.5 + (i / 6) * TAU;
+      fight.beam({ angle, width: 0.5, warn: 0.8, seconds: 0.35 });
+    }
+    yield 0.45;
+    for (let i = 0; i < 6; i++) {
+      for (let row = 0; row < 3; row++) fight.shoot({ angle: round * 0.5 + ((i + 0.5) / 6) * TAU + (row - 1) * 0.16, speed: 5.4, size: 0.62 });
+    }
+    yield 0.6;
+    fight.slam({ x: fight.player.x, z: fight.player.z, radius: 2.3, warn: 0.7 });
+    fight.shake(0.2);
+    yield 0.75;
+  }
+}
