@@ -5,3 +5,39 @@ export const theme: GiantModule["theme"] = {
   bpm: 120, wave: "square", scale: [2, 4, 5, 7, 9, 10, 13, 14],
   bass: "0.4.0.4.1.5.1.5.", lead: "7..6..5.4..5..6.",
 };
+
+export const create: GiantModule["create"] = (paint) => {
+  const object = new Group();
+  const clock = new Group();
+  clock.position.y = 2.35;
+  const shell = new Mesh(new CylinderGeometry(1.95, 1.95, 1, 64), paint("#ff7a1a"));
+  shell.rotation.x = Math.PI / 2;
+  const dial = new Mesh(new CylinderGeometry(1.68, 1.68, 0.06, 64), paint("#fffaf0"));
+  dial.rotation.x = Math.PI / 2;
+  dial.position.z = 0.51;
+  const rim = new Mesh(new TorusGeometry(1.8, 0.14, 16, 64), paint("#ffc93d", { shine: true }));
+  rim.position.z = 0.5;
+  clock.add(shell, dial, rim);
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * TAU;
+    const long = i % 3 === 0;
+    const mark = new Mesh(new BoxGeometry(long ? 0.14 : 0.08, long ? 0.34 : 0.2, 0.05), paint("#1a1052"));
+    mark.position.set(Math.sin(angle) * 1.42, Math.cos(angle) * 1.42, 0.56);
+    mark.rotation.z = -angle;
+    clock.add(mark);
+  }
+  const hand = (long: number, wide: number, color: string, z: number) => {
+    const pivot = new Group();
+    pivot.position.z = z;
+    const blade = new Mesh(new BoxGeometry(wide, long, 0.06), paint(color));
+    blade.position.y = long / 2 - 0.12;
+    pivot.add(blade);
+    clock.add(pivot);
+    return pivot;
+  };
+  const hour = hand(0.95, 0.17, "#1a1052", 0.61);
+  const minute = hand(1.38, 0.12, "#1a1052", 0.68);
+  const second = hand(1.5, 0.05, "#e02d1b", 0.75);
+  const cap = new Mesh(new SphereGeometry(0.14, 20, 14), paint("#e02d1b"));
+  cap.position.z = 0.78;
+  clock.add(cap);
