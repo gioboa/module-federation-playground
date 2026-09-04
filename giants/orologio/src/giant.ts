@@ -58,3 +58,20 @@ export const create: GiantModule["create"] = (paint) => {
     return foot;
   });
   object.add(clock, ...feet);
+
+  return {
+    object,
+    radius: 1.7,
+    update(_dt, time, mood, beat) {
+      const tick = Math.floor(beat) + Math.min(1, (beat % 1) * 6);
+      second.rotation.z = (-tick / 12) * TAU;
+      minute.rotation.z = -time * (0.25 + mood * 0.5);
+      hour.rotation.z = -time * (0.05 + mood * 0.15);
+      const ring = mood === 0 ? 0 : Math.sin(time * 55) * 0.05 * mood;
+      hammer.rotation.z = ring * 5;
+      clock.rotation.z = ring * 0.45 + Math.sin(beat * Math.PI) * 0.04;
+      clock.scale.setScalar(1 + Math.exp(-(beat % 1) * 6) * 0.03);
+    },
+    attacks: [hours, hands, midnight],
+  };
+};
