@@ -41,3 +41,20 @@ export const create: GiantModule["create"] = (paint) => {
   const cap = new Mesh(new SphereGeometry(0.14, 20, 14), paint("#e02d1b"));
   cap.position.z = 0.78;
   clock.add(cap);
+
+  const bells = [-1, 1].map((side) => {
+    const bell = new Mesh(new SphereGeometry(0.72, 32, 16, 0, TAU, 0, Math.PI / 2), paint("#ffc93d", { shine: true }));
+    bell.position.set(side * 1.05, 1.72, 0);
+    bell.rotation.z = side * -0.5;
+    return bell;
+  });
+  const hammer = new Mesh(new CapsuleGeometry(0.13, 0.5, 6, 16), paint("#1a1052"));
+  hammer.position.y = 2.25;
+  clock.add(...bells, hammer);
+  const feet = [-1, 1].map((side) => {
+    const foot = new Mesh(new CapsuleGeometry(0.2, 0.6, 6, 16), paint("#1a1052"));
+    foot.position.set(side * 1.15, 0.45, 0);
+    foot.rotation.z = side * 0.55;
+    return foot;
+  });
+  object.add(clock, ...feet);
