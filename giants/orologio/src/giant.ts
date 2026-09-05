@@ -103,3 +103,26 @@ function* hands(fight: Fight): Script {
   }
   yield 0.8;
 }
+
+/** Time stops: bullets hang in the air, then all go at once. */
+function* midnight(fight: Fight): Script {
+  for (let round = 0; round < 3; round++) {
+    for (let i = 0; i < 48; i++) {
+      const angle = i * 0.42 + round;
+      const far = 1.9 + i * 0.13;
+      const x = fight.giant.x + Math.cos(angle) * far;
+      const z = fight.giant.z + Math.sin(angle) * far;
+      if (Math.hypot(x - fight.player.x, z - fight.player.z) > 1.6) {
+        fight.shoot({ x, z, angle: angle + (i % 2 ? 1.9 : -1.9), speed: 1.4, push: 2.1, hold: 1.7 - i * 0.03, size: 0.64 });
+      }
+      yield 0.03;
+    }
+    yield 0.4;
+    for (let i = 0; i < 3; i++) {
+      for (const side of [-0.25, 0, 0.25]) fight.shoot({ angle: fight.aim() + side, speed: 7.5, size: 0.8, color: "#e02d1b" });
+      yield 0.35;
+    }
+    fight.beam({ angle: fight.aim(), width: 1.1, warn: 0.8, seconds: 0.5 });
+    yield 1.1;
+  }
+}
