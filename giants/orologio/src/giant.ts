@@ -75,3 +75,15 @@ export const create: GiantModule["create"] = (paint) => {
     attacks: [hours, hands, midnight],
   };
 };
+
+/** Twelve strokes, each a little later than the last. */
+function* hours(fight: Fight): Script {
+  for (let stroke = 0; stroke < 12; stroke++) {
+    const start = (stroke / 12) * (TAU / 12) * 5;
+    for (let row = 0; row < 3; row++) fight.ring(12, { angle: start + row * 0.07, speed: 4.4 + row * 0.7, size: 0.62 });
+    yield 0.5;
+    if (stroke % 2) fight.shoot({ angle: fight.aim(), speed: 9, size: 0.95, color: "#e02d1b" });
+    yield 0.18;
+  }
+  yield 0.6;
+}
