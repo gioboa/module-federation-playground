@@ -87,3 +87,19 @@ function* hours(fight: Fight): Script {
   }
   yield 0.6;
 }
+
+/** Two burning hands sweep the board, with minutes in between. */
+function* hands(fight: Fight): Script {
+  const way = fight.random() < 0.5 ? 1 : -1;
+  const from = fight.time;
+  const first = fight.aim() + Math.PI / 2;
+  const turn = (speed: number, offset: number) => () => first + offset + Math.max(0, fight.time - from - 1) * speed * way;
+  fight.beam({ angle: turn(0.62, 0), width: 0.75, warn: 1, seconds: 6 });
+  fight.beam({ angle: turn(0.62, Math.PI), width: 0.75, warn: 1, seconds: 6 });
+  yield 1;
+  for (let i = 0; i < 15; i++) {
+    fight.ring(9, { angle: i * 0.31 * -way, speed: 3.9, size: 0.6 });
+    yield 0.4;
+  }
+  yield 0.8;
+}
