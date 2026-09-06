@@ -14,3 +14,13 @@ const plain: Weapon = {
   interval: 0.12,
   fire: (gun, count) => gun.shoot({ side: count % 2 ? 0.2 : -0.2 }),
 };
+
+/** Finds the weapon that the player holds, or a plain one if its owner does not answer. */
+export async function borrow(name: string): Promise<Weapon> {
+  try {
+    return (await OWNERS[name]?.())?.weapon ?? plain;
+  } catch (error) {
+    console.error(error);
+    return plain;
+  }
+}
