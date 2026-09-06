@@ -24,3 +24,21 @@ export async function borrow(name: string): Promise<Weapon> {
     return plain;
   }
 }
+
+/** Turns the weapon around: the same shots, slower, fired at the player. */
+export function against(fight: Fight, from: () => { x: number; z: number }): Gun {
+  return {
+    shoot({ angle = 0, speed = 21, size = 0.34, side = 0, home = 0 }) {
+      const { x, z } = from();
+      const ahead = fight.aim(x, z);
+      fight.shoot({
+        x: x - Math.sin(ahead) * side * 2,
+        z: z + Math.cos(ahead) * side * 2,
+        // Bullets do not follow the player, so a homing shot starts closer to its target.
+        angle: home ? turnTowards(ahead + angle, ahead, home * 0.12) : ahead + angle,
+        speed: speed * 0.36,
+        size: size * 1.75,
+      });
+    },
+  };
+}
