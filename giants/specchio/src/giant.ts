@@ -81,3 +81,17 @@ export const create: GiantModule["create"] = (paint) => {
       yield 0.7;
     }
   }
+
+  /** Bullets that come in pairs, mirrored across the middle. */
+  function* symmetry(now: Fight): Script {
+    for (let i = 0; i < 46; i++) {
+      const lean = Math.sin(i * 0.23) * 1.25;
+      for (const side of [-1, 1]) {
+        now.shoot({ angle: Math.PI / 2 + side * (lean + 0.35), speed: 5, size: 0.62 });
+        now.shoot({ angle: Math.PI / 2 + side * (lean - 1.2), speed: 3.8, size: 0.7, color: "#d6246f" });
+      }
+      if (i % 12 === 11) weapon?.fire(against(now, () => place), i);
+      yield 0.14;
+    }
+    yield 0.6;
+  }
