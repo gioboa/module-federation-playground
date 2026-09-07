@@ -47,3 +47,18 @@ export const create: GiantModule["create"] = (paint) => {
   const handle = new Mesh(new CapsuleGeometry(0.24, 1, 8, 20), paint("#ffc93d", { shine: true }));
   handle.position.y = 0.65;
   object.add(mirror, handle);
+
+  // The player's reflection, on the other side of the arena.
+  const twin = new Group();
+  const shape = [[0, 0], [0.09, 0.08], [0.2, 0.3], [0.5, 0.62], [0.52, 0.74], [0.36, 0.88], [0, 0.96]];
+  const body = new Mesh(new LatheGeometry(shape.map(([x, y]) => new Vector2(x, y)), 32), paint("#19b5d8", { glow: 0.25 }));
+  const band = new Mesh(new TorusGeometry(0.46, 0.09, 10, 32), paint("#ffffff"));
+  band.rotation.x = Math.PI / 2;
+  band.position.y = 0.66;
+  twin.add(body, band);
+  twin.visible = false;
+  object.add(twin);
+
+  let fight: Fight | undefined;
+  let weapon: Weapon | undefined;
+  const place = { x: 0, z: 0 };
