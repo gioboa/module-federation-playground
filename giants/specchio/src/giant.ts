@@ -62,3 +62,22 @@ export const create: GiantModule["create"] = (paint) => {
   let fight: Fight | undefined;
   let weapon: Weapon | undefined;
   const place = { x: 0, z: 0 };
+
+  /** Meets the player's reflection, armed with the player's own weapon. */
+  function* reflect(now: Fight): Script {
+    if (fight !== now) {
+      fight = now;
+      twin.visible = true;
+      void borrow(now.weapon).then((borrowed) => (weapon = borrowed));
+    }
+    const gun = against(now, () => place);
+    for (let volley = 0; volley < 5; volley++) {
+      const rounds = Math.max(2, Math.round(0.9 / (weapon?.interval ?? 0.3)));
+      for (let i = 0; i < Math.min(rounds, 9); i++) {
+        weapon?.fire(gun, i);
+        yield Math.max(0.09, weapon?.interval ?? 0.1);
+      }
+      now.ring(16, { angle: volley * 0.2, speed: 3.7, size: 0.64 });
+      yield 0.7;
+    }
+  }
