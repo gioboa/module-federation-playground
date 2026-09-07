@@ -20,3 +20,30 @@ const glassShader = /* glsl */ `
     float shine = step(0.47, fract((at.x + at.y) * 1.2 + uTime * 0.12)) * step(fract((at.x + at.y) * 1.2 + uTime * 0.12), 0.56);
     gl_FragColor = vec4(mix(color, vec3(1.0), shine), 1.0);
   }`;
+
+export const create: GiantModule["create"] = (paint) => {
+  const object = new Group();
+  const mirror = new Group();
+  mirror.position.y = 2.9;
+  const glass = new ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uMood: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: glassShader,
+  });
+  const pane = new Mesh(new CircleGeometry(1.5, 64), glass);
+  pane.scale.y = 1.22;
+  pane.position.z = 0.16;
+  const back = new Mesh(new SphereGeometry(1.55, 40, 20), paint("#d64a8c"));
+  back.scale.set(1, 1.22, 0.1);
+  const frame = new Mesh(new TorusGeometry(1.55, 0.2, 18, 64), paint("#ffc93d", { shine: true }));
+  frame.scale.y = 1.22;
+  mirror.add(back, pane, frame);
+  for (let i = 0; i < 10; i++) {
+    const angle = (i / 10) * TAU;
+    const pearl = new Mesh(new SphereGeometry(i % 5 ? 0.17 : 0.3, 20, 14), paint(i % 5 ? "#ffffff" : "#d64a8c", { shine: true }));
+    pearl.position.set(Math.sin(angle) * 1.78, Math.cos(angle) * 2.15, 0);
+    mirror.add(pearl);
+  }
+  const handle = new Mesh(new CapsuleGeometry(0.24, 1, 8, 20), paint("#ffc93d", { shine: true }));
+  handle.position.y = 0.65;
+  object.add(mirror, handle);
