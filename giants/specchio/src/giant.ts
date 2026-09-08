@@ -95,3 +95,25 @@ export const create: GiantModule["create"] = (paint) => {
     }
     yield 0.6;
   }
+
+  /** The glass breaks, and every splinter remembers where you were. */
+  function* splinters(now: Fight): Script {
+    for (let round = 0; round < 4; round++) {
+      now.shake(0.4);
+      for (let i = 0; i < 26; i++) {
+        const angle = now.random() * TAU;
+        const far = 4 + now.random() * 5.4;
+        const x = Math.cos(angle) * far;
+        const z = Math.sin(angle) * far;
+        if (Math.hypot(x - now.player.x, z - now.player.z) < 2.4) continue;
+        now.shoot({ x, z, angle: now.aim(x, z), speed: 6.2, hold: 0.9 + i * 0.05, size: 0.7 });
+      }
+      yield 0.6;
+      for (let i = 0; i < 8; i++) {
+        weapon?.fire(against(now, () => place), i);
+        now.ring(6, { angle: i * 0.3, speed: 4.2, size: 0.6, color: "#d6246f" });
+        yield 0.3;
+      }
+      yield 0.8;
+    }
+  }
