@@ -117,3 +117,22 @@ export const create: GiantModule["create"] = (paint) => {
       yield 0.8;
     }
   }
+
+  return {
+    object,
+    radius: 1.6,
+    update(dt, time, mood, beat) {
+      glass.uniforms.uTime.value = time;
+      glass.uniforms.uMood.value = mood;
+      mirror.rotation.y = Math.sin(time * 0.9) * 0.35;
+      mirror.position.y = 2.9 + Math.sin(beat * Math.PI) * 0.08;
+      if (!fight || mood === 0) return;
+      const ease = 1 - Math.exp(-dt * 9);
+      place.x += (-fight.player.x - place.x) * ease;
+      place.z += (-fight.player.z - place.z) * ease;
+      twin.position.set(place.x - fight.giant.x, 0, place.z - fight.giant.z);
+      band.rotation.z = time * -22;
+    },
+    attacks: [reflect, symmetry, splinters],
+  };
+};
