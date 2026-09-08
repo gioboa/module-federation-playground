@@ -1,0 +1,8 @@
+{
+  "name": "@colossi/orchestra",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@colossi/arena": "workspace:*" },
+  "devDependencies": { "@module-federation/vite": "catalog:", "vite": "catalog:" }
+}
