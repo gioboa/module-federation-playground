@@ -35,3 +35,18 @@ export function createOrchestra() {
     voice.start(at);
     voice.stop(at + long + 0.02);
   }
+
+  /** One sixteenth. Angrier giants bring in more of the band. */
+  function perform(at: number, sixteenth: number) {
+    const { bass, lead, wave } = theme!;
+    const place = step % 16;
+    const low = bass[place];
+    if (low !== ".") note(pitch(Number(low), -1), at, sixteenth * 1.8, 0.5, "sawtooth", 320 + level * 260);
+    const bar = Math.floor(step / 16) % 4;
+    const high = lead[bar === 3 ? 15 - place : place];
+    if (high !== "." && (level > 0 || place % 4 === 0)) note(pitch(Number(high), 1), at, sixteenth * 2.4, 0.17, wave, 1800 + level * 900);
+    if (level >= 3 && place % 2) note(pitch((place * 3 + bar) % 8, 2), at, sixteenth, 0.07, "square", 4200);
+    if (level >= 1 && place % 4 === 0) effects.drum(at, "kick");
+    if (level >= 2 && place % 8 === 4) effects.drum(at, "snare");
+    if (level >= 1 && (place % 4 === 2 || (level >= 3 && place % 2))) effects.drum(at, "hat");
+  }
