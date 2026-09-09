@@ -23,3 +23,44 @@ const SWEEPS: Record<Sound, Sweep> = {
   win: { type: "triangle", from: 440, to: 1760, long: 0.8, loud: 0.3 },
   lose: { type: "triangle", from: 330, to: 55, long: 1.4, loud: 0.4 },
 };
+
+/** Drums and sound effects, all made of a sweep and some noise. */
+export function createEffects(audio: AudioContext, output: AudioNode) {
+  const noise = new AudioBuffer({ length: audio.sampleRate, sampleRate: audio.sampleRate });
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+  function fade(at: number, long: number, loud: number) {
+    const volume = new GainNode(audio, { gain: 0 });
+    volume.gain.setValueAtTime(loud, at);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + long);
+    volume.connect(output);
+    return volume;
+  }
+
+  function hiss(at: number, long: number, loud: number, above: number) {
+    const source = new AudioBufferSourceNode(audio, { buffer: noise, loop: true });
+    source.connect(new BiquadFilterNode(audio, { type: "highpass", frequency: above })).connect(fade(at, long, loud));
+    source.start(at, Math.random());
+    source.stop(at + long);
+  }
+
+  function sweep(at: number, { type, from, to, long, loud, noise: rough = 0 }: Sweep) {
+    const voice = new OscillatorNode(audio, { type, frequency: from });
+    voice.frequency.setValueAtTime(from, at);
+    voice.frequency.exponentialRampToValueAtTime(to, at + long);
+    voice.connect(fade(at, long, loud));
+    voice.start(at);
+    voice.stop(at + long);
+    if (rough) hiss(at, long * 0.8, rough, 500);
+  }
+
+  return {
+    play: (name: Sound) => sweep(audio.currentTime, SWEEPS[name]),
+    drum(at: number, kind: "kick" | "snare" | "hat") {
+      if (kind === "kick") sweep(at, { type: "sine", from: 150, to: 42, long: 0.16, loud: 0.6 });
+      else if (kind === "snare") hiss(at, 0.14, 0.24, 1400);
+      else hiss(at, 0.045, 0.1, 7000);
+    },
+  };
+}
