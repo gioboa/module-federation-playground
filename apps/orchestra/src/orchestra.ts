@@ -20,3 +20,18 @@ export function createOrchestra() {
   let next = 0;
   let began = 0;
   let muted = false;
+
+  const pitch = (degree: number, octave: number) =>
+    A2 * 2 ** (theme!.scale[degree % theme!.scale.length] / 12 + octave);
+
+  function note(frequency: number, at: number, long: number, loud: number, type: OscillatorType, bright: number) {
+    const voice = new OscillatorNode(audio, { type, frequency });
+    const filter = new BiquadFilterNode(audio, { type: "lowpass", frequency: bright, Q: 3 });
+    const volume = new GainNode(audio, { gain: 0 });
+    volume.gain.setValueAtTime(0, at);
+    volume.gain.linearRampToValueAtTime(loud, at + 0.008);
+    volume.gain.exponentialRampToValueAtTime(0.001, at + long);
+    voice.connect(filter).connect(volume).connect(band);
+    voice.start(at);
+    voice.stop(at + long + 0.02);
+  }
