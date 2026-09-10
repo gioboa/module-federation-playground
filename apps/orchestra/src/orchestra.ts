@@ -66,3 +66,25 @@ export function createOrchestra() {
       next += sixteenth;
     }
   }, 30);
+
+  return {
+    resume: () => void audio.resume(),
+    play(song: Theme) {
+      theme = song;
+      step = 0;
+      next = began = audio.currentTime + 0.08;
+    },
+    mood: (mood: number) => void (level = mood),
+    sound(name: Sound) {
+      if (!muted && audio.state === "running") effects.play(name);
+    },
+    mute(on: boolean) {
+      muted = on;
+      master.gain.setTargetAtTime(on ? 0 : 0.8, audio.currentTime, 0.05);
+    },
+    beat() {
+      if (!theme || audio.state !== "running") return undefined;
+      return Math.max(0, ((audio.currentTime - began) * theme.bpm) / 60);
+    },
+  };
+}
