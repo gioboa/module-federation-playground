@@ -50,3 +50,19 @@ export function createOrchestra() {
     if (level >= 2 && place % 8 === 4) effects.drum(at, "snare");
     if (level >= 1 && (place % 4 === 2 || (level >= 3 && place % 2))) effects.drum(at, "hat");
   }
+
+  setInterval(() => {
+    if (!theme || audio.state !== "running") return;
+    const sixteenth = 60 / theme.bpm / 4;
+    // After a pause the past is skipped, not played at once.
+    if (next < audio.currentTime) {
+      const late = Math.ceil((audio.currentTime - next) / sixteenth);
+      step += late;
+      next += late * sixteenth;
+    }
+    while (next < audio.currentTime + AHEAD) {
+      perform(next, sixteenth);
+      step++;
+      next += sixteenth;
+    }
+  }, 30);
