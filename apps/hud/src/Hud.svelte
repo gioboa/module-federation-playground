@@ -39,3 +39,20 @@
 {#if giant && (state.screen === "won" || state.screen === "lost")}
   <Ending {state} {giant} />
 {/if}
+
+<style>
+  p { margin: 0; }
+  .fight { position: absolute; inset: 0; color: var(--ink); }
+  .giant { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 50%; translate: -50%; width: min(560px, 100vw - 32px); }
+  .giant p { font: 400 clamp(20px, 3vw, 30px) / 1.2 var(--display); text-align: center; color: #fff; text-shadow: var(--thick-outline); }
+  .phases { display: flex; gap: 6px; margin-top: 4px; }
+  .phase { position: relative; flex: 1; height: 20px; overflow: hidden; border: 4px solid var(--ink); border-radius: 12px; background: #fff; }
+  .phase > * { position: absolute; inset: 0; transform-origin: 0 50%; }
+  /* The pale bar follows the real one, so that every hit can be seen. */
+  .phase i { background: #ffb7a8; transition: scale .7s .15s ease-out; }
+  .phase b { background: #ff4b33; }
+
+  .score { color: #fff; text-shadow: var(--thick-outline); position: absolute; top: max(20px, env(safe-area-inset-top)); right: 24px; font: 400 26px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+  .lives { position: absolute; left: 24px; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; gap: 6px; }
+  .lives svg { width: 38px; fill: #ff4b33; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; transition: scale .4s cubic-bezier(.5, -1, .6, 1), rotate .4s; }
+  .lives .gone { scale: .55; rotate: 80deg; fill: none; }
