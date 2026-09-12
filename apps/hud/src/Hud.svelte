@@ -56,3 +56,26 @@
   .lives { position: absolute; left: 24px; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; gap: 6px; }
   .lives svg { width: 38px; fill: #ff4b33; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; transition: scale .4s cubic-bezier(.5, -1, .6, 1), rotate .4s; }
   .lives .gone { scale: .55; rotate: 80deg; fill: none; }
+
+  .dash {
+    position: absolute;
+    right: 24px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    width: 68px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(var(--ink) calc(var(--full) * 1turn), rgb(255 255 255 / .55) 0);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .dash span { width: 52px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #fff; }
+  .dash.ready { animation: ready .3s ease-out; }
+  @keyframes ready { 50% { scale: 1.18; } }
+
+  @media (max-width: 640px) {
+    .score { top: 86px; right: 50%; translate: 50%; font-size: 20px; }
+    .lives svg { width: 30px; }
+  }
+</style>
