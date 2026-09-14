@@ -65,3 +65,17 @@ onUnmounted(() => {
             <button v-else class="fight" type="button" :disabled="state.arrival !== 'here'" @click="start">{{ state.arrival === "here" ? "Fight" : "Coming…" }}</button>
           </section>
         </Transition>
+
+        <div class="roster">
+          <ol>
+            <li v-for="(one, i) in state.giants" :key="one.id" :class="{ here: i === state.selected, beaten: state.beaten.includes(one.id) }" :style="{ '--own': one.world.bullet }">
+              <button type="button" :aria-label="one.title + (state.beaten.includes(one.id) ? ', beaten' : '')" :aria-current="i === state.selected" @click="step(i - state.selected)" />
+            </li>
+          </ol>
+          <p v-if="best">Best {{ best.toLocaleString("en") }}</p>
+          <p v-else>Arrows or WASD to move, Space to dash</p>
+        </div>
+      </footer>
+    </main>
+  </Transition>
+</template>
