@@ -42,3 +42,26 @@ onUnmounted(() => {
 
       <button class="arrow left" type="button" aria-label="Previous giant" @click="step(-1)"><svg viewBox="0 0 40 40"><path d="M27 5L10 20l17 15z" /></svg></button>
       <button class="arrow right" type="button" aria-label="Next giant" @click="step(1)"><svg viewBox="0 0 40 40"><path d="M13 5l17 15-17 15z" /></svg></button>
+
+      <footer>
+        <div class="rack" role="radiogroup" aria-label="Weapon">
+          <button
+            v-for="weapon in state.weapons"
+            :key="weapon.id"
+            type="button"
+            role="radio"
+            :aria-checked="weapon.id === state.weapon"
+            @click="game.send({ type: 'wield', weapon: weapon.id })"
+          >
+            <i :style="{ background: weapon.color }" />{{ weapon.name }}
+          </button>
+        </div>
+
+        <Transition name="card" mode="out-in">
+          <section :key="giant.id" class="card" aria-live="polite">
+            <h2>{{ giant.title }}</h2>
+            <p>{{ state.arrival === "missing" ? "Did not turn up." : giant.epithet }}</p>
+            <button v-if="state.arrival === 'missing'" class="fight" type="button" @click="game.send({ type: 'retry' })">Call again</button>
+            <button v-else class="fight" type="button" :disabled="state.arrival !== 'here'" @click="start">{{ state.arrival === "here" ? "Fight" : "Coming…" }}</button>
+          </section>
+        </Transition>
