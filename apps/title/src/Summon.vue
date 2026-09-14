@@ -51,3 +51,21 @@ function call() {
     </form>
   </dialog>
 </template>
+
+<style scoped>
+.open { pointer-events: auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #fff; font-weight: 600; }
+dialog { width: min(480px, 100vw - 32px); padding: 0; border: 0; border-radius: 18px; background: #fff; color: var(--ink); pointer-events: auto; }
+dialog[open] { animation: drop .35s cubic-bezier(.2, 1.5, .4, 1); }
+dialog::backdrop { background: color-mix(in srgb, var(--ink) 55%, transparent); }
+@keyframes drop { from { transform: translateY(-80px) rotate(-3deg); opacity: 0; } }
+form { display: grid; gap: 10px; padding: 26px; }
+h2 { margin: 0; font: 400 28px/1.1 var(--display); }
+p { margin: 0; }
+label { margin-top: 8px; font-weight: 600; }
+input { min-width: 0; min-height: 48px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 10px; background: #fff; user-select: text; -webkit-user-select: text; }
+.answer { min-height: 1.4em; font-weight: 600; }
+form div { display: flex; gap: 10px; }
+form button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: #f1edf0; font-weight: 700; }
+.call { background: var(--ink); color: #fff; }
+@media (max-width: 900px) { .open { padding: 0 10px; font-size: 14px; } }
+</style>
