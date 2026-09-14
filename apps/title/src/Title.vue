@@ -27,3 +27,18 @@ onUnmounted(() => {
   removeEventListener("keydown", keys);
 });
 </script>
+
+<template>
+  <Transition name="curtain">
+    <main v-if="giant && state.screen === 'title'">
+      <header>
+        <h1>Colossi</h1>
+        <div class="switches">
+          <button type="button" role="switch" :aria-checked="state.sound" @click="game.send({ type: 'sound', on: !state.sound })">Sound</button>
+          <button type="button" role="switch" :aria-checked="state.assist" title="Nothing hurts you, and your shots hit harder" @click="game.send({ type: 'assist', on: !state.assist })">Assist</button>
+          <Summon />
+        </div>
+      </header>
+
+      <button class="arrow left" type="button" aria-label="Previous giant" @click="step(-1)"><svg viewBox="0 0 40 40"><path d="M27 5L10 20l17 15z" /></svg></button>
+      <button class="arrow right" type="button" aria-label="Next giant" @click="step(1)"><svg viewBox="0 0 40 40"><path d="M13 5l17 15-17 15z" /></svg></button>
