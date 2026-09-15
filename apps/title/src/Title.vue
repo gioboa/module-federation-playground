@@ -79,3 +79,22 @@ onUnmounted(() => {
     </main>
   </Transition>
 </template>
+
+<style scoped>
+main { position: absolute; inset: 0; color: var(--ink); }
+h1, h2, p, ol { margin: 0; }
+button { pointer-events: auto; border: 0; background: none; font-weight: 600; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: max(18px, env(safe-area-inset-top)) 28px 0; }
+h1 { font: 400 clamp(26px, 4vw, 44px) / 1.1 var(--display); color: #fff; text-shadow: var(--thick-outline); }
+.switches { display: flex; gap: 8px; }
+[role="switch"] { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: #fff; }
+[role="switch"]::before { content: ""; width: 16px; height: 16px; border: 3px solid var(--ink); border-radius: 50%; transition: background .15s; }
+[aria-checked="true"]::before { background: var(--ink); }
+
+.arrow { position: absolute; top: 50%; width: 76px; height: 76px; margin-top: -60px; padding: 0; transition: translate .2s cubic-bezier(.3, 2, .5, 1); }
+.arrow svg { width: 100%; fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.left { left: 20px; }
+.right { right: 20px; }
+.left:hover { translate: -8px; }
+.right:hover { translate: 8px; }
