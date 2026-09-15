@@ -120,3 +120,31 @@ li button { position: relative; width: 44px; height: 44px; padding: 0; }
 li button::before { content: ""; position: absolute; inset: 10px; border: 4px solid var(--ink); border-radius: 50%; background: #fff; transition: inset .25s cubic-bezier(.3, 2, .5, 1); }
 li.beaten button::before { background: var(--own); }
 li.here button::before { inset: 3px; }
+
+.curtain-enter-active, .curtain-leave-active { transition: opacity .3s; }
+.curtain-enter-from, .curtain-leave-to { opacity: 0; }
+.card-enter-active { transition: transform .4s cubic-bezier(.2, 1.7, .4, 1), opacity .15s; }
+.card-leave-active { transition: transform .13s ease-in, opacity .13s; }
+.card-enter-from { transform: translateY(50px) rotate(-3deg) scale(.85); opacity: 0; }
+.card-leave-to { transform: translateY(30px) scale(.9); opacity: 0; }
+
+@media (max-width: 900px) {
+  header { padding: max(12px, env(safe-area-inset-top)) 14px 0; }
+  .switches { gap: 4px; }
+  [role="switch"] { padding: 0 10px; font-size: 14px; }
+  footer { grid-template-columns: 1fr; justify-items: center; gap: 12px; padding-inline: 14px; }
+  .rack { order: 1; display: flex; flex-wrap: wrap; justify-content: center; }
+  .roster { order: -1; justify-self: center; justify-items: center; }
+  .roster p { display: none; }
+  .arrow { width: 56px; height: 56px; }
+  .left { left: 6px; }
+  .right { right: 6px; }
+}
+@media (max-width: 520px) {
+  header { flex-direction: column; gap: 8px; }
+  .rack button { min-height: 40px; padding: 0 12px 0 8px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; }
+}
+</style>
