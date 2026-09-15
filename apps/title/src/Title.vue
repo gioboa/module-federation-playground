@@ -98,3 +98,25 @@ h1 { font: 400 clamp(26px, 4vw, 44px) / 1.1 var(--display); color: #fff; text-sh
 .right { right: 20px; }
 .left:hover { translate: -8px; }
 .right:hover { translate: 8px; }
+
+footer { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px; padding: 0 28px max(26px, env(safe-area-inset-bottom)); }
+.card { display: grid; justify-items: center; gap: 6px; text-align: center; }
+h2 { font: 400 clamp(40px, 7vw, 92px) / 1 var(--display); color: #fff; text-shadow: var(--outline); }
+.card p { padding: 4px 14px; background: #fff; border-radius: 8px; font-size: 18px; font-weight: 600; }
+.fight { min-width: 220px; min-height: 64px; margin-top: 10px; padding: 0 34px; border-radius: 16px; background: var(--ink); color: #fff; font: 400 26px/1 var(--display); transition: scale .2s cubic-bezier(.3, 2, .5, 1); }
+.fight:hover:enabled { scale: 1.06; }
+.fight:disabled { cursor: default; opacity: .7; }
+
+.rack { display: grid; justify-items: start; gap: 6px; }
+.rack button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 12px; background: rgb(255 255 255 / .7); }
+.rack button:hover { background: #fff; }
+.rack [aria-checked="true"] { background: var(--ink); color: #fff; }
+.rack i { width: 24px; height: 24px; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
+
+.roster { justify-self: end; display: grid; justify-items: end; gap: 8px; font-weight: 600; }
+.roster p { white-space: nowrap; padding: 4px 12px; border-radius: 8px; background: rgb(255 255 255 / .85); font-size: 15px; }
+ol { display: flex; gap: 2px; padding: 0; list-style: none; }
+li button { position: relative; width: 44px; height: 44px; padding: 0; }
+li button::before { content: ""; position: absolute; inset: 10px; border: 4px solid var(--ink); border-radius: 50%; background: #fff; transition: inset .25s cubic-bezier(.3, 2, .5, 1); }
+li.beaten button::before { background: var(--own); }
+li.here button::before { inset: 3px; }
