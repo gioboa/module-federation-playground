@@ -46,3 +46,32 @@ export function rehearse({ create }: Pick<GiantModule, "create">, { weapon = spa
   };
   const fight = createFight(crew);
   player.reset();
+
+  /** How bad it would be to go that way. */
+  function danger(wx: number, wz: number) {
+    let bad = 0;
+    for (const later of LOOK) {
+      let x = player.state.x + wx * 8.5 * later;
+      let z = player.state.z + wz * 8.5 * later;
+      const far = Math.hypot(x, z);
+      if (far > 9.5) (x *= 9.5 / far), (z *= 9.5 / far);
+      for (const shot of shots) {
+        const sx = shot.x + Math.cos(shot.angle) * shot.speed * later;
+        const sz = shot.z + Math.sin(shot.angle) * shot.speed * later;
+        const gap = Math.hypot(sx - x, sz - z) - shot.size * 0.36 - 0.2;
+        if (gap < 0.75) bad += (gap < 0.12 ? 40 : 0.6 / (gap + 0.1)) / (0.4 + later);
+      }
+      for (const circle of circles) if (circle.until > time && Math.hypot(circle.x - x, circle.z - z) < circle.radius + 0.5) bad += 12;
+      for (const ray of rays) {
+        if (ray.until < time) continue;
+        const angle = typeof ray.angle === "function" ? ray.angle() : ray.angle;
+        const along = (x - position.x) * Math.cos(angle) + (z - position.z) * Math.sin(angle);
+        const across = Math.abs((z - position.z) * Math.cos(angle) - (x - position.x) * Math.sin(angle));
+        if (along > 0 && across < (ray.width ?? 0.7) / 2 + 0.7) bad += 14;
+      }
+      const near = Math.hypot(x - position.x, z - position.z);
+      if (near < giant.radius + 1.6) bad += 25;
+      bad += Math.hypot(x, z - 4) * 0.12;
+    }
+    return bad;
+  }
