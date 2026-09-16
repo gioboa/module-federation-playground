@@ -75,3 +75,27 @@ export function rehearse({ create }: Pick<GiantModule, "create">, { weapon = spa
     }
     return bad;
   }
+
+  const ways = [{ x: 0, z: 0 }, ...Array.from({ length: 12 }, (_, i) => ({ x: Math.cos((i / 12) * TAU), z: Math.sin((i / 12) * TAU) }))];
+  while (!fight.ended && time < 240) {
+    if (glide) {
+      const part = Math.min(1, STEP / glide.left);
+      position.x += (glide.x - position.x) * part;
+      position.z += (glide.z - position.z) * part;
+      glide.left -= STEP;
+      if (glide.left <= STEP) glide = undefined;
+    }
+    fight.draw();
+    most = Math.max(most, shots.length);
+    let wish = ways[0];
+    let dash = false;
+    if (!idle) {
+      const ranked = ways.map((way) => ({ way, bad: danger(way.x, way.z) })).sort((a, b) => a.bad - b.bad);
+      wish = ranked[0].way;
+      dash = ranked[0].bad > 45;
+    }
+    fight.step(STEP, time * 2, wish, dash);
+    time += STEP;
+  }
+  return { ended: fight.ended, hp: game.get().hp, time, most, ...fight.result() };
+}
