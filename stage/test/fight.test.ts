@@ -26,3 +26,12 @@ for (const name of giants) {
     assert.ok(alert.most < 1400, "bullets are never dropped");
   });
 }
+
+test("every weapon does its work in about the same time", async () => {
+  const giant = await load("girandola");
+  for (const name of giants) {
+    const { ended, time } = rehearse(giant, { weapon: await arm(name) });
+    assert.equal(ended, "won");
+    assert.ok(time > 25 && time < 110, `${name} took ${time} seconds`);
+  }
+});
