@@ -27,3 +27,17 @@ test("the arrow keys change the giant and the colours of the page", async ({ pag
   await expect(name(page)).toHaveText("Carillon");
   expect(await ink()).toBe("#073b46");
 });
+
+test("no giant brings its own Three.js", async ({ page }) => {
+  test.skip(Boolean(process.env.COLOSSI_DEV), "Dev servers send large unminified wrappers");
+  const heavy: string[] = [];
+  const giants = [origin("girandola"), origin("carillon"), origin("orologio")];
+  page.on("response", async (response) => {
+    if (!giants.includes(new URL(response.url()).origin) || !/\.js/.test(response.url())) return;
+    const body = await response.body().catch(() => Buffer.alloc(0));
+    if (body.length > 150_000) heavy.push(response.url());
+  });
+  await open(page);
+  for (const giant of ["Carillon", "Domino", "Orologio"]) await choose(page, giant);
+  expect(heavy).toEqual([]);
+});
