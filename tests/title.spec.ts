@@ -18,3 +18,12 @@ test("the giants are announced before their code is loaded", async ({ page }) =>
   await expect(fight(page)).toBeEnabled();
   expect(visited).toContain(origin("orologio"));
 });
+
+test("the arrow keys change the giant and the colours of the page", async ({ page }) => {
+  await open(page);
+  const ink = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--ink"));
+  expect(await ink()).toBe("#5a1220");
+  await page.keyboard.press("ArrowRight");
+  await expect(name(page)).toHaveText("Carillon");
+  expect(await ink()).toBe("#073b46");
+});
