@@ -41,3 +41,22 @@ test("no giant brings its own Three.js", async ({ page }) => {
   for (const giant of ["Carillon", "Domino", "Orologio"]) await choose(page, giant);
   expect(heavy).toEqual([]);
 });
+
+test("a giant whose code fails can be called again", async ({ page }) => {
+  const entry = `${origin("orologio")}/remoteEntry.js*`;
+  await page.route(entry, (route) => route.abort());
+  await open(page);
+  await page.getByRole("button", { name: "Previous giant" }).click();
+  await expect(page.getByText("Did not turn up.")).toBeVisible();
+
+  await page.unroute(entry);
+  await page.getByRole("button", { name: "Call again" }).click();
+  await expect(fight(page)).toBeEnabled();
+});
+
+test("without one of the manifests the others still play", async ({ page }) => {
+  await page.route(MANIFESTS.girandola, (route) => route.abort());
+  await open(page);
+  await expect(name(page)).toHaveText("Carillon");
+  await expect(page.getByRole("list").getByRole("button")).toHaveCount(3);
+});
