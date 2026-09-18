@@ -77,3 +77,11 @@ test("a giant can be summoned by its address, and stays after a reload", async (
   await page.reload();
   await expect(page.getByRole("list").getByRole("button")).toHaveCount(5);
 });
+
+test("without WebGL the page says so", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/");
+  await expect(page.getByText("This game needs WebGL 2, and this browser cannot start it.")).toBeVisible();
+});
