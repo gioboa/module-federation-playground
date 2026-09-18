@@ -60,3 +60,20 @@ test("without one of the manifests the others still play", async ({ page }) => {
   await expect(name(page)).toHaveText("Carillon");
   await expect(page.getByRole("list").getByRole("button")).toHaveCount(3);
 });
+
+test("a giant can be summoned by its address, and stays after a reload", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Summon", exact: true }).click();
+  const answer = page.getByRole("dialog").getByRole("status");
+  await summon(page, "nonsense");
+  await expect(answer).toHaveText("That is not an address");
+  await summon(page, MANIFESTS.hud);
+  await expect(answer).toHaveText("hud is not a giant");
+  await summon(page, "http://localhost:5999/mf-manifest.json");
+  await expect(answer).toHaveText("Nobody answers at that address");
+
+  await summon(page, MANIFESTS.specchio);
+  await expect(name(page)).toHaveText("Specchio");
+  await page.reload();
+  await expect(page.getByRole("list").getByRole("button")).toHaveCount(5);
+});
