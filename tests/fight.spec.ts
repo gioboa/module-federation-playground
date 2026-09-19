@@ -16,3 +16,15 @@ test("a beaten giant leaves its weapon, which is still there after a reload", as
   await expect(page.getByRole("radio", { name: "Double six" })).toBeChecked();
   await expect(page.getByRole("button", { name: "Domino, beaten" })).toBeVisible();
 });
+
+test("standing still is a bad idea", async ({ page }) => {
+  await open(page);
+  await choose(page, "Domino");
+  await page.keyboard.press("Tab");
+  await fight(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: "5 of 5 lives" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Out of spin" })).toBeVisible({ timeout: 70_000 });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("img", { name: "5 of 5 lives" })).toBeVisible();
+});
