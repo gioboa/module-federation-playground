@@ -85,3 +85,16 @@ test("without WebGL the page says so", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("This game needs WebGL 2, and this browser cannot start it.")).toBeVisible();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("everything fits", async ({ page }) => {
+    await open(page, { beaten: ["girandola", "carillon", "domino", "orologio"] });
+    for (const button of await page.getByRole("main").getByRole("button").all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+      expect(box.y + box.height).toBeLessThanOrEqual(844);
+    }
+  });
+});
