@@ -1,0 +1,18 @@
+import { choose, expect, fight, name, open, test } from "./arena.ts";
+
+test("a beaten giant leaves its weapon, which is still there after a reload", async ({ page }) => {
+  await open(page, { assist: true });
+  await choose(page, "Domino");
+  await fight(page).click();
+  await expect(page.getByRole("heading", { name: "Domino" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Health of Domino" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Pick it up" }).click({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "In your hand" })).toBeVisible();
+  await page.getByRole("button", { name: "Next giant" }).click();
+  await expect(page.getByRole("radio", { name: "Double six" })).toBeChecked();
+
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Double six" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Domino, beaten" })).toBeVisible();
+});
