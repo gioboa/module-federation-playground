@@ -28,3 +28,19 @@ test("standing still is a bad idea", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("img", { name: "5 of 5 lives" })).toBeVisible();
 });
+
+test("the last of the four giants makes room for the mirror", async ({ page }) => {
+  await open(page, { assist: true, beaten: ["girandola", "carillon", "domino"], weapon: "carillon" });
+  await choose(page, "Orologio");
+  await expect(page.getByRole("radio", { name: "Echo" })).toBeChecked();
+  await fight(page).click();
+  await page.getByRole("button", { name: "Next giant" }).click({ timeout: 60_000 });
+  await expect(page.getByRole("list").getByRole("button")).toHaveCount(5);
+
+  await choose(page, "Specchio");
+  await fight(page).click();
+  await expect(page.getByRole("heading", { name: "Toppled!" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Next giant" }).click();
+  await expect(name(page)).toHaveText("Specchio");
+  await expect(page.getByRole("radio")).toHaveCount(6);
+});
