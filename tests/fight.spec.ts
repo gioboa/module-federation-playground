@@ -44,3 +44,20 @@ test("the last of the four giants makes room for the mirror", async ({ page }) =
   await expect(name(page)).toHaveText("Specchio");
   await expect(page.getByRole("radio")).toHaveCount(6);
 });
+
+test("the orchestra comes with the first touch and plays for the giant", async ({ page }) => {
+  await page.addInitScript(() => {
+    const started: string[] = [];
+    Reflect.set(window, "notes", started);
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      started.push(this.type);
+      start.call(this, when);
+    };
+  });
+  await open(page, { sound: true });
+  const notes = () => page.evaluate(() => (Reflect.get(window, "notes") as string[]).length);
+  expect(await notes()).toBe(0);
+  await page.getByRole("button", { name: "Next giant" }).click();
+  await expect.poll(notes).toBeGreaterThan(10);
+});
