@@ -1,0 +1,36 @@
+packages:
+  - packages/*
+  - films/*
+  - foyer
+  - room
+  - boxoffice
+
+catalog:
+  "@module-federation/enhanced": ^2.9.7
+  "@module-federation/runtime": ^2.9.7
+  # A preview build of the main branch, with fixes that are not in 1.26.3.
+  "@module-federation/vite": https://pkg.pr.new/@module-federation/vite@2aacb00
+  vite: ^8.4.6
+
+allowBuilds:
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/host-grotesk@6.0.1'
+  - '@rspack/binding-darwin-arm64@2.4.0'
+  - '@rspack/binding-darwin-x64@2.4.0'
+  - '@rspack/binding-linux-arm64-gnu@2.4.0'
+  - '@rspack/binding-linux-arm64-musl@2.4.0'
+  - '@rspack/binding-linux-ppc64-gnu@2.4.0'
+  - '@rspack/binding-linux-riscv64-gnu@2.4.0'
+  - '@rspack/binding-linux-riscv64-musl@2.4.0'
+  - '@rspack/binding-linux-s390x-gnu@2.4.0'
+  - '@rspack/binding-linux-x64-gnu@2.4.0'
+  - '@rspack/binding-linux-x64-musl@2.4.0'
+  - '@rspack/binding-wasm32-wasi@2.4.0'
+  - '@rspack/binding-win32-arm64-msvc@2.4.0'
+  - '@rspack/binding-win32-ia32-msvc@2.4.0'
+  - '@rspack/binding-win32-x64-msvc@2.4.0'
+  - '@rspack/binding@2.4.0'
+  - '@rspack/cli@2.4.0'
+  - '@rspack/core@2.4.0'
