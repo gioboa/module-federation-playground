@@ -16,3 +16,8 @@ export interface Credits {
   /** A moment that looks good when nothing moves. */
   still: number;
 }
+
+/** For the `additionalData` hook of the Vite plugin, which puts it into the manifest. */
+export function writeCredits(credits: Credits) {
+  return ({ stats }: { stats: object }) => Object.assign(stats, { film: credits }) as never;
+}
