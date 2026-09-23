@@ -21,3 +21,24 @@ export interface Credits {
 export function writeCredits(credits: Credits) {
   return ({ stats }: { stats: object }) => Object.assign(stats, { film: credits }) as never;
 }
+
+const COLOR = /^#[0-9a-f]{6}$/i;
+const text = (value: unknown, most: number) => (typeof value === "string" ? value.slice(0, most) : "");
+const number = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0);
+
+/** Reads the credits from a manifest of unknown origin, or returns undefined. */
+export function readCredits(manifest: unknown): Credits | undefined {
+  const film = (manifest as { film?: Partial<Credits> } | null)?.film;
+  const title = text(film?.title, 40);
+  if (!film || !title) return;
+  const { paper = "", ink = "", accent = "" } = film;
+  if (![paper, ink, accent].every((color) => COLOR.test(color))) return;
+  return {
+    title, paper, ink, accent,
+    director: text(film.director, 60),
+    line: text(film.line, 160),
+    year: number(film.year),
+    minutes: number(film.minutes),
+    still: number(film.still),
+  };
+}
