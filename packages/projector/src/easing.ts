@@ -14,3 +14,18 @@ export const ease = {
 /** Fades in and out again: 1 between the two fades, 0 outside. */
 export const pulse = (time: number, from: number, to: number, fade = 0.6) =>
   Math.min(span(time, from, from + fade), 1 - span(time, to - fade, to));
+
+/** A list of numbers from 0 to 1 that is always the same for the same seed. */
+export function random(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Smooth movement from -1 to 1 that never repeats soon. */
+export const noise = (time: number, seed: number) =>
+  (Math.sin(time * 1.1 + seed * 12.9) + Math.sin(time * 1.73 + seed * 78.2) + Math.sin(time * 0.61 + seed * 37.7)) / 3;
