@@ -10,3 +10,7 @@ export const ease = {
   /** Leaves slowly, arrives very slowly. */
   glide: (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)),
 };
+
+/** Fades in and out again: 1 between the two fades, 0 outside. */
+export const pulse = (time: number, from: number, to: number, fade = 0.6) =>
+  Math.min(span(time, from, from + fade), 1 - span(time, to - fade, to));
