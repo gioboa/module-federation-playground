@@ -13,3 +13,19 @@ export interface Place {
   y: number;
   z: number;
 }
+
+const PITCH = 1.12;
+const WIDE = 0.68;
+const AISLE = 1;
+
+/** Turns "D7" into a place. Rows bend around the screen, and an aisle runs down the middle. */
+export function placeOf(id: string): Place {
+  const row = ROWS.indexOf(id[0] as (typeof ROWS)[number]);
+  const seat = Number(id.slice(1));
+  if (row < 0 || !Number.isInteger(seat) || seat < 1 || seat > SEATS) throw new Error(`There is no seat ${id}`);
+  const half = SEATS / 2;
+  const x = (seat - half - 0.5) * WIDE + (seat > half ? AISLE / 2 : -AISLE / 2);
+  return { row, seat, x, y: row * 0.36, z: 5.4 + row * PITCH - x * x * 0.018 };
+}
+
+export const seatIds = ROWS.flatMap((row) => Array.from({ length: SEATS }, (_, i) => `${row}${i + 1}`));
