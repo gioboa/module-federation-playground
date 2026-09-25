@@ -27,3 +27,35 @@ export function createClock(tick: (frame: (now: number) => void) => void = (fram
       ask();
     });
   }
+
+  return {
+    get seconds() { return seconds; },
+    get loop() { return loop; },
+    get playing() { return playing; },
+    load(length: number, start = 0) {
+      loop = length;
+      seconds = start % length;
+      show();
+    },
+    play() {
+      playing = true;
+      before = 0;
+      ask();
+    },
+    pause() {
+      playing = false;
+    },
+    seek(to: number) {
+      seconds = Math.min(loop - 0.001, Math.max(0, to));
+      show();
+    },
+    /** Calls back now and at every picture. */
+    watch(watcher: Watcher) {
+      watchers.add(watcher);
+      watcher(seconds);
+      return () => void watchers.delete(watcher);
+    },
+  };
+}
+
+export const clock = createClock();
