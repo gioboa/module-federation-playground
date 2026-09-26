@@ -80,3 +80,45 @@ export function createCinema(storage: Pick<Storage, "getItem" | "setItem"> | und
       const film = state.films.find((one) => one.id === id);
       if (film && film !== state.film) set({ film });
     },
+
+    enter: (show: Show) => set({ show, taken: takenSeats(show.id), chosen: [], sitting: undefined, pointed: undefined, ticket: undefined }),
+    leave: () => set({ show: undefined, taken: [], chosen: [], sitting: undefined, pointed: undefined, ticket: undefined }),
+    point(seat?: string) {
+      if (seat !== state.pointed) set({ pointed: seat });
+    },
+    /** Takes a seat and sits down, or gives it back. */
+    toggle(seat: string) {
+      const { show, taken, chosen, ticket } = state;
+      if (!show || ticket || !seatIds.includes(seat) || taken.includes(seat)) return;
+      if (chosen.includes(seat)) {
+        const left = chosen.filter((other) => other !== seat);
+        set({ chosen: left, sitting: state.sitting === seat ? left.at(-1) : state.sitting });
+      } else if (chosen.length < MOST_SEATS) {
+        set({ chosen: [...chosen, seat], sitting: seat });
+      }
+    },
+    sit: (seat?: string) => set({ sitting: seat }),
+    /** Buys the chosen seats, with the picture that is on the screen as a souvenir. */
+    buy(frame: string, moment: number) {
+      const { show, chosen, film, tickets } = state;
+      if (!show || !film || !chosen.length) return;
+      const ticket: Ticket = {
+        id: `${show.id}/${[...chosen].sort().join("-")}`,
+        show, frame, moment,
+        title: film.title,
+        seats: [...chosen].sort((a, b) => seatIds.indexOf(a) - seatIds.indexOf(b)),
+        price: chosen.reduce((sum, seat) => sum + priceOf(seat), 0),
+        paper: film.paper,
+        ink: film.ink,
+      };
+      const kept = [ticket, ...tickets].slice(0, 12);
+      try {
+        storage?.setItem(KEY, JSON.stringify(kept));
+      } catch {
+        // The ticket is valid until the page is closed.
+      }
+      set({ ticket, tickets: kept });
+      return ticket;
+    },
+  };
+}
