@@ -29,3 +29,19 @@ export function placeOf(id: string): Place {
 }
 
 export const seatIds = ROWS.flatMap((row) => Array.from({ length: SEATS }, (_, i) => `${row}${i + 1}`));
+
+/** Height of the eyes of somebody who sits down. */
+const EYES = 1.18;
+
+export function distance(id: string) {
+  const { x, y, z } = placeOf(id);
+  const { bottom, height } = HALL.screen;
+  return Math.hypot(x, y + EYES - bottom - height / 2, z);
+}
+
+/** How much of the view the screen fills, from left to right, in degrees. */
+export function viewAngle(id: string) {
+  const { x, z } = placeOf(id);
+  const half = HALL.screen.width / 2;
+  return ((Math.atan((half - x) / z) + Math.atan((half + x) / z)) * 180) / Math.PI;
+}
