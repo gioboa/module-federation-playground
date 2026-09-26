@@ -45,3 +45,17 @@ export function viewAngle(id: string) {
   const half = HALL.screen.width / 2;
   return ((Math.atan((half - x) / z) + Math.atan((half + x) / z)) * 180) / Math.PI;
 }
+
+/** In cents. The two front rows cost less. */
+export const priceOf = (id: string) => (placeOf(id).row < 2 ? 700 : 950);
+
+/** Who is already coming: the same people for the same show, mostly in the good seats. */
+export function takenSeats(show: string) {
+  const dice = random([...show].reduce((sum, letter) => Math.imul(sum, 31) + letter.charCodeAt(0), 7));
+  const busy = 0.18 + dice() * 0.3;
+  return seatIds.filter((id) => {
+    const { row, x } = placeOf(id);
+    const good = 1.5 - Math.abs(row - 4.5) * 0.24 - Math.abs(x) * 0.13;
+    return dice() < busy * good;
+  });
+}
