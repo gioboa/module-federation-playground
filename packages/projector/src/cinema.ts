@@ -45,3 +45,38 @@ export interface CinemaState {
 
 export const MOST_SEATS = 6;
 const KEY = "controcampo:tickets";
+
+export function createCinema(storage: Pick<Storage, "getItem" | "setItem"> | undefined = globalThis.localStorage) {
+  let state: CinemaState = { films: [], taken: [], chosen: [], tickets: restore(read()) };
+  const watchers = new Set<() => void>();
+  /** The canvas that shows the film, for everybody who wants to show it too. */
+  let picture: HTMLCanvasElement | undefined;
+
+  function read(): unknown {
+    try {
+      return JSON.parse(storage?.getItem(KEY) ?? "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function set(change: Partial<CinemaState>) {
+    state = { ...state, ...change };
+    for (const watcher of [...watchers]) watcher();
+  }
+
+  return {
+    /** The same object until something changes, as useSyncExternalStore wants. */
+    get: () => state,
+    watch(watcher: () => void) {
+      watchers.add(watcher);
+      return () => void watchers.delete(watcher);
+    },
+    get picture() { return picture; },
+    set picture(canvas) { picture = canvas; },
+
+    announce: (films: readonly Film[]) => set({ films }),
+    show(id: string) {
+      const film = state.films.find((one) => one.id === id);
+      if (film && film !== state.film) set({ film });
+    },
