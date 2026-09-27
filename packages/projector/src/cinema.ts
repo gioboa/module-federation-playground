@@ -122,3 +122,21 @@ export function createCinema(storage: Pick<Storage, "getItem" | "setItem"> | und
     },
   };
 }
+
+/** Keeps the tickets that still make sense, whatever was saved. */
+export function restore(saved: unknown): Ticket[] {
+  if (!Array.isArray(saved)) return [];
+  return saved.filter(
+    (ticket) =>
+      ticket !== null &&
+      typeof ticket === "object" &&
+      ["id", "title", "paper", "ink"].every((key) => typeof ticket[key] === "string") &&
+      typeof ticket.frame === "string" && /^(data:image\/|$)/.test(ticket.frame) &&
+      Number.isInteger(ticket.price) &&
+      typeof ticket.moment === "number" &&
+      Array.isArray(ticket.seats) && ticket.seats.every((seat: unknown) => seatIds.includes(seat as string)) &&
+      typeof ticket.show?.day === "string" && typeof ticket.show?.time === "string",
+  );
+}
+
+export const cinema = createCinema();
