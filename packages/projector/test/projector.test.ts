@@ -47,3 +47,10 @@ test("the clock runs, loops, and stays where it is told", () => {
   clock.seek(99);
   assert.ok(clock.seconds < 10);
 });
+
+test("credits survive the trip through a manifest", () => {
+  assert.deepEqual(readCredits(JSON.parse(JSON.stringify(writeCredits(credits)({ stats: { id: "meridiana" } })))), credits);
+  assert.equal(readCredits({ id: "room" }), undefined);
+  assert.equal(readCredits({ film: { ...credits, paper: "red;}" } }), undefined);
+  assert.equal(readCredits(null), undefined);
+});
