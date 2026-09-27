@@ -31,3 +31,19 @@ test("moments, fades and dice are predictable", () => {
   const [a, b] = [random(3), random(3)];
   assert.deepEqual([a(), a(), a()], [b(), b(), b()]);
 });
+
+test("the clock runs, loops, and stays where it is told", () => {
+  let frame = (_now: number) => {};
+  const clock = createClock((next) => (frame = next));
+  clock.load(10, 9.9);
+  clock.play();
+  frame(1000);
+  frame(1200);
+  assert.ok(Math.abs(clock.seconds - 0.1) < 1e-9);
+  clock.pause();
+  frame(1400);
+  clock.seek(4);
+  assert.equal(clock.seconds, 4);
+  clock.seek(99);
+  assert.ok(clock.seconds < 10);
+});
