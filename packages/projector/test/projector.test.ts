@@ -93,3 +93,21 @@ test("taken seats stay taken, and nobody buys the whole room", () => {
   for (const seat of free(cinema).slice(0, 9)) cinema.toggle(seat);
   assert.equal(cinema.get().chosen.length, 6);
 });
+
+test("a ticket keeps its picture, its price and its seats", () => {
+  const { cinema, saved } = open();
+  assert.equal(cinema.buy("data:image/png;base64,", 3), undefined);
+  const seats = free(cinema).slice(0, 2);
+  for (const seat of [...seats].reverse()) cinema.toggle(seat);
+  const ticket = cinema.buy("data:image/png;base64,", 3)!;
+  assert.deepEqual(ticket.seats, seats);
+  assert.equal(ticket.price, seats.reduce((sum, seat) => sum + priceOf(seat), 0));
+  assert.deepEqual(restore(JSON.parse([...saved.values()][0])), [ticket]);
+  cinema.toggle(free(cinema)[5]);
+  assert.equal(cinema.get().chosen.length, 2, "nothing changes after the purchase");
+});
+
+test("damaged tickets are thrown away", () => {
+  assert.deepEqual(restore("nonsense"), []);
+  assert.deepEqual(restore([null, 4, { id: "x" }, { id: "x", title: "y", paper: "", ink: "", frame: "javascript:1", price: 1, moment: 1, seats: [], show }]), []);
+});
