@@ -74,3 +74,22 @@ test("the same show has the same audience, and some room left", () => {
   assert.notDeepEqual(takenSeats("a"), takenSeats("b"));
   for (const id of ["a", "b", "c", "d", "e", "f"]) assert.ok(takenSeats(id).length > 5 && takenSeats(id).length < 70);
 });
+
+test("choosing a seat sits down, and choosing it again gets up", () => {
+  const { cinema } = open();
+  const [first, second] = free(cinema);
+  cinema.toggle(first);
+  cinema.toggle(second);
+  assert.equal(cinema.get().sitting, second);
+  cinema.toggle(second);
+  assert.deepEqual(cinema.get().chosen, [first]);
+  assert.equal(cinema.get().sitting, first);
+});
+
+test("taken seats stay taken, and nobody buys the whole room", () => {
+  const { cinema } = open();
+  cinema.toggle(cinema.get().taken[0]);
+  assert.deepEqual(cinema.get().chosen, []);
+  for (const seat of free(cinema).slice(0, 9)) cinema.toggle(seat);
+  assert.equal(cinema.get().chosen.length, 6);
+});
