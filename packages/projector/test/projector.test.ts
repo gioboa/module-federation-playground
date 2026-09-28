@@ -54,3 +54,23 @@ test("credits survive the trip through a manifest", () => {
   assert.equal(readCredits({ film: { ...credits, paper: "red;}" } }), undefined);
   assert.equal(readCredits(null), undefined);
 });
+
+test("every seat is inside the auditorium, and has its own place", () => {
+  const places = seatIds.map(placeOf);
+  assert.equal(new Set(places.map(({ x, z }) => `${x.toFixed(2)},${z.toFixed(2)}`)).size, 112);
+  for (const { x, z } of places) assert.ok(Math.abs(x) < HALL.width / 2 - 0.4 && z < HALL.depth - 1 && z > 3);
+  assert.throws(() => placeOf("Z1"));
+  assert.throws(() => placeOf("A15"));
+});
+
+test("the back row is further away and sees a smaller screen", () => {
+  assert.ok(distance("H7") > distance("A7") + 6);
+  assert.ok(viewAngle("A7") > 80 && viewAngle("H7") < 45);
+  assert.ok(priceOf("A1") < priceOf("H1"));
+});
+
+test("the same show has the same audience, and some room left", () => {
+  assert.deepEqual(takenSeats("a"), takenSeats("a"));
+  assert.notDeepEqual(takenSeats("a"), takenSeats("b"));
+  for (const id of ["a", "b", "c", "d", "e", "f"]) assert.ok(takenSeats(id).length > 5 && takenSeats(id).length < 70);
+});
