@@ -56,3 +56,23 @@ function dial(pen: CanvasRenderingContext2D, time: number, angle: number) {
     pen.stroke();
   }
 }
+
+/** Long in the morning, short at noon, then so wide that it is night. */
+function shadow(pen: CanvasRenderingContext2D, angle: number, day: number, night: number) {
+  const long = 620 + Math.abs(day - 0.5) ** 1.5 * 3400;
+  const half = 0.075 + night * Math.PI;
+  pen.fillStyle = DUSK;
+  pen.beginPath();
+  pen.moveTo(FOOT.x, FOOT.y);
+  pen.arc(FOOT.x, FOOT.y, long + night * 2400, angle - half, angle + half);
+  pen.closePath();
+  pen.fill();
+}
+
+function pointer(pen: CanvasRenderingContext2D, time: number, night: number) {
+  const size = 58 * ease.out(span(time, 0, 0.9)) * (1 - night);
+  pen.fillStyle = SUN;
+  pen.beginPath();
+  pen.arc(FOOT.x, FOOT.y, size, 0, Math.PI * 2);
+  pen.fill();
+}
