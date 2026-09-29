@@ -76,3 +76,22 @@ function pointer(pen: CanvasRenderingContext2D, time: number, night: number) {
   pen.arc(FOOT.x, FOOT.y, size, 0, Math.PI * 2);
   pen.fill();
 }
+
+function credits(pen: CanvasRenderingContext2D, day: number, night: number) {
+  pen.textBaseline = "alphabetic";
+  for (const { at, role, name } of HOURS) {
+    const seen = pulse(day, at - 0.13, at + 0.17, 0.05) * (1 - night);
+    if (seen <= 0) continue;
+    // Always on the side that the shadow has not reached yet, or has just left.
+    const left = at >= 0.5;
+    const x = left ? 190 : WIDTH - 190;
+    pen.textAlign = left ? "left" : "right";
+    pen.globalAlpha = seen;
+    pen.fillStyle = DUSK;
+    pen.font = `400 38px "${FAMILY}", serif`;
+    pen.fillText(role, x, 190);
+    pen.font = `500 74px "${FAMILY}", serif`;
+    pen.fillText(name, x, 268);
+    pen.globalAlpha = 1;
+  }
+}
