@@ -37,3 +37,22 @@ function draw(canvas: HTMLCanvasElement, time: number) {
   pointer(pen, time, night);
   if (night > 0) sunset(pen, time, night);
 }
+
+/** Hour lines, drawn from the middle outwards at the start. */
+function dial(pen: CanvasRenderingContext2D, time: number, angle: number) {
+  pen.strokeStyle = DUSK;
+  for (let i = 0; i <= 48; i++) {
+    const at = Math.PI + (i / 48) * Math.PI;
+    const long = i % 4 === 0;
+    const grown = ease.out(span(time, i * 0.02, 1.4 + i * 0.02));
+    // Lines wake up when the shadow is near.
+    const near = Math.max(0, 1 - Math.abs(at - angle) * 5);
+    const from = 640 - near * 60;
+    const to = from + (long ? 74 : 30) * grown + near * 60;
+    pen.lineWidth = long ? 5 : 2;
+    pen.beginPath();
+    pen.moveTo(FOOT.x + Math.cos(at) * from, FOOT.y + Math.sin(at) * from);
+    pen.lineTo(FOOT.x + Math.cos(at) * to, FOOT.y + Math.sin(at) * to);
+    pen.stroke();
+  }
+}
