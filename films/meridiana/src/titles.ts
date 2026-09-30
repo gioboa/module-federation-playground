@@ -95,3 +95,41 @@ function credits(pen: CanvasRenderingContext2D, day: number, night: number) {
     pen.globalAlpha = 1;
   }
 }
+
+/** The sun goes down behind the name, and fills the picture for the next day. */
+function sunset(pen: CanvasRenderingContext2D, time: number, night: number) {
+  const horizon = 735;
+  const again = ease.in(span(time, 22.4, 24));
+  const down = ease.glide(span(time, 16.6, 21)) * 330;
+  pen.save();
+  pen.beginPath();
+  pen.rect(0, 0, WIDTH, again > 0 ? HEIGHT : horizon);
+  pen.clip();
+  pen.globalAlpha = night;
+  pen.fillStyle = SAND;
+  pen.beginPath();
+  pen.arc(WIDTH / 2, 420 + down * 0.95, 300 + again * 1700, 0, Math.PI * 2);
+  pen.fill();
+  pen.restore();
+
+  const word = "MERIDIANA";
+  const step = 226;
+  const gone = 1 - span(time, 22.2, 22.9);
+  pen.textAlign = "center";
+  pen.font = `500 250px "${FAMILY}", serif`;
+  [...word].forEach((letter, i) => {
+    const come = ease.glide(span(time, 17 + Math.abs(i - 4) * 0.16, 19 + Math.abs(i - 4) * 0.16));
+    pen.save();
+    pen.beginPath();
+    pen.rect(0, 0, WIDTH, horizon);
+    pen.clip();
+    pen.globalAlpha = gone;
+    pen.fillStyle = SUN;
+    pen.fillText(letter, WIDTH / 2 + (i - 4) * step, horizon - 14 + (1 - come) * 260);
+    pen.restore();
+  });
+  const line = ease.both(span(time, 16.8, 18.6)) * gone;
+  pen.globalAlpha = 1;
+  pen.fillStyle = SUN;
+  pen.fillRect(WIDTH / 2 - 1010 * line, horizon, 2020 * line, 5);
+}
