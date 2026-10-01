@@ -62,3 +62,35 @@ function draw(canvas: HTMLCanvasElement, time: number) {
     pen.fillRect(0, 0, WIDTH * leave, HEIGHT);
   }
 }
+
+function network(pen: CanvasRenderingContext2D, far: number) {
+  pen.globalAlpha = 1 - far;
+  pen.strokeStyle = "#d3d6d1";
+  pen.lineWidth = 1.6;
+  for (const [at, upright] of OTHERS) {
+    pen.beginPath();
+    pen.moveTo(upright ? at : -200, upright ? -200 : at);
+    pen.lineTo(upright ? at : 300, upright ? 300 : at);
+    pen.stroke();
+  }
+  pen.globalAlpha = 1;
+}
+
+function line(pen: CanvasRenderingContext2D, ridden: number, far: number) {
+  pen.strokeStyle = RED;
+  pen.lineWidth = 4.2 + far * 13.3;
+  pen.lineCap = far > 0.5 ? "butt" : "round";
+  pen.lineJoin = "round";
+  pen.beginPath();
+  const count = Math.max(2, Math.round(ridden * route.length));
+  for (let i = 0; i < count; i++) pen.lineTo(route[i].x, route[i].y);
+  pen.stroke();
+}
+
+function train(pen: CanvasRenderingContext2D, ridden: number) {
+  const { x, y } = along(ridden);
+  pen.fillStyle = INK;
+  pen.beginPath();
+  pen.arc(x, y, 3.1, 0, Math.PI * 2);
+  pen.fill();
+}
