@@ -29,3 +29,36 @@ export const titles: Titles = {
     return { draw: (seconds) => draw(canvas, seconds), dispose() {} };
   },
 };
+
+function draw(canvas: HTMLCanvasElement, time: number) {
+  const pen = scope(canvas, PAPER);
+  // The train leaves gently and brakes at the end.
+  const trip = span(time, 0.4, 16);
+  const ridden = ease.both(trip) * 0.45 + trip * 0.55;
+  const far = ease.both(span(time, 15.4, 18.6));
+  const zoom = 30 * (1 - far) + 4.35 * far;
+
+  // The camera looks a little ahead of the train, then at the whole number.
+  const head = along(ridden);
+  const ahead = along(Math.min(1, ridden + 0.03));
+  const centre = { x: -141.7, y: 60.5 };
+  const x = (head.x + ahead.x) / 2 * (1 - far) + centre.x * far;
+  const y = (head.y + ahead.y) / 2 * (1 - far) + centre.y * far;
+
+  pen.save();
+  pen.translate(WIDTH / 2, HEIGHT / 2);
+  pen.scale(zoom, zoom);
+  pen.translate(-x, -y);
+  network(pen, far);
+  line(pen, ridden, far);
+  STATIONS.forEach((station) => stop(pen, station, ridden, far));
+  if (trip < 1) train(pen, ridden);
+  pen.restore();
+
+  title(pen, time);
+  const leave = ease.both(span(time, 22.8, 24));
+  if (leave > 0) {
+    pen.fillStyle = PAPER;
+    pen.fillRect(0, 0, WIDTH * leave, HEIGHT);
+  }
+}
