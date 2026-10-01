@@ -94,3 +94,33 @@ function train(pen: CanvasRenderingContext2D, ridden: number) {
   pen.arc(x, y, 3.1, 0, Math.PI * 2);
   pen.fill();
 }
+
+function stop(pen: CanvasRenderingContext2D, { at, side, role, name }: (typeof STATIONS)[number], ridden: number, far: number) {
+  const { x, y } = along(at);
+  const come = ease.out(span(ridden, at - 0.012, at + 0.02)) * (1 - far);
+  if (come <= 0) return;
+  pen.fillStyle = PAPER;
+  pen.strokeStyle = INK;
+  pen.lineWidth = 1.1;
+  pen.beginPath();
+  pen.arc(x, y, 2.6 * come, 0, Math.PI * 2);
+  pen.fill();
+  pen.stroke();
+
+  pen.globalAlpha = pulse(ridden, at - 0.02, at + 0.085, 0.02) * (1 - far);
+  pen.fillStyle = INK;
+  const shift = (1 - come) * 2;
+  const place = { top: [0, -9.4], bottom: [0, 8], left: [-6 - shift, -6.8], right: [6 + shift, -0.8] }[side];
+  pen.textAlign = side === "left" ? "right" : side === "right" ? "left" : "center";
+  pen.textBaseline = "alphabetic";
+  // Tiny fonts lose their spacing, so the words are written large and scaled down.
+  pen.save();
+  pen.translate(x + place[0], y + place[1]);
+  pen.scale(0.02, 0.02);
+  pen.font = `600 95px "${FAMILY}", sans-serif`;
+  pen.fillText(role, 0, 0);
+  pen.font = `600 210px "${FAMILY}", sans-serif`;
+  pen.fillText(name, 0, 200);
+  pen.restore();
+  pen.globalAlpha = 1;
+}
