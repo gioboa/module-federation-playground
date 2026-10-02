@@ -124,3 +124,23 @@ function stop(pen: CanvasRenderingContext2D, { at, side, role, name }: (typeof S
   pen.restore();
   pen.globalAlpha = 1;
 }
+
+/** The word arrives letter by letter, to the left of its number. */
+function title(pen: CanvasRenderingContext2D, time: number) {
+  if (time < 17.4) return;
+  pen.fillStyle = INK;
+  pen.textAlign = "left";
+  pen.textBaseline = "alphabetic";
+  pen.font = `600 760px "${FAMILY}", sans-serif`;
+  let x = 190;
+  [..."LINEA"].forEach((letter, i) => {
+    const come = ease.glide(span(time, 17.4 + i * 0.13, 19 + i * 0.13));
+    pen.save();
+    pen.beginPath();
+    pen.rect(0, 200, WIDTH, 583);
+    pen.clip();
+    pen.fillText(letter, x, 780 + (1 - come) * 640);
+    pen.restore();
+    x += pen.measureText(letter).width + 8;
+  });
+}
