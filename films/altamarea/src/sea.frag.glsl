@@ -18,3 +18,22 @@ float wave(float x, float layer) {
   return sin(x * (2.3 + layer * 0.7) + uTime * (0.5 + layer * 0.13) + layer * 2.1) * 0.022
        + sin(x * (5.9 - layer * 0.6) - uTime * (0.8 + layer * 0.1) + layer) * 0.009;
 }
+
+/** Words are in four bands of the texture: the title takes the upper half. */
+float word(vec2 at, int which) {
+  vec2 uv = vec2(at.x / 2.39, 0.0);
+  float ink;
+  if (which == 0) {
+    uv.y = 0.5 + (at.y - 0.5) * 0.72 + 0.25;
+    ink = (uv.y > 0.5 && uv.y < 1.0) ? texture(uWords, uv).r : 0.0;
+  } else {
+    float band = float(3 - which) * 0.1667;
+    float local = (at.y - 0.62) * 0.9 + 0.0833;
+    ink = (local > 0.0 && local < 0.1667) ? texture(uWords, vec2(uv.x + 0.17, band + local)).r : 0.0;
+  }
+  return ink;
+}
+
+float words(vec2 at) {
+  return word(at, 0) * uSeen.x + word(at, 1) * uSeen.y + word(at, 2) * uSeen.z + word(at, 3) * uSeen.w;
+}
