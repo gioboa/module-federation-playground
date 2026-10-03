@@ -18,3 +18,17 @@ const level = (time: number) => {
   const down = ease.both(span(time, 19.5, 24));
   return 0.1 + (up - down) * 1.02;
 };
+
+function compile(gl: WebGL2RenderingContext) {
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "The sea did not compile");
+  return program;
+}
