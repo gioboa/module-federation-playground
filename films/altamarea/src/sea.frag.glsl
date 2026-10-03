@@ -37,3 +37,36 @@ float word(vec2 at, int which) {
 float words(vec2 at) {
   return word(at, 0) * uSeen.x + word(at, 1) * uSeen.y + word(at, 2) * uSeen.z + word(at, 3) * uSeen.w;
 }
+
+void main() {
+  vec2 at = vAt;
+  vec3 sky = mix(HAZE, SKY, smoothstep(0.0, 0.9, at.y));
+
+  // The moon that pulls the water up, crossing the picture slowly.
+  vec2 moon = vec2(1.62 - uTime * 0.018, 0.34 + uLevel * 0.42);
+  float disc = smoothstep(0.202, 0.2, length(at - moon));
+  vec3 above = mix(sky, MOON, disc);
+  above = mix(above, DEEP, words(at));
+
+  vec3 picture = above;
+  for (int i = 0; i < 6; i++) {
+    float layer = float(i);
+    float surface = uLevel - layer * (0.028 + uLevel * 0.055) + wave(at.x, layer);
+    float below = smoothstep(0.0, 0.003, surface - at.y);
+    vec3 water = mix(SHALLOW, DEEP, layer / 5.0);
+    float depth = surface - at.y;
+
+    // Seen through water, the moon breaks into bands.
+    float fade = 1.0 - layer * 0.17;
+    float ripple = sin(at.y * 88.0 - uTime * 1.3 + sin(at.x * 7.0 + uTime) * 1.4);
+    float mirrored = smoothstep(0.0, 0.02, 0.2 - abs(at.x - moon.x) - depth * 0.12) * step(0.15, ripple);
+    water = mix(water, MOON, mirrored * 0.75 * fade);
+    water += smoothstep(0.012, 0.0, depth) * 0.12;
+    picture = mix(picture, water, below);
+  }
+  // The name goes under last, and stays readable all the way down.
+  float under = uLevel + wave(at.x, 0.0) - at.y;
+  vec2 bent = at + vec2(sin(at.y * 30.0 + uTime * 1.7) * 0.011, sin(at.x * 9.0 + uTime * 1.1) * 0.006);
+  picture = mix(picture, SKY, step(0.0, under) * words(bent) * clamp(0.96 - under * 0.55, 0.0, 1.0));
+  color = vec4(picture, 1.0);
+}
