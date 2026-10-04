@@ -64,3 +64,25 @@ function print(canvas: HTMLCanvasElement): Print {
     dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
   };
 }
+
+/** Without WebGL the sea is flat, but the tide still comes. */
+function calm(canvas: HTMLCanvasElement): Print {
+  const pen = canvas.getContext("2d")!;
+  return {
+    draw(time) {
+      const { width, height } = canvas;
+      pen.fillStyle = "#e3efec";
+      pen.fillRect(0, 0, width, height);
+      pen.fillStyle = "#0b3a42";
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      pen.font = `400 ${width * 0.085}px "${FAMILY}", sans-serif`;
+      pen.fillText("ALTA MAREA", width / 2, height / 2);
+      pen.globalAlpha = 0.85;
+      pen.fillStyle = "#1c7277";
+      pen.fillRect(0, height * (1 - level(time)), width, height);
+      pen.globalAlpha = 1;
+    },
+    dispose() {},
+  };
+}
