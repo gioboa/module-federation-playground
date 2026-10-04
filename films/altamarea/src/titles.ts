@@ -32,3 +32,35 @@ function compile(gl: WebGL2RenderingContext) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "The sea did not compile");
   return program;
 }
+
+function print(canvas: HTMLCanvasElement): Print {
+  const gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) return calm(canvas);
+  const program = compile(gl);
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(program, "aAt");
+  gl.enableVertexAttribArray(at);
+  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet(FAMILY));
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const uniform = (name: string) => gl.getUniformLocation(program, name);
+  const [uTime, uLevel, uSeen] = [uniform("uTime"), uniform("uLevel"), uniform("uSeen")];
+
+  return {
+    draw(time) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(uTime, time);
+      gl.uniform1f(uLevel, level(time));
+      gl.uniform4f(uSeen, pulse(time, 7.4, 22.4, 1.2), pulse(time, 0.6, 2.8), pulse(time, 2.8, 5), pulse(time, 5, 7.2));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+  };
+}
