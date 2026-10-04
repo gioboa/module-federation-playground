@@ -1,0 +1,17 @@
+{
+  "name": "@controcampo/contrappunto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspack serve",
+    "build": "rspack build --mode production",
+    "preview": "node preview.ts"
+  },
+  "dependencies": { "@controcampo/projector": "workspace:*", "@fontsource/anton": "^6.0.0" },
+  "devDependencies": {
+    "@module-federation/enhanced": "catalog:",
+    "@rspack/cli": "^2.4.0",
+    "@rspack/core": "^2.4.0",
+    "@rspack/dev-server": "^2.2.5"
+  }
+}
