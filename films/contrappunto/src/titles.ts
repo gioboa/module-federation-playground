@@ -57,3 +57,26 @@ function reach(chords: number[][], bar: number, time: number) {
   const part = ease.glide(span(now - chord, 0, 0.72));
   return chords[chord][bar] + (chords[chord + 1][bar] - chords[chord][bar]) * part;
 }
+
+function draw(canvas: HTMLCanvasElement, time: number) {
+  const pen = scope(canvas, BLUE);
+  for (let bar = 0; bar < BARS; bar++) {
+    const x = bar * WIDE;
+    pen.fillStyle = WHITE;
+    pen.fillRect(x, 0, WIDE + 0.5, reach(UPPER, bar, time) * HEIGHT);
+    pen.fillStyle = INK;
+    const low = reach(LOWER, bar, time) * HEIGHT;
+    pen.fillRect(x, HEIGHT - low, WIDE + 0.5, low);
+  }
+  for (const credit of CREDITS) {
+    words(pen, credit, time, WHITE);
+    // Over the white bars the words are dark.
+    pen.save();
+    pen.beginPath();
+    for (let bar = 0; bar < BARS; bar++) pen.rect(bar * WIDE, 0, WIDE + 0.5, reach(UPPER, bar, time) * HEIGHT);
+    pen.clip();
+    words(pen, credit, time, INK);
+    pen.restore();
+  }
+  if (time > 10.6) name(pen, time);
+}
