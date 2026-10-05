@@ -80,3 +80,17 @@ function draw(canvas: HTMLCanvasElement, time: number) {
   }
   if (time > 10.6) name(pen, time);
 }
+
+function words(pen: CanvasRenderingContext2D, { from, to, bar, role, name, y }: (typeof CREDITS)[number], time: number, color: string) {
+  const seen = pulse(time, from, to, 0.35);
+  if (!seen) return;
+  pen.globalAlpha = seen;
+  pen.fillStyle = color;
+  pen.textAlign = "left";
+  pen.textBaseline = "alphabetic";
+  pen.font = `400 40px "${FAMILY}", sans-serif`;
+  pen.fillText(role, bar * WIDE + 26, y - 104);
+  pen.font = `400 92px "${FAMILY}", sans-serif`;
+  pen.fillText(name, bar * WIDE + 26, y);
+  pen.globalAlpha = 1;
+}
