@@ -35,3 +35,25 @@ const LOWER = [
   [0, 0.2, 0, 0.3, 0, 0.4, 0, 0.4, 0, 0.3, 0, 0.2],
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 ];
+
+const CREDITS = [
+  { from: 1.4, to: 4.1, bar: 6, role: "un film di", name: "Ettore Vanni", y: 480 },
+  { from: 4.2, to: 6.6, bar: 0, role: "con", name: "Sofia Lauri", y: 860 },
+  { from: 6.8, to: 9.2, bar: 8, role: "pianoforte", name: "Mirko Zanetti", y: 780 },
+];
+
+export const titles: Titles = {
+  seconds: 24,
+  prepare: () => font(FAMILY, anton),
+  print(canvas) {
+    return { draw: (seconds) => draw(canvas, seconds), dispose() {} };
+  },
+};
+
+/** Moves from chord to chord. Each bar starts a little after its neighbour. */
+function reach(chords: number[][], bar: number, time: number) {
+  const now = (time - 0.5) / BEAT - bar * 0.035;
+  const chord = Math.max(0, Math.min(chords.length - 2, Math.floor(now)));
+  const part = ease.glide(span(now - chord, 0, 0.72));
+  return chords[chord][bar] + (chords[chord + 1][bar] - chords[chord][bar]) * part;
+}
