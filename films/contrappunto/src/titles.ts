@@ -94,3 +94,31 @@ function words(pen: CanvasRenderingContext2D, { from, to, bar, role, name, y }: 
   pen.fillText(name, bar * WIDE + 26, y);
   pen.globalAlpha = 1;
 }
+
+/** Twelve bars for twelve letters. They cross, and for a moment they agree. */
+function name(pen: CanvasRenderingContext2D, time: number) {
+  pen.textAlign = "center";
+  pen.textBaseline = "alphabetic";
+  pen.font = `400 420px "${FAMILY}", sans-serif`;
+  for (let bar = 0; bar < BARS; bar++) {
+    const x = bar * WIDE;
+    const down = bar % 2 === 0;
+    const from = down ? -1 : 1;
+    const wait = Math.abs(bar - 5.5) * 0.1;
+    const come = ease.glide(span(time, 10.8 + wait, 13.4 + wait));
+    const voice = Math.sin((time - 13) * 1.7 + bar * 0.9) * 46 * pulse(time, 13, 17.4, 1.2);
+    const go = ease.in(span(time, 21.4 + wait, 22.9 + wait));
+    const y = from * (1 - come) * HEIGHT + voice - from * go * HEIGHT;
+    pen.save();
+    pen.beginPath();
+    pen.rect(x, 0, WIDE + 0.5, HEIGHT);
+    pen.clip();
+    pen.fillStyle = down ? WHITE : INK;
+    // A little longer than the picture, so that no edge shows while it sings.
+    pen.fillRect(x, y - 60 * come, WIDE + 0.5, HEIGHT + 120 * come);
+    // The colour of the bar behind shows while a neighbour sings.
+    pen.fillStyle = down ? INK : WHITE;
+    pen.fillText(NAME[bar], x + WIDE / 2, y + 672);
+    pen.restore();
+  }
+}
