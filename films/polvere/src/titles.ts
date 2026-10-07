@@ -76,3 +76,18 @@ function draw(canvas: HTMLCanvasElement, time: number) {
   credit(pen, "un film di Nicola Sarti", pulse(time, 1.4, 4.4));
   credit(pen, "con Anselmo Berti", pulse(time, 4.6, 7.4));
 }
+
+function beam(pen: CanvasRenderingContext2D, time: number, light: number) {
+  // A lamp is never quite steady.
+  const lamp = light * (0.2 + 0.018 * noise(time * 9, 2));
+  const glow = pen.createLinearGradient(LENS.x, 0, -160, 0);
+  glow.addColorStop(0, `rgb(255 232 190 / ${lamp * 1.5})`);
+  glow.addColorStop(1, `rgb(255 232 190 / ${lamp * 0.28})`);
+  pen.fillStyle = glow;
+  pen.beginPath();
+  pen.moveTo(LENS.x, LENS.y - 26);
+  pen.lineTo(-160, 180);
+  pen.lineTo(-160, 1050);
+  pen.lineTo(LENS.x, LENS.y + 26);
+  pen.fill();
+}
