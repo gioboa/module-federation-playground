@@ -91,3 +91,14 @@ function beam(pen: CanvasRenderingContext2D, time: number, light: number) {
   pen.lineTo(LENS.x, LENS.y + 26);
   pen.fill();
 }
+
+function credit(pen: CanvasRenderingContext2D, words: string, seen: number) {
+  if (!seen) return;
+  pen.globalAlpha = seen;
+  pen.fillStyle = "#f6e7c8";
+  pen.textAlign = "left";
+  pen.textBaseline = "alphabetic";
+  pen.font = `400 62px "${FAMILY}", sans-serif`;
+  pen.fillText(words, 170, 210);
+  pen.globalAlpha = 1;
+}
