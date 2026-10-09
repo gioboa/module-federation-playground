@@ -21,3 +21,14 @@ export async function findFilm(address: string, daily: readonly string[] = ["21:
   times.set(name, daily);
   return { id: name, ...credits };
 }
+
+/** The films that answered, in the order of the programme. */
+export async function readProgramme() {
+  const programme: { manifest: string; times: string[] }[] = await fetch("/programme.json").then((response) => response.json());
+  const found = await Promise.allSettled(programme.map(({ manifest, times }) => findFilm(manifest, times)));
+  return found.flatMap((film) => {
+    if (film.status === "fulfilled") return [film.value];
+    console.error(film.reason);
+    return [];
+  });
+}
