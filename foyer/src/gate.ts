@@ -27,3 +27,21 @@ export function createGate(gate: HTMLElement, tell: (state: GateState) => void) 
     size(now.canvas);
     now.print.draw(clock.seconds);
   };
+
+  /** Fewer pixels for computers that cannot keep up. */
+  function keepUp() {
+    const at = performance.now();
+    slow = slow * 0.94 + (before && at - before > 34 && at - before < 1000 ? 0.06 : 0);
+    before = at;
+    if (slow < 0.8 || detail <= 0.4) return;
+    detail *= 0.7;
+    slow = 0;
+    redraw();
+  }
+
+  const leave = clock.watch((seconds) => {
+    now?.print.draw(seconds);
+    if (clock.playing) keepUp();
+  });
+  const resizing = new ResizeObserver(redraw);
+  resizing.observe(gate);
