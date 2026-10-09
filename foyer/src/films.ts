@@ -32,3 +32,10 @@ export async function readProgramme() {
     return [];
   });
 }
+
+export async function loadTitles(id: string) {
+  const module = await loadRemote<TitlesModule>(`${id}/titles`);
+  if (!module) throw new Error(`${id} has no titles`);
+  await module.titles.prepare();
+  return module.titles;
+}
