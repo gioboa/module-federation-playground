@@ -45,3 +45,29 @@ export function createGate(gate: HTMLElement, tell: (state: GateState) => void) 
   });
   const resizing = new ResizeObserver(redraw);
   resizing.observe(gate);
+
+  async function show(film: Film, down: boolean) {
+    const mine = ++visit;
+    tell("loading");
+    try {
+      const titles = await loadTitles(film.id);
+      if (mine !== visit) return;
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      size(canvas);
+      const print = titles.print(canvas);
+      const old = now;
+      now = { film, canvas, print };
+      cinema.picture = canvas;
+      clock.load(titles.seconds, calm.matches ? film.still : 0);
+      if (!calm.matches) clock.play();
+      gate.append(canvas);
+      tell("running");
+      if (old) await pull(old.canvas, canvas, down);
+      old?.print.dispose();
+      old?.canvas.remove();
+    } catch (error) {
+      console.error(error);
+      if (mine === visit) tell("missing");
+    }
+  }
