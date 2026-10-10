@@ -1,0 +1,32 @@
+import { clock, type Film, RATIO } from "@controcampo/projector";
+import { useEffect, useRef, useState } from "react";
+import { loadTitles } from "./films.ts";
+
+const HEIGHT = 56;
+const GAP = 3;
+
+/** The whole film at a glance: real frames, drawn by the film itself. Drag it to move through time. */
+export function Strip({ film }: { film: Film }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const [playing, setPlaying] = useState(true);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const watching = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    watching.observe(canvas.current!);
+    return () => watching.disconnect();
+  }, []);
+
+  useEffect(
+    () =>
+      clock.watch((seconds) => {
+        const part = seconds / clock.loop;
+        head.current!.style.transform = `translateX(${part * 100}%)`;
+        slider.current!.value = String(part);
+        slider.current!.setAttribute("aria-valuetext", `${seconds.toFixed(0)} of ${clock.loop} seconds`);
+        setPlaying(clock.playing);
+      }),
+    [],
+  );
