@@ -71,3 +71,28 @@ export function createGate(gate: HTMLElement, tell: (state: GateState) => void) 
       if (mine === visit) tell("missing");
     }
   }
+
+  /** One frame further, a little too far, and back into place. */
+  function pull(old: HTMLElement, next: HTMLElement, down: boolean) {
+    if (calm.matches) return;
+    const way = down ? -1 : 1;
+    const at = (part: number) => `translateY(${way * part * 104}%)`;
+    const timing = { duration: 640, easing: "linear", fill: "both" } as const;
+    const steps = [0, 0.03, 0.42, 1.035, 0.988, 1.004, 1];
+    const offsets = [0, 0.14, 0.34, 0.56, 0.74, 0.88, 1];
+    old.animate(steps.map((part, i) => ({ transform: at(part), offset: offsets[i] })), timing);
+    return next.animate(steps.map((part, i) => ({ transform: at(part - 1), offset: offsets[i] })), timing).finished;
+  }
+
+  return {
+    show,
+    dispose() {
+      visit++;
+      leave();
+      resizing.disconnect();
+      now?.print.dispose();
+      now?.canvas.remove();
+      now = undefined;
+    },
+  };
+}
