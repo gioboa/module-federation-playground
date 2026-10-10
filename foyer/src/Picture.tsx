@@ -29,3 +29,22 @@ export function Picture({ film, index, ref }: { film: Film; index: number; ref: 
     void gate.current?.show(film, index >= last.current);
     last.current = index;
   }, [film, index, attempt]);
+
+  return (
+    <div className="picture" data-state={state}>
+      <div className="gate" ref={box} role="img" aria-label={`Opening titles of ${film.title}`} />
+      {state === "loading" && (
+        <svg className="leader" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="30" />
+          <circle className="sweep" cx="50" cy="50" r="30" pathLength="1" />
+        </svg>
+      )}
+      {state === "missing" && (
+        <div className="missing" role="alert">
+          <p>The reel has not arrived.</p>
+          <button type="button" onClick={() => setAttempt(attempt + 1)}>Ask again</button>
+        </div>
+      )}
+    </div>
+  );
+}
