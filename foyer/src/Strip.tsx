@@ -59,3 +59,32 @@ export function Strip({ film }: { film: Film }) {
       gone = true;
     };
   }, [film, width]);
+
+  function toggle() {
+    if (clock.playing) clock.pause();
+    else clock.play();
+    setPlaying(clock.playing);
+  }
+
+  return (
+    <div className="strip">
+      <button type="button" className="play" aria-label={playing ? "Pause" : "Play"} onClick={toggle}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">{playing ? <path d="M5 3h3v14H5zM12 3h3v14h-3z" /> : <path d="M5 2.5l12 7.5-12 7.5z" />}</svg>
+      </button>
+      <div className="frames">
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="head" ref={head} aria-hidden="true" />
+        <input
+          ref={slider}
+          type="range"
+          min="0"
+          max="1"
+          step="0.002"
+          defaultValue="0"
+          aria-label="Moment of the film"
+          onInput={(event) => clock.seek(event.currentTarget.valueAsNumber * clock.loop)}
+        />
+      </div>
+    </div>
+  );
+}
