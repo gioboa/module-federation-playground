@@ -30,3 +30,32 @@ export function Strip({ film }: { film: Film }) {
       }),
     [],
   );
+
+  useEffect(() => {
+    if (!width) return;
+    let gone = false;
+    void (async () => {
+      const titles = await loadTitles(film.id).catch(() => undefined);
+      if (!titles || gone) return;
+      const scale = Math.min(devicePixelRatio, 2);
+      const strip = canvas.current!;
+      strip.width = width * scale;
+      strip.height = HEIGHT * scale;
+      const pen = strip.getContext("2d")!;
+      const small = Object.assign(document.createElement("canvas"), { width: Math.round(HEIGHT * RATIO * scale), height: HEIGHT * scale });
+      const print = titles.print(small);
+      const wide = HEIGHT * RATIO;
+      const count = Math.ceil((width + GAP) / (wide + GAP));
+      // One frame at a time, so that the big picture never waits.
+      for (let i = 0; i < count && !gone; i++) {
+        const middle = Math.min(width, i * (wide + GAP) + wide / 2);
+        print.draw((middle / width) * titles.seconds);
+        pen.drawImage(small, i * (wide + GAP) * scale, 0);
+        await new Promise(requestAnimationFrame);
+      }
+      print.dispose();
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [film, width]);
