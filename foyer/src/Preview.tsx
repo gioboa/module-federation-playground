@@ -32,3 +32,19 @@ export function Preview() {
       setAsking(false);
     }
   }
+
+  return (
+    <>
+      <button type="button" className="quiet" onClick={() => dialog.current?.open()}>Private screening</button>
+      <Dialog title="Private screening" ref={dialog}>
+        <form noValidate onSubmit={ask}>
+          <p>Show any film that has a federation manifest. It runs with full access to this page, so open only films you trust.</p>
+          <label htmlFor="address">Address of the manifest</label>
+          <input id="address" name="address" type="url" autoComplete="off" placeholder="https://…/mf-manifest.json" />
+          <p role="status">{answer}</p>
+          <button type="submit" className="solid" disabled={asking}>Show the film</button>
+        </form>
+      </Dialog>
+    </>
+  );
+}
