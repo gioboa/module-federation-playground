@@ -43,3 +43,18 @@ export function Building({ show, from, onDark }: Props) {
       for (const cleanup of cleanups) cleanup();
     };
   }, [show, from, onDark, attempt]);
+
+  return (
+    <div className="building" data-state={state}>
+      <div className="hall" ref={hall} />
+      <div className="desk" ref={desk} />
+      {state === "closed" && (
+        <div className="missing" role="alert">
+          <p>The doors of the auditorium are stuck.</p>
+          <button type="button" onClick={() => (setState("loading"), setAttempt(attempt + 1))}>Try again</button>
+          <button type="button" onClick={() => cinema.leave()}>Back to the foyer</button>
+        </div>
+      )}
+    </div>
+  );
+}
