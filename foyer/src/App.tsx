@@ -39,3 +39,48 @@ export function App() {
     setFrom(picture.current!.place());
     cinema.enter(chosen);
   }
+
+  if (!film) {
+    return (
+      <main className="empty">
+        <h1>Controcampo</h1>
+        {closed && <p role="alert">The programme is not available. <button type="button" className="quiet" onClick={open}>Ask again</button></p>}
+      </main>
+    );
+  }
+
+  const index = films.indexOf(film);
+  return (
+    <>
+      <div className="foyer" data-dark={dark || undefined} inert={Boolean(show)}>
+        <header className="top">
+          <p className="name">Controcampo</p>
+          <nav aria-label="Films">
+            {films.map((one) => (
+              <button key={one.id} type="button" aria-current={one === film ? "page" : undefined} onClick={() => cinema.show(one.id)}>{one.title}</button>
+            ))}
+          </nav>
+          <Preview />
+          <Tickets />
+        </header>
+        <main>
+          <Picture film={film} index={index} ref={picture} />
+          <Strip film={film} />
+          <div className="about" key={film.id}>
+            <div>
+              <h1><span>{film.title}</span></h1>
+              <p className="line">{film.line}</p>
+            </div>
+            <dl>
+              <dt>Directed by</dt><dd>{film.director}</dd>
+              <dt>Year</dt><dd>{film.year}</dd>
+              <dt>Length</dt><dd>{film.minutes} min</dd>
+            </dl>
+            <Showtimes film={film} onChoose={enter} onApproach={() => void rooms().catch(() => {})} />
+          </div>
+        </main>
+      </div>
+      {show && from && <Building show={show} from={from} onDark={setDark} />}
+    </>
+  );
+}
