@@ -25,3 +25,14 @@ export function Tickets() {
       setProblem("The box office does not answer. Your tickets are safe.");
     }
   }
+
+  return (
+    <>
+      <button type="button" className="quiet" onClick={open}>Tickets ({tickets.length})</button>
+      <Dialog title="Your tickets" ref={dialog}>
+        <p role="status">{problem}</p>
+        <div ref={place} />
+      </Dialog>
+    </>
+  );
+}
