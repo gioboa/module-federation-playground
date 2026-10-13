@@ -23,3 +23,19 @@ export function App() {
     cinema.show(found[0].id);
   }, []);
   useEffect(() => void open(), [open]);
+
+  useEffect(() => {
+    if (!film) return;
+    const { style } = document.documentElement;
+    style.setProperty("--paper", film.paper);
+    style.setProperty("--ink", film.ink);
+    style.setProperty("--accent", film.accent);
+    document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = film.paper;
+    document.title = `${film.title} at Controcampo`;
+  }, [film]);
+
+  function enter(chosen: Show) {
+    scrollTo({ top: 0 });
+    setFrom(picture.current!.place());
+    cinema.enter(chosen);
+  }
