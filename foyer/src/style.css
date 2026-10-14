@@ -21,3 +21,11 @@ button:disabled { cursor: default; }
 .foyer { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; transition: opacity .3s; }
 /* The auditorium stands exactly where the picture was, so the foyer can disappear. */
 .foyer[data-dark] { opacity: 0; }
+
+.top { display: flex; align-items: center; gap: 28px; min-height: 60px; padding: 0 32px; }
+.name { font-weight: 700; letter-spacing: -.01em; }
+nav { flex: 1; min-width: 0; display: flex; gap: 22px; margin-left: 28px; overflow-x: auto; scrollbar-width: none; }
+nav button { position: relative; flex: none; min-height: 44px; padding: 0; border: 0; background: none; opacity: .62; transition: opacity .2s; }
+nav button::after { content: ""; position: absolute; inset: auto 0 9px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+nav button:hover, nav [aria-current] { opacity: 1; }
+nav [aria-current]::after { transform: scaleX(1); }
