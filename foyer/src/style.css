@@ -1,0 +1,23 @@
+:root {
+  --paper: #ffffff;
+  --ink: #16181d;
+  --accent: #16181d;
+  font: 17px/1.45 "Host Grotesk Variable", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  transition: background-color .7s, color .7s;
+}
+* { box-sizing: border-box; }
+body, h1, h2, p, dl, dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.quiet { padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.quiet:hover { color: var(--accent); }
+.solid { min-height: 48px; padding: 0 22px; border: 0; background: var(--ink); color: var(--paper); font-weight: 600; }
+
+.foyer { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; transition: opacity .3s; }
+/* The auditorium stands exactly where the picture was, so the foyer can disappear. */
+.foyer[data-dark] { opacity: 0; }
