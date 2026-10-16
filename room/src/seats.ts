@@ -14,3 +14,9 @@ function chair(): BufferGeometry {
   const legs = [-0.31, 0.31].map((x) => new RoundedBoxGeometry(0.05, 0.64, 0.28, 2, 0.02).translate(x, 0.32, 0.06));
   return mergeGeometries([seat, back, ...arms, ...legs]);
 }
+
+function person(): BufferGeometry {
+  const body = new CapsuleGeometry(0.185, 0.3, 6, 14).scale(1.12, 1, 0.72).translate(0, 0.78, 0.1);
+  const head = new SphereGeometry(0.115, 18, 14).scale(0.92, 1.12, 1).translate(0, 1.22, 0.08);
+  return mergeGeometries([body, head]);
+}
