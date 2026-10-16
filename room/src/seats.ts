@@ -20,3 +20,34 @@ function person(): BufferGeometry {
   const head = new SphereGeometry(0.115, 18, 14).scale(0.92, 1.12, 1).translate(0, 1.22, 0.08);
   return mergeGeometries([body, head]);
 }
+
+/** All the seats in one draw call, and the people who came before you in another. */
+export function createSeats(taken: readonly string[]) {
+  const group = new Group();
+  const chairs = new InstancedMesh(chair(), new MeshStandardMaterial({ roughness: 0.82 }), seatIds.length);
+  const people = new InstancedMesh(person(), new MeshStandardMaterial({ color: "#2b2a2e", roughness: 0.95 }), taken.length);
+  const matrix = new Matrix4();
+  seatIds.forEach((id, i) => {
+    const { x, y, z } = placeOf(id);
+    // Rows bend, so every seat turns a little towards the screen.
+    matrix.makeRotationY(x * 0.036).setPosition(x, y, z);
+    chairs.setMatrixAt(i, matrix);
+    chairs.setColorAt(i, FABRIC);
+  });
+  taken.forEach((id, i) => {
+    const { x, y, z } = placeOf(id);
+    matrix.makeRotationY(x * 0.036 + Math.sin(i * 7.3) * 0.12).setPosition(x + Math.sin(i * 3.1) * 0.03, y - 0.03 + Math.sin(i * 5.7) * 0.05, z);
+    people.setMatrixAt(i, matrix);
+  });
+  group.add(chairs, people);
+
+  return {
+    group,
+    chairs,
+    paint(film: Film, chosen: readonly string[], pointed?: string) {
+      const accent = new Color(film.accent);
+      seatIds.forEach((id, i) => chairs.setColorAt(i, chosen.includes(id) ? accent : id === pointed ? POINTED : FABRIC));
+      chairs.instanceColor!.needsUpdate = true;
+    },
+  };
+}
