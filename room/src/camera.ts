@@ -25,3 +25,16 @@ export function matchPicture(from: { x: number; y: number; width: number; height
   // Looks straight ahead, so the screen stays a rectangle.
   return { eye: new Vector3(x, y, far), look: new Vector3(x, y, 0), open: FLAT, rise: 0 };
 }
+
+/** From the last row, with all the seats in view. Narrow windows get a wider lens. */
+export function wholeRoom(aspect: number): Shot {
+  const open = Math.min(92, Math.max(50, (Math.atan(0.72 / aspect) * 360) / Math.PI));
+  return { eye: new Vector3(0, 6.5, HALL.depth - 0.4), look: new Vector3(0, aspect < 1 ? 1.5 : 0.9, 4.4), open, rise: above(aspect) };
+}
+
+export function fromSeat(id: string, aspect: number): Shot {
+  const { x, y, z } = placeOf(id);
+  const open = Math.min(80, Math.max(50, (Math.atan(0.62 / aspect) * 360) / Math.PI));
+  // On wide windows below the middle of the screen, because the box office covers the lower part of the window.
+  return { eye: new Vector3(x, y + 1.18, z - 0.12), look: new Vector3(x * 0.25, CENTRE.y - (aspect < 1 ? 0 : 0.75), 0), open, rise: above(aspect) };
+}
