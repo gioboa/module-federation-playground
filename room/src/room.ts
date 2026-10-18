@@ -112,3 +112,16 @@ export function enter(element: HTMLElement, from: DOMRect) {
     .then(() => new Promise((resolve) => setTimeout(resolve, 320 * quick)))
     .then(() => crane.move(wholeRoom(camera.aspect), 2.6 * quick, time, 0.4))
     .then(() => void (arrived = true));
+
+  // ---- The visitor
+
+  function follow() {
+    const { film: shownFilm, chosen, pointed, sitting: seat } = cinema.get();
+    if (shownFilm) seats.paint(shownFilm, chosen, pointed);
+    if (!arrived || seat === sitting) return;
+    sitting = seat;
+    void crane.move(seat ? fromSeat(seat, camera.aspect) : wholeRoom(camera.aspect), 1.7 * quick, time, 0.55);
+  }
+  const leave = cinema.watch(follow);
+  follow();
+  void arriving.then(follow);
