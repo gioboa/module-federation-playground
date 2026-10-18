@@ -44,3 +44,44 @@ export function enter(element: HTMLElement, from: DOMRect) {
   const seats = createSeats(taken);
   scene.add(sheet, beam, lamps, hall.group, seats.group);
   const glow = createGlow();
+
+  let ratio = Math.min(devicePixelRatio, 2);
+  let size = { width: 1, height: 1 };
+  function resize() {
+    size = { width: element.clientWidth || innerWidth, height: element.clientHeight || innerHeight };
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(size.width, size.height, false);
+    camera.aspect = size.width / size.height;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+
+  const crane = createCrane(camera, matchPicture(from, size.width, size.height));
+  const quick = calm.matches ? 0.01 : 1;
+  let time = 0;
+  let house = 0;
+  let drawn = picture.width;
+  let sitting: string | undefined;
+  let lean = { x: 0, y: 0 };
+  const wish = { x: 0, y: 0 };
+
+  function frame() {
+    const { sitting: seat, ticket } = cinema.get();
+    // Lights go down for whoever sits, and stay down for whoever has a ticket.
+    house += ((seat || ticket ? 0.1 : arrived ? 1 : 0) - house) * 0.045;
+    hall.dim(house);
+    lamps.intensity = 0.1 + house * 2.3;
+    glow.measure(picture);
+    beam.color.copy(glow.color);
+    beam.intensity = 7 - house * 2.5;
+    if (picture!.width !== drawn) {
+      // The film may change its detail, and a texture cannot change its size.
+      drawn = picture!.width;
+      texture.dispose();
+    }
+    texture.needsUpdate = true;
+    const reach = seat ? 1 : 0.35;
+    lean = { x: lean.x + (wish.x * reach - lean.x) * 0.06, y: lean.y + (wish.y * reach * 0.5 - lean.y) * 0.06 };
+    crane.update(time, lean);
+    renderer.render(scene, camera);
+  }
