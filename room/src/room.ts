@@ -85,3 +85,30 @@ export function enter(element: HTMLElement, from: DOMRect) {
     crane.update(time, lean);
     renderer.render(scene, camera);
   }
+
+  let arrived = false;
+  let light!: () => void;
+  const lit = new Promise<void>((resolve) => (light = resolve));
+  let before = performance.now();
+  let slow = 0;
+  let shown = 0;
+  renderer.setAnimationLoop((now) => {
+    const step = Math.min(0.12, (now - before) / 1000);
+    slow = slow * 0.95 + (step > 0.034 ? 0.05 : 0);
+    before = now;
+    time += step;
+    if (slow > 0.8 && ratio > 0.4) {
+      // Fewer pixels for computers that cannot keep up.
+      ratio = Math.max(0.4, ratio * 0.7);
+      slow = 0;
+      resize();
+    }
+    frame();
+    // The first image compiles the shaders. The page may go once the second one is there.
+    if (++shown === 2) light();
+  });
+
+  const arriving = lit
+    .then(() => new Promise((resolve) => setTimeout(resolve, 320 * quick)))
+    .then(() => crane.move(wholeRoom(camera.aspect), 2.6 * quick, time, 0.4))
+    .then(() => void (arrived = true));
