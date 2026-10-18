@@ -125,3 +125,26 @@ export function enter(element: HTMLElement, from: DOMRect) {
   const leave = cinema.watch(follow);
   follow();
   void arriving.then(follow);
+
+  const ray = new Raycaster();
+  const point = new Vector2();
+  function seatAt(event: PointerEvent) {
+    if (!arrived || cinema.get().sitting) return;
+    point.set((event.offsetX / size.width) * 2 - 1, 1 - (event.offsetY / size.height) * 2);
+    ray.setFromCamera(point, camera);
+    const [hit] = ray.intersectObject(seats.chairs);
+    const id = hit?.instanceId === undefined ? undefined : seatIds[hit.instanceId];
+    return id && !cinema.get().taken.includes(id) ? id : undefined;
+  }
+  canvas.addEventListener("pointermove", (event) => {
+    wish.x = (event.offsetX / size.width) * 2 - 1;
+    wish.y = (event.offsetY / size.height) * 2 - 1;
+    const id = seatAt(event);
+    cinema.point(id);
+    canvas.style.cursor = id ? "pointer" : "";
+  });
+  canvas.addEventListener("pointerleave", () => cinema.point());
+  canvas.addEventListener("click", (event) => {
+    const id = seatAt(event as PointerEvent);
+    if (id) cinema.toggle(id);
+  });
