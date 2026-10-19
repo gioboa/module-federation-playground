@@ -148,3 +148,32 @@ export function enter(element: HTMLElement, from: DOMRect) {
     const id = seatAt(event as PointerEvent);
     if (id) cinema.toggle(id);
   });
+
+  const resizing = new ResizeObserver(() => {
+    resize();
+    if (arrived) void crane.move(sitting ? fromSeat(sitting, camera.aspect) : wholeRoom(camera.aspect), 0.3 * quick, time);
+  });
+  resizing.observe(element);
+  if (!calm.matches) clock.play();
+
+  return {
+    /** The auditorium covers the page. */
+    lit,
+    /** The camera has stopped. */
+    arrived: arriving,
+    close() {
+      leave();
+      resizing.disconnect();
+      renderer.setAnimationLoop(null);
+      scene.traverse((part) => {
+        if (!(part instanceof Mesh)) return;
+        part.geometry.dispose();
+        part.material.dispose();
+      });
+      texture.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}
