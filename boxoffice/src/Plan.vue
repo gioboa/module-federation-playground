@@ -14,3 +14,26 @@ function walk(event: KeyboardEvent, row: number, seat: number) {
   (event.currentTarget as HTMLElement).closest(".plan")!.querySelector<HTMLElement>(`[data-seat="${next}"]`)?.focus();
 }
 </script>
+
+<template>
+  <div class="plan" role="group" aria-label="Seats" @pointerleave="cinema.point()">
+    <i class="screen" aria-hidden="true" />
+    <div v-for="(row, r) in ROWS" :key="row" class="row">
+      <span aria-hidden="true">{{ row }}</span>
+      <button
+        v-for="seat in SEATS"
+        :key="seat"
+        type="button"
+        :data-seat="`${row}${seat}`"
+        :class="{ aisle: seat === half + 1, pointed: state.pointed === `${row}${seat}` }"
+        :tabindex="r === 4 && seat === half ? 0 : -1"
+        :aria-label="`${seatName(`${row}${seat}`)}, ${state.taken.includes(`${row}${seat}`) ? 'taken' : euro(priceOf(`${row}${seat}`))}`"
+        :aria-pressed="state.chosen.includes(`${row}${seat}`)"
+        :aria-disabled="state.taken.includes(`${row}${seat}`)"
+        @click="cinema.toggle(`${row}${seat}`)"
+        @pointerenter="cinema.point(`${row}${seat}`)"
+        @keydown="walk($event, r, seat)"
+      />
+    </div>
+  </div>
+</template>
