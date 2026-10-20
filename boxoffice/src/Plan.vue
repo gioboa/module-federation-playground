@@ -37,3 +37,19 @@ function walk(event: KeyboardEvent, row: number, seat: number) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.plan { --cell: 19px; display: grid; justify-content: center; }
+.screen { height: 3px; margin: 0 auto 8px; width: 62%; background: var(--ink); }
+.row { display: grid; grid-template-columns: 18px repeat(7, var(--cell)) 12px repeat(7, var(--cell)); align-items: center; }
+.row span { font-size: 12px; opacity: .7; }
+button { width: var(--cell); height: var(--cell); padding: 2px; border: 0; background: none; }
+.aisle { grid-column: 10; }
+button::before { content: ""; display: block; width: 100%; height: 100%; border: 1.5px solid var(--ink); border-radius: 3px 3px 5px 5px; transition: transform .2s cubic-bezier(.3, 1.8, .5, 1), background .15s; }
+button[aria-disabled="true"] { cursor: default; }
+button[aria-disabled="true"]::before { border-color: transparent; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+button:is(:hover, .pointed):not([aria-disabled="true"])::before { background: color-mix(in srgb, var(--accent) 35%, transparent); transform: scale(1.18); }
+button[aria-pressed="true"]::before { border-color: var(--accent); background: var(--accent) !important; }
+
+@media (max-width: 720px) { .plan { --cell: 23px; } }
+</style>
