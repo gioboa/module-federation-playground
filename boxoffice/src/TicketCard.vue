@@ -33,3 +33,18 @@ const moment = computed(() => `${Math.floor(ticket.moment)}:${String(Math.floor(
     </div>
   </article>
 </template>
+
+<style scoped>
+.ticket { background: color-mix(in srgb, var(--paper) 99%, transparent); color: var(--ink); }
+img { display: block; width: 100%; height: auto; }
+.body { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; padding: 18px 20px 16px; }
+h3, p { margin: 0; }
+h3 { font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+.body p:nth-of-type(odd) { justify-self: end; text-align: right; }
+.body p:first-of-type { align-self: end; }
+b { font-weight: 600; }
+.body p:nth-of-type(2) { justify-self: start; }
+.body p:nth-of-type(3) { justify-self: end; }
+svg { grid-column: 1 / -1; width: 100%; height: 34px; margin-top: 10px; fill: var(--ink); }
+.moment { grid-column: 1 / -1; justify-self: start !important; font-size: 14px; opacity: .8; }
+</style>
