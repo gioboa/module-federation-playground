@@ -25,3 +25,47 @@ function keys(event: KeyboardEvent) {
 onMounted(() => addEventListener("keydown", keys));
 onUnmounted(() => removeEventListener("keydown", keys));
 </script>
+
+<template>
+  <Transition name="desk" appear>
+    <section v-if="state.show && state.film && !state.ticket" class="desk" aria-label="Box office">
+      <div class="show">
+        <h1>{{ state.film.title }}</h1>
+        <p>{{ dayName(state.show.day) }}, {{ state.show.time }}</p>
+        <button type="button" class="quiet" @click="cinema.leave()">Back to the foyer</button>
+      </div>
+      <Plan />
+      <div class="choice">
+        <div class="view" role="status">
+          <template v-if="seat">
+            <h2>{{ seatName(seat) }}</h2>
+            <p v-if="free">{{ distance(seat).toFixed(1) }} m from the screen, which fills {{ viewAngle(seat).toFixed(0) }}° of your view.</p>
+            <p v-else>Somebody was faster.</p>
+          </template>
+          <template v-else>
+            <h2>Choose a seat</h2>
+            <p>You will see the film from there.</p>
+          </template>
+        </div>
+        <div class="pay">
+          <button type="button" class="solid" :disabled="!state.chosen.length" @click="buy">
+            {{ state.chosen.length ? `Buy ${state.chosen.length === 1 ? "1 seat" : `${state.chosen.length} seats`}, ${euro(total)}` : "Buy" }}
+          </button>
+          <button v-if="state.sitting" type="button" class="quiet" @click="cinema.sit()">See the whole room</button>
+          <button v-else-if="state.chosen.length" type="button" class="quiet" @click="cinema.sit(state.chosen.at(-1))">Sit down again</button>
+        </div>
+      </div>
+    </section>
+  </Transition>
+
+  <div v-if="state.ticket" class="done">
+    <div class="slot">
+      <TicketCard class="fresh" :ticket="state.ticket" />
+    </div>
+    <p role="status">See you there. This is a demo, so no money moved.</p>
+    <div class="after">
+      <button type="button" class="solid light" @click="cinema.leave()">Back to the foyer</button>
+      <a :href="state.ticket.frame" :download="`${state.ticket.title}.jpg`">Save the frame</a>
+    </div>
+  </div>
+</template>
