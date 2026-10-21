@@ -19,3 +19,17 @@ const bars = computed(() => {
 });
 const moment = computed(() => `${Math.floor(ticket.moment)}:${String(Math.floor((ticket.moment % 1) * 24)).padStart(2, "0")}`);
 </script>
+
+<template>
+  <article class="ticket" :style="{ '--paper': ticket.paper, '--ink': ticket.ink }" :aria-label="`Ticket for ${ticket.title}`">
+    <img v-if="ticket.frame" :src="ticket.frame" :alt="`A frame of ${ticket.title}`" width="717" height="300" />
+    <div class="body">
+      <h3>{{ ticket.title }}</h3>
+      <p>{{ dayName(ticket.show.day) }}, {{ ticket.show.time }}</p>
+      <p><b>{{ ticket.seats.join(", ") }}</b></p>
+      <p>{{ euro(ticket.price) }}</p>
+      <svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path :d="bars" /></svg>
+      <p class="moment">Your frame: second {{ moment }}</p>
+    </div>
+  </article>
+</template>
