@@ -101,3 +101,22 @@ h1, h2 { font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -.
 .after a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .light { background: #fff; color: #16181d; }
 .light:hover:enabled { background: #dcdcdc; }
+
+@media (max-width: 1020px) {
+  .desk { grid-template-columns: 1fr auto; gap: 18px 32px; }
+  .choice { grid-column: 1 / -1; grid-template-columns: 1fr auto; width: 100%; align-items: center; }
+  .view { min-height: 0; }
+}
+@media (max-width: 720px) {
+  .desk { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px 18px; }
+  .show { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+  .show p { margin: 0; grid-row: 2; }
+  h1, h2 { font-size: 22px; }
+  .choice { grid-template-columns: 1fr; gap: 10px; }
+  .view { min-height: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fresh, .done, .done > p, .after { animation: none; }
+  .desk-enter-active, .desk-leave-active { transition: none; }
+}
+</style>
