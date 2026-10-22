@@ -88,3 +88,16 @@ h1, h2 { font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -.
 .desk-enter-active { transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
 .desk-leave-active { transition: transform .35s ease-in; }
 .desk-enter-from, .desk-leave-to { transform: translateY(100%); }
+
+.done { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 20px; background: rgb(0 0 0 / .45); color: #fff; animation: dim .5s backwards; }
+@keyframes dim { from { background: transparent; } }
+/* The ticket comes out of the machine line by line. */
+.slot { width: min(480px, 100vw - 40px); overflow: hidden; border-top: 3px solid #fff; }
+.fresh { animation: print 1.5s .25s steps(16) backwards; }
+@keyframes print { from { transform: translateY(-101%); } }
+.done > p, .after { animation: appear .5s 1.7s backwards; }
+@keyframes appear { from { opacity: 0; } }
+.after { display: flex; align-items: center; gap: 22px; }
+.after a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.light { background: #fff; color: #16181d; }
+.light:hover:enabled { background: #dcdcdc; }
