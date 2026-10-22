@@ -69,3 +69,22 @@ onUnmounted(() => removeEventListener("keydown", keys));
     </div>
   </div>
 </template>
+
+<style scoped>
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; }
+.desk { display: grid; grid-template-columns: 1fr auto 1fr; gap: 40px; align-items: center; padding: 18px 32px 20px; background: color-mix(in srgb, var(--paper) 99%, transparent); color: var(--ink); }
+h1, h2 { font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -.025em; }
+.show p { margin: 4px 0 14px; }
+.choice { display: grid; gap: 14px; justify-self: end; width: min(372px, 100%); }
+.view { min-height: 82px; }
+.view p { margin-top: 4px; }
+.pay { display: flex; align-items: center; gap: 18px; }
+.solid { min-height: 50px; padding: 0 22px; border: 0; background: var(--ink); color: var(--paper); font-weight: 600; white-space: nowrap; transition: background .2s; }
+.solid:hover:enabled { background: var(--accent); }
+.solid:disabled { opacity: .35; }
+.quiet { white-space: nowrap; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.desk-enter-active { transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+.desk-leave-active { transition: transform .35s ease-in; }
+.desk-enter-from, .desk-leave-to { transform: translateY(100%); }
