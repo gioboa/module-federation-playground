@@ -22,3 +22,20 @@ export async function open(page: Page, title?: string) {
   if (title) await films(page).getByRole("button", { name: title }).click();
   await running(page);
 }
+
+/** Moves the film to a second, and stops it there. */
+export async function stopAt(page: Page, second: number) {
+  const pause = page.getByRole("button", { name: "Pause" });
+  if (await pause.isVisible()) await pause.click();
+  await page.getByRole("slider", { name: "Moment of the film" }).fill(String(second / 24));
+}
+
+/** The colour of the big picture at a place from 0 to 1, as #rrggbb. */
+export const colorAt = (page: Page, x: number, y: number) =>
+  page.evaluate(([x, y]) => {
+    const picture = [...document.querySelectorAll<HTMLCanvasElement>(".gate canvas")].at(-1)!;
+    const dot = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
+    const pen = dot.getContext("2d")!;
+    pen.drawImage(picture, Math.floor(picture.width * x), Math.floor(picture.height * y), 1, 1, 0, 0, 1, 1);
+    return `#${[...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+  }, [x, y]);
