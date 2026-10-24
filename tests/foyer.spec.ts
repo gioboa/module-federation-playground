@@ -36,3 +36,14 @@ test("the same moment is always the same picture", async ({ page }) => {
   await stopAt(page, 3);
   expect(await colorAt(page, 0.5, 0.4)).toBe("#f4b13d");
 });
+
+test("the film runs until somebody pauses it", async ({ page }) => {
+  await open(page);
+  const slider = page.getByRole("slider", { name: "Moment of the film" });
+  const first = await slider.inputValue();
+  await expect.poll(() => slider.inputValue()).not.toBe(first);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const stopped = await slider.inputValue();
+  await page.waitForTimeout(500);
+  expect(await slider.inputValue()).toBe(stopped);
+});
