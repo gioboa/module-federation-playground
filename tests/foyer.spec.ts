@@ -18,3 +18,11 @@ test("the programme is complete before the films are loaded", async ({ page }) =
   await expect(page.locator(".gate canvas")).toHaveCount(1);
   expect(loaded).toContain(origin("linea9"));
 });
+
+test("the page takes the colours of the film", async ({ page }) => {
+  await open(page);
+  const paper = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--paper"));
+  expect(await paper()).toBe("#fdf3dd");
+  await films(page).getByRole("button", { name: "Alta marea" }).click();
+  await expect.poll(paper).toBe("#e3efec");
+});
