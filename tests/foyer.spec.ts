@@ -26,3 +26,13 @@ test("the page takes the colours of the film", async ({ page }) => {
   await films(page).getByRole("button", { name: "Alta marea" }).click();
   await expect.poll(paper).toBe("#e3efec");
 });
+
+test("the same moment is always the same picture", async ({ page }) => {
+  await open(page);
+  await stopAt(page, 3);
+  expect(await colorAt(page, 0.5, 0.4)).toBe("#f4b13d");
+  await stopAt(page, 20.5);
+  expect(await colorAt(page, 0.02, 0.05)).toBe("#2a1a4a");
+  await stopAt(page, 3);
+  expect(await colorAt(page, 0.5, 0.4)).toBe("#f4b13d");
+});
