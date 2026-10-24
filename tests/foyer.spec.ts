@@ -1,0 +1,20 @@
+import { MANIFESTS, origin } from "../addresses.ts";
+import { colorAt, expect, film, films, open, running, stopAt, test } from "./cinema.ts";
+
+test("the programme is complete before the films are loaded", async ({ page }) => {
+  const loaded = new Set<string>();
+  page.on("request", (request) => {
+    if (/remoteEntry/.test(request.url())) loaded.add(new URL(request.url()).origin);
+  });
+  await open(page);
+  await expect(films(page).getByRole("button")).toHaveText(["Meridiana", "Linea 9", "Alta marea", "Contrappunto"]);
+  await expect(film(page)).toHaveText("Meridiana");
+  expect(loaded).toContain(origin("meridiana"));
+  expect(loaded).not.toContain(origin("linea9"));
+
+  await films(page).getByRole("button", { name: "Linea 9" }).click();
+  await expect(film(page)).toHaveText("Linea 9");
+  await expect(page.getByText("Tommaso Greco")).toBeVisible();
+  await expect(page.locator(".gate canvas")).toHaveCount(1);
+  expect(loaded).toContain(origin("linea9"));
+});
