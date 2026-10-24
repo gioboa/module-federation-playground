@@ -39,3 +39,13 @@ export const colorAt = (page: Page, x: number, y: number) =>
     pen.drawImage(picture, Math.floor(picture.width * x), Math.floor(picture.height * y), 1, 1, 0, 0, 1, 1);
     return `#${[...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
   }, [x, y]);
+
+/** Goes to the box office for tomorrow's first show. */
+export async function enter(page: Page) {
+  await page.getByRole("group", { name: "Tomorrow" }).getByRole("button").first().click();
+  await desk(page).waitFor({ timeout: 40_000 });
+}
+
+export async function freeSeats(page: Page, row = "") {
+  return desk(page).locator(`[data-seat^="${row}"]:not([aria-disabled="true"])`);
+}
