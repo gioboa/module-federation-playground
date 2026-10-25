@@ -65,3 +65,25 @@ test("a film without a manifest is not on the programme", async ({ page }) => {
   await expect(films(page).getByRole("button")).toHaveText(["Linea 9", "Alta marea", "Contrappunto"]);
   await expect(film(page)).toHaveText("Linea 9");
 });
+
+test("a private screening shows any film with an address", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Private screening" }).click();
+  const dialog = page.getByRole("dialog", { name: "Private screening" });
+  const ask = async (address: string) => {
+    await dialog.getByLabel("Address of the manifest").fill(address);
+    await dialog.getByRole("button", { name: "Show the film" }).click();
+  };
+  await ask("nonsense");
+  await expect(dialog.getByRole("status")).toHaveText("Enter an address that starts with http or https");
+  await ask("http://localhost:5999/mf-manifest.json");
+  await expect(dialog.getByRole("status")).toHaveText("Nobody answers at that address");
+  await ask(`${origin("foyer")}/programme.json`);
+  await expect(dialog.getByRole("status")).toHaveText("There is no film at that address");
+
+  await ask(MANIFESTS.polvere);
+  await expect(film(page)).toHaveText("Polvere");
+  await running(page);
+  await stopAt(page, 16);
+  expect(await colorAt(page, 0.01, 0.02)).toBe("#1b1712");
+});
