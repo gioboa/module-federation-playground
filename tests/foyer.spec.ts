@@ -47,3 +47,21 @@ test("the film runs until somebody pauses it", async ({ page }) => {
   await page.waitForTimeout(500);
   expect(await slider.inputValue()).toBe(stopped);
 });
+
+test("a reel that does not arrive can be asked for again", async ({ page }) => {
+  const entry = `${origin("linea9")}/remoteEntry.js*`;
+  await page.route(entry, (route) => route.abort());
+  await open(page);
+  await films(page).getByRole("button", { name: "Linea 9" }).click();
+  await expect(page.getByRole("alert")).toContainText("The reel has not arrived.");
+  await page.unroute(entry);
+  await page.getByRole("button", { name: "Ask again" }).click();
+  await running(page);
+});
+
+test("a film without a manifest is not on the programme", async ({ page }) => {
+  await page.route(MANIFESTS.meridiana, (route) => route.abort());
+  await open(page);
+  await expect(films(page).getByRole("button")).toHaveText(["Linea 9", "Alta marea", "Contrappunto"]);
+  await expect(film(page)).toHaveText("Linea 9");
+});
