@@ -87,3 +87,12 @@ test("a private screening shows any film with an address", async ({ page }) => {
   await stopAt(page, 16);
   expect(await colorAt(page, 0.01, 0.02)).toBe("#1b1712");
 });
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("the film waits on a good frame", async ({ page }) => {
+    await open(page);
+    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+    await expect(page.getByRole("slider", { name: "Moment of the film" })).toHaveAttribute("aria-valuetext", "21 of 24 seconds");
+  });
+});
