@@ -1,0 +1,28 @@
+import { origin } from "../addresses.ts";
+import { desk, enter, expect, film, freeSeats, open, test } from "./cinema.ts";
+
+const dev = Boolean(process.env.CINEMA_DEV);
+
+test("from the showtime to the ticket", async ({ page }) => {
+  await open(page);
+  await enter(page);
+  await expect(desk(page).getByRole("heading", { name: "Meridiana" })).toBeVisible();
+  await expect(desk(page).getByRole("button", { name: "Buy" })).toBeDisabled();
+
+  const seats = await freeSeats(page, "F");
+  await seats.first().click();
+  await expect(seats.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(desk(page).getByRole("status")).toContainText(/m from the screen, which fills \d+° of your view/);
+  await seats.last().click();
+  await desk(page).getByRole("button", { name: "Buy 2 seats, €19.00" }).click();
+
+  const ticket = page.getByRole("article", { name: "Ticket for Meridiana" });
+  await expect(ticket).toContainText(/F\d+, F\d+/);
+  await expect(ticket.getByRole("img")).toHaveAttribute("src", /^data:image\/jpeg/);
+  await page.getByRole("button", { name: "Back to the foyer" }).click();
+  await expect(film(page)).toHaveText("Meridiana");
+
+  await page.reload();
+  await page.getByRole("button", { name: "Tickets (1)" }).click();
+  await expect(page.getByRole("dialog", { name: "Your tickets" }).getByRole("article")).toContainText("€19.00");
+});
