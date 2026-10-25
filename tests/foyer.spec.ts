@@ -96,3 +96,12 @@ test.describe("with reduced motion", () => {
     await expect(page.getByRole("slider", { name: "Moment of the film" })).toHaveAttribute("aria-valuetext", "21 of 24 seconds");
   });
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("nothing is wider than the screen", async ({ page }) => {
+    await open(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await expect(page.getByRole("group", { name: "Tomorrow" })).toBeInViewport();
+  });
+});
