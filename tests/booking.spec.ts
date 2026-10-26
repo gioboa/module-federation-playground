@@ -26,3 +26,15 @@ test("from the showtime to the ticket", async ({ page }) => {
   await page.getByRole("button", { name: "Tickets (1)" }).click();
   await expect(page.getByRole("dialog", { name: "Your tickets" }).getByRole("article")).toContainText("€19.00");
 });
+
+test("the auditorium is loaded when somebody comes near the showtimes", async ({ page }) => {
+  const heavy: string[] = [];
+  page.on("request", (request) => {
+    if (dev ? /room.*(three|seats)/.test(request.url()) : request.url().startsWith(origin("room")) && /assets/.test(request.url())) heavy.push(request.url());
+  });
+  await open(page);
+  await page.waitForTimeout(1000);
+  expect(heavy).toEqual([]);
+  await page.getByRole("region", { name: "Showtimes" }).hover();
+  await expect.poll(() => heavy.length).toBeGreaterThan(0);
+});
