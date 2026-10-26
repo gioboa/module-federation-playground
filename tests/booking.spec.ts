@@ -76,3 +76,17 @@ test("without the auditorium the foyer still works", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(desk(page)).toBeVisible({ timeout: 40_000 });
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("the whole plan fits", async ({ page }) => {
+    await open(page);
+    await enter(page);
+    for (const seat of ["A1", "A14", "H1", "H14"]) {
+      const box = (await desk(page).locator(`[data-seat="${seat}"]`).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+    }
+    await expect(desk(page).getByRole("button", { name: "Buy" })).toBeInViewport();
+  });
+});
