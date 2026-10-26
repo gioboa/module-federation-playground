@@ -38,3 +38,20 @@ test("the auditorium is loaded when somebody comes near the showtimes", async ({
   await page.getByRole("region", { name: "Showtimes" }).hover();
   await expect.poll(() => heavy.length).toBeGreaterThan(0);
 });
+
+test("seats of other people cannot be taken, and Escape goes back step by step", async ({ page }) => {
+  await open(page, "Contrappunto");
+  await enter(page);
+  const taken = desk(page).locator('[data-seat][aria-disabled="true"]').first();
+  await taken.click({ force: true }); // Playwright does not click what is disabled.
+  await expect(taken).toHaveAttribute("aria-pressed", "false");
+  await expect(desk(page).getByRole("status")).toContainText("Somebody was faster.");
+
+  await (await freeSeats(page, "D")).first().click();
+  await expect(desk(page).getByRole("button", { name: "See the whole room" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(desk(page).getByRole("button", { name: "Sit down again" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(desk(page)).toHaveCount(0);
+  await expect(film(page)).toHaveText("Contrappunto");
+});
