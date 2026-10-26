@@ -55,3 +55,12 @@ test("seats of other people cannot be taken, and Escape goes back step by step",
   await expect(desk(page)).toHaveCount(0);
   await expect(film(page)).toHaveText("Contrappunto");
 });
+
+test("the arrow keys walk through the seats", async ({ page }) => {
+  await open(page);
+  await enter(page);
+  await desk(page).locator('[data-seat="E7"]').focus();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowRight");
+  await expect(desk(page).locator('[data-seat="D8"]')).toBeFocused();
+});
