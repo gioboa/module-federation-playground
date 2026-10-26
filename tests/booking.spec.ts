@@ -64,3 +64,15 @@ test("the arrow keys walk through the seats", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(desk(page).locator('[data-seat="D8"]')).toBeFocused();
 });
+
+test("without the auditorium the foyer still works", async ({ page }) => {
+  test.skip(dev, "In dev the auditorium is part of the same server");
+  const room = `${origin("room")}/**`;
+  await page.route(room, (route) => route.abort());
+  await open(page);
+  await page.getByRole("group", { name: "Tomorrow" }).getByRole("button").first().click();
+  await expect(page.getByRole("alert")).toContainText("The doors of the auditorium are stuck.");
+  await page.unroute(room);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(desk(page)).toBeVisible({ timeout: 40_000 });
+});
