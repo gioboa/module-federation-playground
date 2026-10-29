@@ -1,0 +1,33 @@
+{
+  "name": "vetro",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.8",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --stream dev",
+    "build": "pnpm -r build",
+    "preview": "pnpm -r --parallel --stream preview",
+    "typecheck": "tsc -p tsconfig.json --runExternalCode && svelte-check --workspace arena --tsconfig ../tsconfig.json --fail-on-warnings",
+    "test:unit": "node --test packages/court/test/*.test.ts",
+    "test": "pnpm test:unit && pnpm build && playwright test",
+    "test:dev": "VETRO_DEV=1 playwright test",
+    "screenshots": "SCREENSHOTS=1 playwright test screenshots --workers=1"
+  },
+  "devDependencies": {
+    "@module-federation/runtime": "catalog:",
+    "@module-federation/vite": "catalog:",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "svelte": "catalog:",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "catalog:"
+  }
+}
