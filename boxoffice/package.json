@@ -1,8 +1,0 @@
-{
-  "name": "@controcampo/boxoffice",
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "@controcampo/projector": "workspace:*", "vue": "^3.5.48" },
-  "devDependencies": { "@module-federation/vite": "catalog:", "@vitejs/plugin-vue": "^6.1.2", "vite": "catalog:" }
-}

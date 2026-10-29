@@ -1,8 +1,0 @@
-{
-  "name": "@controcampo/room",
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "@controcampo/projector": "workspace:*", "three": "^0.188.0" },
-  "devDependencies": { "@module-federation/vite": "catalog:", "vite": "catalog:" }
-}

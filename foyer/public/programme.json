@@ -1,6 +1,0 @@
-[
-  { "manifest": "http://localhost:5601/mf-manifest.json", "times": ["16:00", "21:15"] },
-  { "manifest": "http://localhost:5602/mf-manifest.json", "times": ["18:30", "22:45"] },
-  { "manifest": "http://localhost:5603/films/altamarea/mf-manifest.json", "times": ["17:15", "20:00"] },
-  { "manifest": "http://localhost:5604/mf-manifest.json", "times": ["19:00", "23:00"] }
-]

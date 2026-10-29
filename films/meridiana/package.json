@@ -1,8 +1,0 @@
-{
-  "name": "@controcampo/meridiana",
-  "private": true,
-  "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "@controcampo/projector": "workspace:*", "@fontsource-variable/bodoni-moda": "^6.0.0" },
-  "devDependencies": { "@module-federation/vite": "catalog:", "vite": "catalog:" }
-}
