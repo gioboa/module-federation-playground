@@ -29,3 +29,6 @@ export const MANIFESTS = {
 export function serve(app: App) {
   return { port: PORTS[app], strictPort: true, cors: true, origin: origin(app) };
 }
+
+/** One match for the whole page: with a second copy the picture and the score would disagree. */
+export const courtShare = { "@vetro/court": { singleton: true, import: false } } as const;
