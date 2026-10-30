@@ -14,3 +14,14 @@ export const PORTS = {
 export type App = keyof typeof PORTS;
 
 export const origin = (app: App) => `http://localhost:${PORTS[app]}`;
+
+export const MANIFESTS = {
+  stage: `${origin("stage")}/mf-manifest.json`,
+  analyst: `${origin("analyst")}/mf-manifest.json`,
+  muro: `${origin("muro")}/mf-manifest.json`,
+  zurda: `${origin("zurda")}/mf-manifest.json`,
+  cannone: `${origin("cannone")}/mf-manifest.json`,
+  volpe: `${origin("volpe")}/players/volpe/mf-manifest.json`,
+  lampo: `${origin("lampo")}/mf-manifest.json`,
+  azzardo: `${origin("azzardo")}/mf-manifest.json`,
+} as const;
