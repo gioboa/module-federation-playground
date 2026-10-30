@@ -25,3 +25,7 @@ export const MANIFESTS = {
   lampo: `${origin("lampo")}/mf-manifest.json`,
   azzardo: `${origin("azzardo")}/mf-manifest.json`,
 } as const;
+
+export function serve(app: App) {
+  return { port: PORTS[app], strictPort: true, cors: true, origin: origin(app) };
+}
