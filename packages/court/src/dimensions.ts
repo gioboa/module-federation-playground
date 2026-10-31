@@ -11,3 +11,13 @@ export const GRAVITY = 9.81;
 
 /** The net hangs from 92 cm at the posts to 88 cm in the middle. */
 export const netHeight = (x: number) => 0.88 + 0.04 * Math.min(1, Math.abs(x) / HALF_WIDTH);
+
+/** Side walls step down as they come forward: glass at the back, mesh along the middle. */
+export function sideWall(z: number) {
+  const back = HALF_LENGTH - Math.abs(z);
+  if (back <= 2) return { glass: 3, top: 4 };
+  if (back <= 4) return { glass: 2, top: 3 };
+  return { glass: 0, top: 3 };
+}
+
+export const BACK_WALL = { glass: 3, top: 4 } as const;
