@@ -32,3 +32,8 @@ export function serve(app: App) {
 
 /** One match for the whole page: with a second copy the picture and the score would disagree. */
 export const courtShare = { "@vetro/court": { singleton: true, import: false } } as const;
+
+/** Remotes have no index.html, so the bundler needs an entry to start from. */
+export function remoteBuild(input: string) {
+  return { target: "esnext", rollupOptions: { input } };
+}
