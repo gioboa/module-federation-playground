@@ -11,3 +11,6 @@ export function seeded(seed: number): Random {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** Roughly normal, never beyond three. */
+export const wobble = (random: Random) => (random() + random() + random() + random() + random() + random() - 3) * 1;
