@@ -21,3 +21,8 @@ export function sideWall(z: number) {
 }
 
 export const BACK_WALL = { glass: 3, top: 4 } as const;
+
+/** Team 0 plays at positive z, team 1 at negative z. */
+export const sideOf = (team: Team) => (team === 0 ? 1 : -1);
+export const other = (team: Team): Team => (team === 0 ? 1 : 0);
+export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
