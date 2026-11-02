@@ -38,3 +38,6 @@ export const STROKES: Record<ShotName, Stroke> = {
   vibora: { speed: [13, 19], bounce: 0.58, skid: 0.88, risk: 1.05, overhead: true },
   remate: { speed: [18, 28], bounce: 0.86, skid: 0.88, risk: 1.35, overhead: true },
 };
+
+/** Below this height nobody can hit an overhead. */
+export const OVERHEAD = 1.85;
