@@ -44,3 +44,11 @@ export function ballAt(flight: Flight, time: number): Vec {
   const arc = flight.arcs.find(({ end }) => time <= end) ?? flight.arcs.at(-1)!;
   return arcAt(arc, Math.min(Math.max(time, arc.start), arc.end));
 }
+
+/** Seconds until something falling reaches a height. */
+export const fallTime = (y: number, vy: number, height: number) =>
+  (vy + Math.sqrt(Math.max(0, vy * vy + 2 * GRAVITY * (y - height)))) / GRAVITY;
+
+/** Seconds until a wall is reached. */
+const until = (from: number, speed: number, wall: number) =>
+  Math.abs(speed) < EPSILON ? Infinity : (Math.sign(speed) * wall - from) / speed;
