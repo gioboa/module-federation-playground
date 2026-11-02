@@ -30,3 +30,17 @@ export type Launch = {
 const EPSILON = 1e-7;
 /** Seconds of rolling on after the end. */
 const TAIL = 1.7;
+
+export function arcAt(arc: Arc, time: number): Vec {
+  const t = time - arc.start;
+  return {
+    x: arc.from.x + arc.speed.x * t,
+    y: arc.from.y + arc.speed.y * t - (GRAVITY / 2) * t * t,
+    z: arc.from.z + arc.speed.z * t,
+  };
+}
+
+export function ballAt(flight: Flight, time: number): Vec {
+  const arc = flight.arcs.find(({ end }) => time <= end) ?? flight.arcs.at(-1)!;
+  return arcAt(arc, Math.min(Math.max(time, arc.start), arc.end));
+}
