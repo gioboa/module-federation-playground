@@ -52,3 +52,34 @@ export const fallTime = (y: number, vy: number, height: number) =>
 /** Seconds until a wall is reached. */
 const until = (from: number, speed: number, wall: number) =>
   Math.abs(speed) < EPSILON ? Infinity : (Math.sign(speed) * wall - from) / speed;
+
+/** The whole path of a shot that nobody touches: the floor, the glass, the mesh, the net and how it ends. */
+export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Flight {
+  const arcs: Arc[] = [];
+  const touches: Touch[] = [];
+  const mine = sideOf(team);
+  let time = at;
+  let p = { ...from };
+  let v = { ...speed };
+  let bounced = false;
+  let outside = false;
+  let ending: { verdict: Verdict; at: number } | undefined;
+
+  const end = (verdict: Verdict) => (ending ??= { verdict, at: time });
+  const move = (seconds: number) => {
+    const arc = { start: time, end: time + seconds, from: p, speed: v };
+    arcs.push(arc);
+    p = arcAt(arc, arc.end);
+    v = { ...v, y: v.y - GRAVITY * seconds };
+    time = arc.end;
+  };
+  const touch = (what: Touch["what"], force: number) => touches.push({ at: time, what, spot: { ...p }, force: Math.abs(force) });
+
+  for (let i = 0; i < 60 && !(ending && time > ending.at + TAIL); i++) {
+    const floor = fallTime(p.y, v.y, BALL);
+    const side = outside ? Infinity : until(p.x, v.x, HALF_WIDTH - BALL);
+    const back = outside ? Infinity : until(p.z, v.z, HALF_LENGTH - BALL);
+    const crossing = -p.z / v.z;
+    const net = !outside && crossing > EPSILON ? crossing : Infinity;
+    const next = Math.min(floor, side, back, net);
+    move(Math.max(0, next));
