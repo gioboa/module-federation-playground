@@ -97,3 +97,16 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
       p.z = -way * 0.02;
       continue;
     }
+
+    if (next === floor) {
+      touch("floor", v.y);
+      if (bounced) end("bounced");
+      else if (Math.sign(p.z) === mine) end("net");
+      else if (box && (Math.abs(p.z) > SERVICE_LINE || Math.sign(p.x) !== box)) end("out");
+      const [up, along] = bounced ? [0.66, 0.75] : [bounce, skid];
+      bounced = true;
+      v = { x: v.x * along, y: -v.y * up, z: v.z * along };
+      p.y = BALL;
+      if (v.y < 0.25) break;
+      continue;
+    }
