@@ -83,3 +83,17 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
     const net = !outside && crossing > EPSILON ? crossing : Infinity;
     const next = Math.min(floor, side, back, net);
     move(Math.max(0, next));
+
+    if (next === net) {
+      const way = Math.sign(v.z);
+      if (p.y > netHeight(p.x) + BALL) {
+        // Nudged past the net, so that it is not met twice.
+        p.z = way * EPSILON * 10;
+        continue;
+      }
+      touch("net", v.z);
+      end(bounced ? "bounced" : "net");
+      v = { x: v.x * 0.15, y: Math.min(v.y, 0) * 0.2, z: -v.z * 0.06 };
+      p.z = -way * 0.02;
+      continue;
+    }
