@@ -110,3 +110,22 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
       if (v.y < 0.25) break;
       continue;
     }
+
+    const wall = next === back ? BACK_WALL : sideWall(p.z);
+    if (p.y > wall.top) {
+      end(bounced ? "over" : "out");
+      outside = true;
+      continue;
+    }
+    if (!bounced) end("out");
+    const glass = p.y <= wall.glass;
+    const axis = next === back ? "z" : "x";
+    touch(glass ? "glass" : "mesh", v[axis]);
+    const [through, along] = glass ? [0.72, 0.92] : [0.42, 0.7];
+    v = { x: v.x * along, y: v.y * along, z: v.z * along, [axis]: -v[axis] * through };
+    p[axis] = Math.sign(p[axis]) * ((axis === "z" ? HALF_LENGTH : HALF_WIDTH) - BALL);
+  }
+
+  const { verdict, at: over } = ending ?? { verdict: "bounced" as const, at: time };
+  return { start: at, end: over, arcs, touches, verdict };
+}
