@@ -16,3 +16,9 @@ export function moveAt(move: Move, time: number): Spot & { vx: number; vz: numbe
   const pace = (axis: "x" | "z") => (move.from[axis] - move.to[axis]) * dStart + move.speed[axis] * dPull;
   return { x: on("x"), z: on("z"), vx: pace("x"), vz: pace("z") };
 }
+
+/** Leaves a run at some moment for a new place. */
+export function redirect(move: Move, time: number, to: Spot, end: number): Move {
+  const now = moveAt(move, time);
+  return { start: time, end, from: { x: now.x, z: now.z }, to, speed: { x: now.vx, z: now.vz } };
+}
