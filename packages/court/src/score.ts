@@ -34,3 +34,8 @@ export function award(score: Score, team: Team): Score {
   const taken = sets.filter((set) => set[team] > set[other(team)]).length;
   return { points: [0, 0], games: [0, 0], sets, ...(taken === 2 && { winner: team }) };
 }
+
+export function pointNames(score: Score): [string, string] {
+  const name = (points: number) => (isTieBreak(score) ? String(points) : ["0", "15", "30", "40"][points]!);
+  return [name(score.points[0]), name(score.points[1])];
+}
