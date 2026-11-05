@@ -23,3 +23,15 @@ export function fair({ speed, power, touch }: Skills): Skills {
 
 /** For the `manifest.additionalData` option of the federation plugin. */
 export const writeCard = (card: Card) => ({ stats }: { stats: object }) => ({ ...stats, player: card });
+
+export function readCard(manifest: unknown): Card | undefined {
+  const player = (manifest as { player?: Partial<Card> } | null)?.player;
+  if (!player || typeof player.name !== "string" || !player.name.trim() || typeof player.skills !== "object") return;
+  return {
+    name: player.name.trim().slice(0, 14),
+    hand: player.hand === "left" ? "left" : "right",
+    style: String(player.style ?? "").slice(0, 140),
+    skills: fair(player.skills as Skills),
+    built: String(player.built ?? "").slice(0, 40),
+  };
+}
