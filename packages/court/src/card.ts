@@ -10,3 +10,13 @@ export type Card = {
   /** What the app is built with. */
   built: string;
 };
+
+/** Everybody gets the same amount of talent, and chooses where to spend it. */
+export const TALENT = 1.8;
+
+export function fair({ speed, power, touch }: Skills): Skills {
+  const wish = [speed, power, touch].map((value) => Math.min(1, Math.max(0.05, Number(value) || 0.05)));
+  const scale = Math.min(1, TALENT / wish.reduce((sum, value) => sum + value, 0));
+  const [s, p, t] = wish.map((value) => value * scale) as [number, number, number];
+  return { speed: s, power: p, touch: t };
+}
