@@ -20,3 +20,6 @@ export function fair({ speed, power, touch }: Skills): Skills {
   const [s, p, t] = wish.map((value) => value * scale) as [number, number, number];
   return { speed: s, power: p, touch: t };
 }
+
+/** For the `manifest.additionalData` option of the federation plugin. */
+export const writeCard = (card: Card) => ({ stats }: { stats: object }) => ({ ...stats, player: card });
