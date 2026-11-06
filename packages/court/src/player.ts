@@ -27,3 +27,15 @@ export type Situation = {
 /** Where the ball should bounce on the other side. */
 export type Play = {
   shot: ShotName;
+  /** -5 is the left wall, 5 the right one. */
+  x: number;
+  /** 0 is the net, 10 the back glass. */
+  depth: number;
+  /** From 0, the slowest, to 1. */
+  pace: number;
+};
+
+export type Player = { play(situation: Situation): Play };
+
+/** What a player's app exposes as "./player". */
+export type PlayerModule = { player: Player };
