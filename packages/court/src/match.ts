@@ -53,3 +53,14 @@ export type Rally = {
 };
 
 type Reach = { place: number; at: number; stretch: number; stand: Spot; grip: Grip };
+
+export const LEAD = 2.1;
+const PAUSE = 3.6;
+const STEP = 1 / 50;
+const teamOf = (place: number): Team => (place < 2 ? 0 : 1);
+const mateOf = (place: number) => place ^ 1;
+/** The side of x a place covers. Team 1 faces the other way. */
+const wingOf = (place: number) => (place === 0 || place === 3 ? -1 : 1);
+const runSpeed = (slot: Slot) => 3.1 + 1.9 * slot.card.skills.speed;
+const mix = (low: number, high: number, share: number) => low + (high - low) * share;
+const still = (spot: Spot, at = 0): Move => ({ start: at, end: at, from: spot, to: spot, speed: { x: 0, z: 0 } });
