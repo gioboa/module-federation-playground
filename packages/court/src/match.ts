@@ -1,0 +1,55 @@
+import { aim } from "./aim.ts";
+import type { Card } from "./card.ts";
+import { BALL, clamp, GRAVITY, HALF_LENGTH, HALF_WIDTH, other, SERVICE_LINE, sideOf, type Spot, type Team, type Vec } from "./dimensions.ts";
+import { type Arc, ballAt, fallTime, type Flight, fly } from "./flight.ts";
+import { type Move, moveAt, redirect } from "./moves.ts";
+import type { Play, Player, Situation } from "./player.ts";
+import { type Random, seeded, wobble } from "./random.ts";
+import { award, isGoldenPoint, LOVE, type Score } from "./score.ts";
+import { OVERHEAD, type ShotName, STROKES } from "./shots.ts";
+
+export type { Move } from "./moves.ts";
+
+/** Somebody in one of the four places: 0 and 1 are the left and right of team 0, 2 and 3 of team 1. */
+export type Slot = { id: string; card: Card; player: Player };
+export type Lineup = readonly [Slot, Slot, Slot, Slot];
+export type Grip = "forehand" | "backhand" | "overhead";
+
+/** A hit, and everything the ball does until the next one. */
+export type Contact = {
+  at: number;
+  /** The next hit, or the end of the point. */
+  until: number;
+  place: number;
+  slot: Slot;
+  shot: ShotName;
+  grip: Grip;
+  spot: Vec;
+  flight: Flight;
+  stretch: number;
+  /** Km/h. */
+  speed: number;
+  /** Who gets to it, and when. */
+  next?: { place: number; at: number; grip: Grip };
+  /** The player's code threw, or answered nonsense. */
+  broken?: string;
+};
+
+export type Rally = {
+  id: number;
+  start: number;
+  /** When the point is decided, and when the next one begins. */
+  decided?: number;
+  end?: number;
+  before: Score;
+  after?: Score;
+  winner?: Team;
+  serving: number;
+  fault: boolean;
+  /** The ball in the hand of the server, then dropped and hit after its bounce. */
+  toss: Arc[];
+  contacts: Contact[];
+  moves: [Move[], Move[], Move[], Move[]];
+};
+
+type Reach = { place: number; at: number; stretch: number; stand: Spot; grip: Grip };
