@@ -118,3 +118,11 @@ export class Match {
     this.lineups.push({ at: this.now, slots: this.slots.with(place, slot) as unknown as Lineup });
     this.tell();
   }
+
+  lineupAt(time: number) {
+    return this.lineups.findLast(({ at }) => at <= time)?.slots ?? this.lineups[0]!.slots;
+  }
+
+  rallyAt(time: number) {
+    return this.rallies.findLast(({ start }) => start <= time) ?? this.rallies[0];
+  }
