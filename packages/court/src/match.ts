@@ -112,3 +112,9 @@ export class Match {
     this.now = Math.max(this.now, until);
     if (changed) this.tell();
   }
+
+  /** From now on somebody else plays in this place, also in the middle of a rally. */
+  substitute(place: number, slot: Slot) {
+    this.lineups.push({ at: this.now, slots: this.slots.with(place, slot) as unknown as Lineup });
+    this.tell();
+  }
