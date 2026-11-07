@@ -126,3 +126,16 @@ export class Match {
   rallyAt(time: number) {
     return this.rallies.findLast(({ start }) => start <= time) ?? this.rallies[0];
   }
+
+  private standing(place: number, time: number): Spot {
+    const { x, z } = moveAt(this.rally!.moves[place]!.at(-1)!, time);
+    return { x, z };
+  }
+
+  private send(place: number, time: number, to: Spot, latest = Infinity) {
+    const moves = this.rally!.moves[place]!;
+    const now = moveAt(moves.at(-1)!, time);
+    const distance = Math.hypot(to.x - now.x, to.z - now.z);
+    const end = time + 0.18 + distance / (runSpeed(this.slots[place]!) * 0.72);
+    moves.push(redirect(moves.at(-1)!, time, to, Math.max(time + 0.05, Math.min(end, latest))));
+  }
