@@ -99,3 +99,16 @@ export class Match {
   private tell() {
     for (const listener of this.listeners) listener();
   }
+
+  /** Plays on until a moment. */
+  play(until: number) {
+    let changed = false;
+    while (this.pending && this.pending.at <= until) {
+      const { run } = this.pending;
+      this.pending = undefined;
+      run();
+      changed = true;
+    }
+    this.now = Math.max(this.now, until);
+    if (changed) this.tell();
+  }
