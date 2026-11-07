@@ -89,3 +89,13 @@ export class Match {
   get rally() {
     return this.rallies.at(-1);
   }
+
+  /** Tells about hits, points and substitutions. */
+  onChange(listener: () => void) {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  }
+
+  private tell() {
+    for (const listener of this.listeners) listener();
+  }
