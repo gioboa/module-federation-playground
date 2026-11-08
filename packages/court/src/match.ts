@@ -205,3 +205,9 @@ export class Match {
       this.schedule(flight.end, () => this.decide(contact));
     }
   }
+
+  private pendingTime = 0;
+
+  private schedule(at: number, run: () => void) {
+    this.pending = { at, run: () => ((this.pendingTime = at), run()) };
+  }
