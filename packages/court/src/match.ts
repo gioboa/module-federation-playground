@@ -182,3 +182,26 @@ export class Match {
     const speed = aim(spot, x, z, mix(slow, fast, (second ? 0.2 : 0.65) * (0.7 + power * 0.4)), 0.14 + wobble(this.random) * 0.07);
     this.fly(place, "saque", "forehand", spot, speed, 0, -wing);
   }
+
+  /** Sends the ball off, and finds out who gets to it. */
+  private fly(place: number, shot: ShotName, grip: Grip, spot: Vec, speed: Vec, stretch: number, box?: number, broken?: string) {
+    const at = this.pendingTime;
+    const team = teamOf(place);
+    const { bounce, skid } = STROKES[shot];
+    const flight = fly({ at, from: spot, speed, team, bounce, skid, box });
+    const contact: Contact = {
+      at, until: flight.end, place, slot: this.slots[place]!, shot, grip, spot, flight, stretch,
+      speed: Math.hypot(speed.x, speed.y, speed.z) * 3.6, broken,
+    };
+    this.rally!.contacts.push(contact);
+
+    const reach = this.reach(contact);
+    this.spread(contact, reach);
+    if (reach) {
+      contact.until = reach.at;
+      contact.next = { place: reach.place, at: reach.at, grip: reach.grip };
+      this.schedule(reach.at, () => this.hit(reach));
+    } else {
+      this.schedule(flight.end, () => this.decide(contact));
+    }
+  }
