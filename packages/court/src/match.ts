@@ -139,3 +139,32 @@ export class Match {
     const end = time + 0.18 + distance / (runSpeed(this.slots[place]!) * 0.72);
     moves.push(redirect(moves.at(-1)!, time, to, Math.max(time + 0.05, Math.min(end, latest))));
   }
+
+  private begin(at: number, fault: boolean) {
+    const last = this.rally;
+    const { points } = this.score;
+    const serving = this.server;
+    const side = sideOf(teamOf(serving));
+    // The first point is served from the right, as the server sees it.
+    const wing = ((points[0] + points[1]) % 2 === 0 ? 1 : -1) * side;
+    const hit = at + (fault ? LEAD * 0.75 : LEAD);
+    const stand = { x: wing * 2.1, z: side * 7.35 };
+    const hand = this.slots[serving]!.card.hand === "right" ? 1 : -1;
+    const ball = { x: stand.x + side * hand * 0.55, y: 1.05, z: stand.z - side * 0.3 };
+
+    const homes = [0, 1, 2, 3].map((place): Spot => {
+      const mine = sideOf(teamOf(place));
+      if (place === serving) return stand;
+      if (place === mateOf(serving)) return { x: -wing * 2.3, z: mine * 2.9 };
+      // The receiver waits across from the server.
+      return { x: wingOf(place) * 2.7, z: mine * (Math.sign(wingOf(place)) === -wing ? 8.2 : 7.2) };
+    });
+    const rally: Rally = {
+      id: this.rallies.length, start: at, before: this.score, serving, fault, contacts: [],
+      toss: toss(ball, hit),
+      moves: homes.map((home, place) => [last ? still(moveAt(last.moves[place]!.at(-1)!, at), at) : still(home)]) as Rally["moves"],
+    };
+    this.rallies.push(rally);
+    for (let place = 0; place < 4; place++) this.send(place, at, homes[place]!, hit - 0.7);
+    this.schedule(hit, () => this.serve(hit, wing, fault));
+  }
