@@ -211,3 +211,47 @@ export class Match {
   private schedule(at: number, run: () => void) {
     this.pending = { at, run: () => ((this.pendingTime = at), run()) };
   }
+
+  /** The best chance to hit the ball back, if there is one. */
+  private reach({ flight, place, shot, at }: Contact): Reach | undefined {
+    if (flight.verdict === "net") return;
+    const team = other(teamOf(place));
+    const side = sideOf(team);
+    const bounce = flight.touches.find(({ what }) => what === "floor")?.at ?? Infinity;
+    // A ball that is going out is left alone.
+    if (flight.verdict === "out") return;
+    const wing = Math.sign(ballAt(flight, bounce).x) || 1;
+    const places = [team * 2, team * 2 + 1].filter((own) => shot !== "saque" || wingOf(own) === wing);
+
+    let best: (Reach & { worth: number }) | undefined;
+    for (const own of places) {
+      const slot = this.slots[own]!;
+      const here = this.standing(own, at);
+      const speed = runSpeed(slot);
+      const hand = slot.card.hand === "right" ? 1 : -1;
+      const taste = this.random() * 0.25;
+      for (let time = at + 0.2; time < flight.end; time += STEP) {
+        if (shot === "saque" && time <= bounce) continue;
+        const ball = ballAt(flight, time);
+        const depth = ball.z * side;
+        if (depth < 0.35 || depth > 9.7 || ball.y < 0.22 || ball.y > 2.75) continue;
+        const high = ball.y > OVERHEAD;
+        const offsets: [number, Grip][] = high ? [[hand * 0.25, "overhead"]] : [[hand * 0.62, "forehand"], [-hand * 0.58, "backhand"]];
+        for (const [offset, grip] of offsets) {
+          const stand = {
+            x: clamp(ball.x - offset * side, -HALF_WIDTH + 0.35, HALF_WIDTH - 0.35),
+            z: side * clamp(depth + 0.35, 0.6, HALF_LENGTH - 0.35),
+          };
+          const distance = Math.hypot(stand.x - here.x, stand.z - here.z);
+          const slack = time - at - (this.rally!.contacts.length < 3 ? 0 : 0.32) - Math.min(0.2, distance * 0.2) - distance / speed;
+          if (slack < 0) continue;
+          const height = high ? 1.05 : ball.y < 0.45 ? 0.35 : ball.y < 1.45 ? 1 : 0.65;
+          const worth =
+            height + Math.min(slack, 0.45) * 2.4 - (time - at) * 0.28 + (depth < 4.5 ? 0.45 : 0) +
+            (grip === "backhand" ? -0.2 : 0) + taste;
+          if (!best || worth > best.worth) best = { place: own, at: time, stretch: 1 - clamp(slack / 0.5, 0, 1), stand, grip, worth };
+        }
+      }
+    }
+    return best;
+  }
