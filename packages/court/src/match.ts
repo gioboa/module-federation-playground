@@ -168,3 +168,17 @@ export class Match {
     for (let place = 0; place < 4; place++) this.send(place, at, homes[place]!, hit - 0.7);
     this.schedule(hit, () => this.serve(hit, wing, fault));
   }
+
+  private serve(at: number, wing: number, second: boolean) {
+    const place = this.server;
+    const side = sideOf(teamOf(place));
+    const slot = this.slots[place]!;
+    const spot = ballAtArcs(this.rally!.toss, at);
+    const { touch, power } = slot.card.skills;
+    const sigma = (second ? 0.3 : 0.6) * (1.4 - touch);
+    const x = -wing * (1 + this.random() * 3.2) + wobble(this.random) * sigma;
+    const z = -side * (4.6 + this.random() * 1.6 + wobble(this.random) * sigma);
+    const [slow, fast] = STROKES.saque.speed;
+    const speed = aim(spot, x, z, mix(slow, fast, (second ? 0.2 : 0.65) * (0.7 + power * 0.4)), 0.14 + wobble(this.random) * 0.07);
+    this.fly(place, "saque", "forehand", spot, speed, 0, -wing);
+  }
