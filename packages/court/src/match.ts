@@ -343,3 +343,31 @@ export class Match {
     const speed = aim(ball, x, z, pace, 0.2 + wobble(this.random) * sigma * 0.3);
     this.fly(place, shot, grip, ball, speed, stretch, undefined, broken);
   }
+
+  private decide({ flight, place, shot }: Contact) {
+    const rally = this.rally!;
+    const at = this.pendingTime;
+    const team = teamOf(place);
+    const good = flight.verdict === "bounced" || flight.verdict === "over";
+    rally.decided = at;
+    rally.end = at + PAUSE;
+
+    if (!good && shot === "saque" && !rally.fault) {
+      rally.end = at + 1.1;
+      return this.schedule(rally.end, () => this.begin(this.pendingTime, true));
+    }
+
+    const winner = good ? team : other(team);
+    const games = this.score.games[0] + this.score.games[1] + this.score.sets.length * 100;
+    rally.winner = winner;
+    this.score = rally.after = award(this.score, winner);
+    const { games: now, sets, points } = this.score;
+    const tieBreak = now[0] === 6 && now[1] === 6;
+    const next = [0, 2, 1, 3];
+    const turn = () => (this.server = next[(next.indexOf(this.server) + 1) % 4]!);
+    if (now[0] + now[1] + sets.length * 100 !== games) turn();
+    // In a tie-break the serve moves after the first point, then after every two.
+    else if (tieBreak && (points[0] + points[1]) % 2 === 1) turn();
+    if (this.score.winner === undefined) this.schedule(rally.end, () => this.begin(this.pendingTime, false));
+  }
+}
