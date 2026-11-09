@@ -371,3 +371,14 @@ export class Match {
     if (this.score.winner === undefined) this.schedule(rally.end, () => this.begin(this.pendingTime, false));
   }
 }
+
+/** Asks a player for a shot. Code from somewhere else may do anything, so a bad answer becomes a safe lob. */
+function ask(player: Player, situation: Situation): { play: Play; broken?: string } {
+  try {
+    const { shot, x, depth, pace } = player.play(situation);
+    if (!Object.hasOwn(STROKES, shot) || ![x, depth, pace].every(Number.isFinite)) throw new Error("That is not a shot");
+    return { play: { shot, x: clamp(x, -5, 5), depth: clamp(depth, 0.5, 10), pace: clamp(pace, 0, 1) } };
+  } catch (error) {
+    return { play: { shot: "globo", x: 0, depth: 8, pace: 0.4 }, broken: String(error) };
+  }
+}
