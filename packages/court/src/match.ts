@@ -255,3 +255,42 @@ export class Match {
     }
     return best;
   }
+
+  /** Where everybody runs once the ball is on its way. */
+  private spread({ at, place, shot, flight, spot }: Contact, reach: Reach | undefined) {
+    const team = teamOf(place);
+    const landing = ballAt(flight, flight.touches[0]?.at ?? flight.end);
+    const depth = Math.abs(spot.z);
+    const ahead =
+      shot === "globo" ? (Math.abs(landing.z) > 6.8 ? 3.1 : 7.2)
+      : shot === "chiquita" ? 4.3
+      : STROKES[shot].overhead ? 3.5
+      : depth < 5 || shot === "saque" || shot === "dejada" ? 2.9
+      : 7.3;
+    for (const own of [place, mateOf(place)]) {
+      const x = clamp(wingOf(own) * 2.35 + landing.x * 0.24, -4.2, 4.2);
+      this.send(own, at, { x, z: sideOf(team) * ahead });
+    }
+
+    const rivals = other(team);
+    const side = sideOf(rivals);
+    const chaser = reach?.place ?? this.nearest(rivals, at, ballAt(flight, flight.end));
+    const mate = mateOf(chaser);
+    if (reach) this.send(chaser, at, reach.stand, reach.at - 0.04);
+    else if (flight.verdict === "bounced" || flight.verdict === "over") {
+      // Too late, but they try.
+      const goal = ballAt(flight, flight.end);
+      const here = this.standing(chaser, at);
+      const share = Math.min(1, ((flight.end - at) * 4) / Math.max(0.1, Math.hypot(goal.x - here.x, goal.z - here.z)));
+      this.send(chaser, at, {
+        x: clamp(mix(here.x, goal.x, share), -4.5, 4.5),
+        z: side * clamp(mix(here.z, goal.z, share) * side, 0.8, 9.5),
+      });
+    }
+    const line = reach ? Math.abs(reach.stand.z) : Math.abs(this.standing(mate, at).z);
+    const crossed = reach && Math.sign(reach.stand.x) !== wingOf(chaser) && Math.abs(reach.stand.x) > 0.8;
+    this.send(mate, at, {
+      x: (crossed ? -Math.sign(reach.stand.x) : wingOf(mate)) * 2.4 + landing.x * 0.1,
+      z: side * clamp(line, 2.8, 7.8),
+    });
+  }
