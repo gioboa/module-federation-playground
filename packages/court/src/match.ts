@@ -294,3 +294,11 @@ export class Match {
       z: side * clamp(line, 2.8, 7.8),
     });
   }
+
+  private nearest(team: Team, at: number, { x, z }: Spot) {
+    const far = (place: number) => {
+      const spot = this.standing(place, at);
+      return Math.hypot(spot.x - x, spot.z - z);
+    };
+    return far(team * 2) <= far(team * 2 + 1) ? team * 2 : team * 2 + 1;
+  }
