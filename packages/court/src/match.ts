@@ -302,3 +302,44 @@ export class Match {
     };
     return far(team * 2) <= far(team * 2 + 1) ? team * 2 : team * 2 + 1;
   }
+
+  private hit({ place, stretch, grip }: Reach) {
+    const at = this.pendingTime;
+    const rally = this.rally!;
+    const { flight } = rally.contacts.at(-1)!;
+    const ball = ballAt(flight, at);
+    const team = teamOf(place);
+    const side = sideOf(team);
+    const slot = this.slots[place]!;
+    const touched = flight.touches.filter((touch) => touch.at <= at);
+    const seen = <S extends Spot>(spot: S): S => ({ ...spot, x: spot.x * side, z: spot.z * side });
+    const [left, right] = team === 0 ? [2, 3] : [0, 1];
+    const situation: Situation = {
+      me: seen(this.standing(place, at)),
+      mate: seen(this.standing(mateOf(place), at)),
+      rivals: [seen(this.standing(left, at)), seen(this.standing(right, at))],
+      ball: seen(ball),
+      volley: !touched.some(({ what }) => what === "floor"),
+      glass: touched.some(({ what }) => what === "glass" || what === "mesh"),
+      stretch,
+      shots: rally.contacts.length,
+      golden: isGoldenPoint(this.score),
+      random: this.random,
+    };
+
+    const { play, broken } = ask(slot.player, situation);
+    const shot = possible(play.shot, situation, grip);
+    const stroke = STROKES[shot];
+    const { power, touch } = slot.card.skills;
+    const low = ball.y < 0.45 ? 0.18 : 0;
+    // Long rallies tire everybody.
+    const tired = 1 + Math.max(0, rally.contacts.length - 5) * 0.13;
+    const sigma = stroke.risk * tired * (0.42 + low + 1.5 * stretch ** 2 + 0.85 * play.pace ** 2) * (1.5 - touch);
+    const x = (play.x + wobble(this.random) * sigma * 0.75) * side;
+    const z = -side * Math.max(0.5, play.depth + wobble(this.random) * sigma);
+    // A serve stays low, so there is not much to do with it.
+    const freedom = rally.contacts.length === 1 ? 0.45 : 1;
+    const pace = mix(...stroke.speed, clamp(play.pace * freedom * (0.62 + 0.5 * power), 0, 1.1));
+    const speed = aim(ball, x, z, pace, 0.2 + wobble(this.random) * sigma * 0.3);
+    this.fly(place, shot, grip, ball, speed, stretch, undefined, broken);
+  }
