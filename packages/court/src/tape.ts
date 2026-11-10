@@ -1,0 +1,27 @@
+import { clamp, type Vec } from "./dimensions.ts";
+import { ballAt } from "./flight.ts";
+import { ballAtArcs, type Lineup, Match } from "./match.ts";
+
+/** The match and the moment of it that is on show. Behind the live moment, everything can be seen again. */
+export class Tape {
+  match: Match | undefined;
+  /** The moment on show, and the last one that was played. */
+  time = 0;
+  live = 0;
+  rate = 1;
+  playing = true;
+  private frames = new Set<(time: number, delta: number) => void>();
+  private listeners = new Set<() => void>();
+  private leave: (() => void) | undefined;
+  /** Goes up with every change, for frameworks that compare snapshots. */
+  version = 0;
+
+  start(slots: Lineup, seed: number) {
+    this.leave?.();
+    this.match = new Match(slots, seed);
+    this.leave = this.match.onChange(this.tell);
+    this.time = this.live = 0;
+    this.playing = true;
+    this.match.play(0);
+    this.tell();
+  }
