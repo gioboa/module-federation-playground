@@ -382,3 +382,12 @@ function ask(player: Player, situation: Situation): { play: Play; broken?: strin
     return { play: { shot: "globo", x: 0, depth: 8, pace: 0.4 }, broken: String(error) };
   }
 }
+
+/** Nobody smashes a ball at knee height, whatever their code says. */
+function possible(wish: ShotName, { ball, volley }: Situation, grip: Grip): ShotName {
+  if (ball.y > OVERHEAD) return STROKES[wish].overhead || wish === "globo" || wish === "dejada" ? wish : "bandeja";
+  if (STROKES[wish].overhead || wish === "saque" || wish === "volea" || wish === "derecha" || wish === "reves") {
+    return volley ? "volea" : grip === "backhand" ? "reves" : "derecha";
+  }
+  return wish;
+}
