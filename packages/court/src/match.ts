@@ -391,3 +391,22 @@ function possible(wish: ShotName, { ball, volley }: Situation, grip: Grip): Shot
   }
   return wish;
 }
+
+function toss(hand: Vec, hit: number): Arc[] {
+  const drop = Math.sqrt((2 * (hand.y - BALL)) / GRAVITY);
+  const up = GRAVITY * drop * 0.86;
+  const rise = fallTimeUp(up, 0.68);
+  const none = { x: 0, y: 0, z: 0 };
+  return [
+    { start: hit - rise - drop, end: hit - rise, from: hand, speed: none },
+    { start: hit - rise, end: hit, from: { ...hand, y: BALL }, speed: { ...none, y: up } },
+  ];
+}
+
+/** Seconds until a ball that leaves the floor first gets to a height. */
+const fallTimeUp = (up: number, height: number) => (2 * up) / GRAVITY - fallTime(BALL, up, height);
+
+export function ballAtArcs(arcs: readonly Arc[], time: number) {
+  const flight = { arcs } as Flight;
+  return ballAt(flight, time);
+}
