@@ -25,3 +25,16 @@ export class Tape {
     this.match.play(0);
     this.tell();
   }
+
+  get isLive() {
+    return this.time >= this.live;
+  }
+
+  get rally() {
+    return this.match?.rallyAt(this.time);
+  }
+
+  /** The hit whose ball is in the air. */
+  get contact() {
+    return this.rally?.contacts.findLast(({ at }) => at <= this.time);
+  }
