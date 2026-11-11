@@ -38,3 +38,11 @@ export class Tape {
   get contact() {
     return this.rally?.contacts.findLast(({ at }) => at <= this.time);
   }
+
+  get ball(): Vec | undefined {
+    const rally = this.rally;
+    if (!rally) return;
+    const contact = this.contact;
+    if (!contact) return this.time < rally.toss[0]!.start ? rally.toss[0]!.from : ballAtArcs(rally.toss, this.time);
+    return ballAt(contact.flight, this.time);
+  }
