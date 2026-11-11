@@ -46,3 +46,17 @@ export class Tape {
     if (!contact) return this.time < rally.toss[0]!.start ? rally.toss[0]!.from : ballAtArcs(rally.toss, this.time);
     return ballAt(contact.flight, this.time);
   }
+
+  /** Called once per frame by whoever owns the page. */
+  advance(delta: number) {
+    if (this.match && this.playing) {
+      const behind = !this.isLive;
+      this.time += delta * this.rate;
+      if (this.time >= this.live) {
+        this.live = this.time;
+        this.match.play(this.live);
+        if (behind) this.tell();
+      }
+    }
+    for (const frame of this.frames) frame(this.time, delta);
+  }
