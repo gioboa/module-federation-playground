@@ -66,3 +66,13 @@ export class Tape {
     this.time = clamp(time, 0, this.live);
     if (was !== this.isLive) this.tell();
   }
+
+  play(playing = true) {
+    this.playing = playing;
+    this.tell();
+  }
+
+  slow(rate: number) {
+    this.rate = rate;
+    this.tell();
+  }
