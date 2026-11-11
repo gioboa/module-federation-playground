@@ -60,3 +60,9 @@ export class Tape {
     }
     for (const frame of this.frames) frame(this.time, delta);
   }
+
+  seek(time: number) {
+    const was = this.isLive;
+    this.time = clamp(time, 0, this.live);
+    if (was !== this.isLive) this.tell();
+  }
