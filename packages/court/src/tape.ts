@@ -76,3 +76,22 @@ export class Tape {
     this.rate = rate;
     this.tell();
   }
+
+  onFrame(frame: (time: number, delta: number) => void) {
+    this.frames.add(frame);
+    return () => void this.frames.delete(frame);
+  }
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  private tell = () => {
+    this.version++;
+    for (const listener of this.listeners) listener();
+  };
+}
+
+/** The one match of the page. */
+export const tape = new Tape();
