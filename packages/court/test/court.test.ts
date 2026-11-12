@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { aim } from "../src/aim.ts";
+import { fair, readCard, TALENT } from "../src/card.ts";
+import { BALL, type Team } from "../src/dimensions.ts";
+import { ballAt, fly } from "../src/flight.ts";
+import { type Lineup, Match, type Slot } from "../src/match.ts";
+import { moveAt, redirect } from "../src/moves.ts";
+import type { Player, Situation } from "../src/player.ts";
+import { award, isGoldenPoint, LOVE, pointNames, type Score } from "../src/score.ts";
+import { countShots } from "../src/tally.ts";
+import { Tape } from "../src/tape.ts";
+
+const near = (actual: number, expected: number, margin = 1e-6) =>
+  assert.ok(Math.abs(actual - expected) < margin, `${actual} is not ${expected}`);
+const from = { x: 1, y: 1, z: 7 };
+const launch = { at: 0, from, team: 0 as Team, bounce: 0.7, skid: 0.8 };
+const steady: Player = { play: ({ random }) => ({ shot: "derecha", x: random() * 6 - 3, depth: 7, pace: 0.4 }) };
+const slot = (id: string, player = steady): Slot => ({
+  id, player, card: { name: id, hand: "right", style: "", built: "", skills: { speed: 0.6, power: 0.6, touch: 0.6 } },
+});
+const four = (player?: Player) => ["a", "b", "c", "d"].map((id) => slot(id, player)) as unknown as Lineup;
