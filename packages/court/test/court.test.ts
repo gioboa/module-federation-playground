@@ -20,3 +20,13 @@ const slot = (id: string, player = steady): Slot => ({
   id, player, card: { name: id, hand: "right", style: "", built: "", skills: { speed: 0.6, power: 0.6, touch: 0.6 } },
 });
 const four = (player?: Player) => ["a", "b", "c", "d"].map((id) => slot(id, player)) as unknown as Lineup;
+
+test("a shot lands where it was aimed", () => {
+  const flight = fly({ ...launch, speed: aim(from, -2, -6, 14) });
+  const { spot, what } = flight.touches[0]!;
+  assert.equal(what, "floor");
+  near(spot.x, -2);
+  near(spot.z, -6, 1e-4);
+  near(spot.y, BALL);
+  assert.equal(flight.verdict, "bounced");
+});
