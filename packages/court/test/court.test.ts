@@ -35,3 +35,9 @@ test("the path has no gaps", () => {
   const { arcs } = fly({ ...launch, speed: aim(from, -4, -8.5, 20) });
   for (const [i, arc] of arcs.slice(1).entries()) near(arc.start, arcs[i]!.end);
 });
+
+test("a deep ball comes back from the glass", () => {
+  const { touches } = fly({ ...launch, speed: aim(from, 0, -8, 16) });
+  assert.deepEqual(touches.slice(0, 2).map(({ what }) => what), ["floor", "glass"]);
+  near(touches[1]!.spot.z, -10 + BALL, 1e-6);
+});
