@@ -54,3 +54,9 @@ test("the net stops a low ball", () => {
   assert.equal(flight.verdict, "net");
   assert.ok(ballAt(flight, flight.end + 0.3).z > 0);
 });
+
+test("a hard smash leaves the court", () => {
+  const high = { x: 0, y: 2.7, z: 2 };
+  const flight = fly({ ...launch, from: high, speed: { x: 0, y: -17, z: -27 }, bounce: 0.86, skid: 0.9 });
+  assert.equal(flight.verdict, "over");
+});
