@@ -48,3 +48,9 @@ test("glass before floor is out, and so is a serve past the line", () => {
   assert.equal(fly({ ...launch, speed: aim(from, 2, -5, 12), box: -1 }).verdict, "out");
   assert.equal(fly({ ...launch, speed: aim(from, -2, -5, 12), box: -1 }).verdict, "bounced");
 });
+
+test("the net stops a low ball", () => {
+  const flight = fly({ ...launch, speed: { x: 0, y: 0, z: -14 }, from: { ...from, z: 4, y: 0.7 } });
+  assert.equal(flight.verdict, "net");
+  assert.ok(ballAt(flight, flight.end + 0.3).z > 0);
+});
