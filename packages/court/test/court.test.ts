@@ -41,3 +41,10 @@ test("a deep ball comes back from the glass", () => {
   assert.deepEqual(touches.slice(0, 2).map(({ what }) => what), ["floor", "glass"]);
   near(touches[1]!.spot.z, -10 + BALL, 1e-6);
 });
+
+test("glass before floor is out, and so is a serve past the line", () => {
+  assert.equal(fly({ ...launch, speed: { x: 0, y: 2, z: -30 } }).verdict, "out");
+  assert.equal(fly({ ...launch, speed: aim(from, -2, -8, 12), box: -1 }).verdict, "out");
+  assert.equal(fly({ ...launch, speed: aim(from, 2, -5, 12), box: -1 }).verdict, "out");
+  assert.equal(fly({ ...launch, speed: aim(from, -2, -5, 12), box: -1 }).verdict, "bounced");
+});
