@@ -30,3 +30,8 @@ test("a shot lands where it was aimed", () => {
   near(spot.y, BALL);
   assert.equal(flight.verdict, "bounced");
 });
+
+test("the path has no gaps", () => {
+  const { arcs } = fly({ ...launch, speed: aim(from, -4, -8.5, 20) });
+  for (const [i, arc] of arcs.slice(1).entries()) near(arc.start, arcs[i]!.end);
+});
