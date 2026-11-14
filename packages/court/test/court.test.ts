@@ -81,3 +81,13 @@ test("games, golden point, tie-break and match", () => {
   assert.deepEqual(play({ ...LOVE, games: [6, 5] }, "1111").games, [6, 6]);
   assert.equal(play({ ...LOVE, sets: [[6, 2]], games: [5, 1] }, "0000").winner, 0);
 });
+
+test("the same seed plays the same match", () => {
+  const [one, two, three] = [5, 5, 6].map((seed) => {
+    const match = new Match(four(), seed);
+    match.play(300);
+    return JSON.stringify(match.rallies.map(({ contacts }) => contacts.map(({ at, shot }) => [at, shot])));
+  });
+  assert.equal(one, two);
+  assert.notEqual(one, three);
+});
