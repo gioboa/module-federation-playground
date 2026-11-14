@@ -60,3 +60,10 @@ test("a hard smash leaves the court", () => {
   const flight = fly({ ...launch, from: high, speed: { x: 0, y: -17, z: -27 }, bounce: 0.86, skid: 0.9 });
   assert.equal(flight.verdict, "over");
 });
+
+test("runs keep their speed when they change direction", () => {
+  const run = { start: 0, end: 1, from: { x: 0, z: 0 }, to: { x: 3, z: 1 }, speed: { x: 0, z: 0 } };
+  const before = moveAt(run, 0.4);
+  const after = moveAt(redirect(run, 0.4, { x: -1, z: 0 }, 1.2), 0.4);
+  for (const key of ["x", "z", "vx", "vz"] as const) near(after[key], before[key]);
+});
