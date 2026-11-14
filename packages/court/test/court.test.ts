@@ -105,3 +105,14 @@ test("a match ends with a winner, and every hit starts where the ball was", () =
     }
   }
 });
+
+test("a serve is hit when the ball comes up from its bounce", () => {
+  const match = new Match(four(), 3);
+  match.play(60);
+  for (const { toss, contacts } of match.rallies) {
+    const serve = contacts[0];
+    if (!serve) continue;
+    assert.equal(serve.at, toss.at(-1)!.end);
+    near(serve.spot.y, 0.68, 1e-3);
+  }
+});
