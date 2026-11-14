@@ -91,3 +91,17 @@ test("the same seed plays the same match", () => {
   assert.equal(one, two);
   assert.notEqual(one, three);
 });
+
+test("a match ends with a winner, and every hit starts where the ball was", () => {
+  const match = new Match(four(), 3);
+  match.play(20_000);
+  assert.notEqual(match.score.winner, undefined);
+  for (const { contacts } of match.rallies) {
+    for (const [i, contact] of contacts.slice(1).entries()) {
+      const ball = ballAt(contacts[i]!.flight, contact.at);
+      near(ball.x, contact.spot.x);
+      near(ball.y, contact.spot.y);
+      assert.ok(Math.floor(contact.place / 2) !== Math.floor(contacts[i]!.place / 2), "nobody hits twice");
+    }
+  }
+});
