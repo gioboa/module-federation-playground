@@ -67,3 +67,17 @@ test("runs keep their speed when they change direction", () => {
   const after = moveAt(redirect(run, 0.4, { x: -1, z: 0 }, 1.2), 0.4);
   for (const key of ["x", "z", "vx", "vz"] as const) near(after[key], before[key]);
 });
+
+const play = (score: Score, points: string) => [...points].reduce((now, team) => award(now, Number(team) as Team), score);
+
+test("games, golden point, tie-break and match", () => {
+  assert.deepEqual(pointNames(play(LOVE, "001")), ["30", "15"]);
+  const gold = play(LOVE, "000111");
+  assert.ok(isGoldenPoint(gold));
+  assert.deepEqual(award(gold, 1).games, [0, 1]);
+  const even: Score = { ...LOVE, games: [6, 6] };
+  assert.deepEqual(play(even, "0000000").sets, [[7, 6]]);
+  assert.equal(play(even, "000000111111" + "0").sets.length, 0);
+  assert.deepEqual(play({ ...LOVE, games: [6, 5] }, "1111").games, [6, 6]);
+  assert.equal(play({ ...LOVE, sets: [[6, 2]], games: [5, 1] }, "0000").winner, 0);
+});
