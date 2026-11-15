@@ -127,3 +127,16 @@ test("players always look at the net from the same side", () => {
     assert.ok(rivals.every(({ z }) => z < 0));
   }
 });
+
+test("broken players lob instead of stopping the match", () => {
+  const broken = [
+    { play: () => { throw new Error("no idea"); } },
+    { play: () => ({ shot: "constructor", x: 0, depth: 5, pace: 1 }) },
+    { play: () => ({ shot: "globo", x: NaN, depth: 5, pace: 1 }) },
+    { play: () => undefined },
+  ] as unknown as Player[];
+  const match = new Match(broken.map((player, i) => slot(String(i), player)) as unknown as Lineup, 4);
+  match.play(200);
+  const hits = match.rallies.flatMap(({ contacts }) => contacts).filter(({ shot }) => shot !== "saque");
+  assert.ok(hits.length > 10 && hits.every(({ broken }) => broken));
+});
