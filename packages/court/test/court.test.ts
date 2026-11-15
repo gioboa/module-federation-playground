@@ -140,3 +140,14 @@ test("broken players lob instead of stopping the match", () => {
   const hits = match.rallies.flatMap(({ contacts }) => contacts).filter(({ shot }) => shot !== "saque");
   assert.ok(hits.length > 10 && hits.every(({ broken }) => broken));
 });
+
+test("a substitute takes over within the rally", () => {
+  const match = new Match(four(), 1);
+  let time = 0;
+  while ((match.rally?.contacts.length ?? 0) < 3) match.play((time += 0.1));
+  for (let place = 0; place < 4; place++) match.substitute(place, slot(`new${place}`));
+  const { id } = match.rally!;
+  while (match.rally!.contacts.length < 4 && match.rally!.id === id) match.play((time += 0.1));
+  assert.match(match.rallies[id]!.contacts[3]!.slot.id, /^new/);
+  assert.equal(match.lineupAt(0)[0].id, "a");
+});
