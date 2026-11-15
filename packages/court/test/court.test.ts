@@ -151,3 +151,10 @@ test("a substitute takes over within the rally", () => {
   assert.match(match.rallies[id]!.contacts[3]!.slot.id, /^new/);
   assert.equal(match.lineupAt(0)[0].id, "a");
 });
+
+test("nobody gets more talent than the others", () => {
+  const { speed, power, touch } = fair({ speed: 9, power: 1, touch: 1 });
+  near(speed + power + touch, TALENT);
+  assert.equal(readCard({ name: "shop" }), undefined);
+  assert.equal(readCard({ player: { name: "Muro", skills: { speed: 1 } } })?.hand, "right");
+});
