@@ -158,3 +158,18 @@ test("nobody gets more talent than the others", () => {
   assert.equal(readCard({ name: "shop" }), undefined);
   assert.equal(readCard({ player: { name: "Muro", skills: { speed: 1 } } })?.hand, "right");
 });
+
+test("the tape goes back without changing the match, and catches up", () => {
+  const tape = new Tape();
+  tape.start(four(), 8);
+  for (let i = 0; i < 600; i++) tape.advance(1 / 60);
+  const { live } = tape;
+  const rallies = tape.match!.rallies.length;
+  tape.seek(live - 5);
+  assert.equal(tape.isLive, false);
+  tape.advance(1);
+  assert.equal(tape.live, live);
+  tape.advance(6);
+  assert.equal(tape.isLive, true);
+  assert.ok(tape.match!.rallies.length >= rallies);
+});
