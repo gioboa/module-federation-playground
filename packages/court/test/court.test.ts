@@ -116,3 +116,14 @@ test("a serve is hit when the ball comes up from its bounce", () => {
     near(serve.spot.y, 0.68, 1e-3);
   }
 });
+
+test("players always look at the net from the same side", () => {
+  const seen: Situation[] = [];
+  const watcher: Player = { play: (situation) => (seen.push(situation), steady.play(situation)) };
+  new Match(four(watcher), 2).play(200);
+  assert.ok(seen.length > 20);
+  for (const { me, mate, ball, rivals } of seen) {
+    assert.ok(me.z > 0 && mate.z > 0 && ball.z > 0);
+    assert.ok(rivals.every(({ z }) => z < 0));
+  }
+});
