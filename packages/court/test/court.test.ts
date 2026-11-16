@@ -173,3 +173,11 @@ test("the tape goes back without changing the match, and catches up", () => {
   assert.equal(tape.isLive, true);
   assert.ok(tape.match!.rallies.length >= rallies);
 });
+
+test("every point is counted once", () => {
+  const match = new Match(four(), 9);
+  match.play(400);
+  const tallies = countShots(match.rallies);
+  const points = match.rallies.filter(({ winner }) => winner !== undefined).length;
+  assert.equal(tallies.reduce((sum, { winners, errors }) => sum + winners + errors, 0), points);
+});
