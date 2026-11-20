@@ -1,0 +1,13 @@
+{
+  "name": "@vetro/azzardo",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "webpack serve", "build": "webpack build --mode production", "preview": "node ../../serve.ts azzardo" },
+  "devDependencies": {
+    "@module-federation/enhanced": "catalog:",
+    "@vetro/court": "workspace:*",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0",
+    "webpack-dev-server": "^6.5.0"
+  }
+}
