@@ -92,3 +92,9 @@ export function createFloor(color: string) {
     group,
     /** What the turf turns into, far away. */
     sky,
+    /** Paints the turf in another colour, starting from one spot. */
+    repaint(next: string, x: number, z: number) {
+      uniforms.before.value.copy(uniforms.after.value);
+      uniforms.after.value.set(next);
+      uniforms.wave.value.set(x, z, 0.01, 0);
+    },
