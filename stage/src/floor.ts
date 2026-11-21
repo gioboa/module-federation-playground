@@ -66,3 +66,29 @@ const fragment = /* glsl */ `
     #include <colorspace_fragment>
   }
 `;
+
+/** The turf, its lines, and what the match leaves on it. */
+export function createFloor(color: string) {
+  const uniforms = {
+    before: { value: new Color(color) },
+    after: { value: new Color(color) },
+    wave: { value: new Vector4(0, 0, 400, 0) },
+    drawn: { value: 1 },
+    marks: { value: Array.from({ length: MARKS }, () => new Vector4()) },
+    arrival: { value: new Vector2() },
+    arrived: { value: 0 },
+  };
+  const geometry = new PlaneGeometry(240, 240).rotateX(-Math.PI / 2);
+  const turf = new Mesh(geometry, new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment }));
+  const shade = new Mesh(new PlaneGeometry(26, 34).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.3 }));
+  shade.position.y = 0.006;
+  shade.receiveShadow = true;
+  const group = new Group();
+  group.add(turf, shade);
+
+  const sky = new Color(color);
+
+  return {
+    group,
+    /** What the turf turns into, far away. */
+    sky,
