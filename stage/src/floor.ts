@@ -98,3 +98,7 @@ export function createFloor(color: string) {
       uniforms.after.value.set(next);
       uniforms.wave.value.set(x, z, 0.01, 0);
     },
+    arrive(x: number, z: number) {
+      uniforms.arrival.value.set(x, z);
+      uniforms.arrived.value = 0.001;
+    },
