@@ -102,3 +102,21 @@ export function createFloor(color: string) {
       uniforms.arrival.value.set(x, z);
       uniforms.arrived.value = 0.001;
     },
+    draw(share: number) {
+      uniforms.drawn.value = share;
+    },
+    update(time: number, touches: readonly Touch[], delta: number) {
+      const wave = uniforms.wave.value;
+      // The wave gets there last.
+      if (wave.z > 9) sky.lerp(uniforms.after.value, 1 - Math.exp(-delta * 9));
+      if (wave.z < 400) wave.z += delta * (7 + wave.z * 2.4);
+      if (uniforms.arrived.value > 0) uniforms.arrived.value = Math.min(1, uniforms.arrived.value + delta * 1.4);
+      const recent = touches.filter(({ what, at }) => what === "floor" && at <= time && time - at < 1.6).slice(-MARKS);
+      uniforms.marks.value.forEach((mark, i) => {
+        const touch = recent[i];
+        if (touch) mark.set(touch.spot.x, touch.spot.z, time - touch.at, Math.min(1, touch.force / 5));
+        else mark.w = 0;
+      });
+    },
+  };
+}
