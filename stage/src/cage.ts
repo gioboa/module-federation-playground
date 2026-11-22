@@ -48,3 +48,24 @@ const glass = /* glsl */ `
     gl_FragColor = vec4(vec3(light * rise * away), 1.0);
   }
 `;
+
+const wire = /* glsl */ `
+  uniform float cell;
+  uniform float strength;
+  uniform float shown;
+  uniform vec2 size;
+  varying vec2 local;
+  varying vec3 world;
+  void main() {
+    vec2 at = local * size / cell;
+    vec2 soft = fwidth(at);
+    vec2 off = abs(fract(at - 0.5) - 0.5);
+    vec2 line = 1.0 - smoothstep(vec2(0.04), vec2(0.04) + soft, off);
+    float drawn = max(line.x, line.y);
+    // Too far away to see single wires: a veil instead of a flicker.
+    float veil = mix(drawn, 0.22, smoothstep(0.25, 0.8, max(soft.x, soft.y)));
+    float rise = smoothstep(0.0, 0.08, shown * 1.1 - local.y);
+    gl_FragColor = vec4(vec3(1.0), veil * strength * rise * (0.1 + 0.9 * smoothstep(8.0, 19.0, distance(world, cameraPosition))));
+    #include <colorspace_fragment>
+  }
+`;
