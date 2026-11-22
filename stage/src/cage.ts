@@ -127,3 +127,20 @@ export function createCage() {
   posts.push(tape);
   post(-5, 0, 0.98, 0.07);
   post(5, 0, 0.98, 0.07);
+
+  return {
+    group,
+    raise(share: number) {
+      shown.value = share;
+      for (const part of posts) part.scale.y = Math.max(0.001, share);
+    },
+    update(time: number, touches: readonly Touch[]) {
+      const recent = touches.filter(({ what, at }) => what === "glass" && at <= time && time - at < 1.2).slice(-HITS);
+      hits.value.forEach((hit, i) => {
+        const touch = recent[i];
+        if (touch) hit.set(touch.spot.x, touch.spot.y, touch.spot.z, time - touch.at);
+        else hit.w = -1;
+      });
+    },
+  };
+}
