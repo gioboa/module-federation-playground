@@ -117,3 +117,13 @@ export function createCage() {
       post(side * 5, end * 1, 3);
     }
   }
+
+  const net = mesh(10, 0.84, 0.06, 0.55);
+  panel(10, 0.84, 0, 0, 0, false, net);
+  const tape = new Mesh(new BoxGeometry(10, 0.055, 0.02), new MeshBasicMaterial({ color: "#ffffff" }));
+  tape.position.y = 0.875;
+  tape.castShadow = true;
+  group.add(tape);
+  posts.push(tape);
+  post(-5, 0, 0.98, 0.07);
+  post(5, 0, 0.98, 0.07);
