@@ -69,3 +69,51 @@ const wire = /* glsl */ `
     #include <colorspace_fragment>
   }
 `;
+
+/** Glass, mesh, posts and the net. The glass shows where the ball has hit it. */
+export function createCage() {
+  const group = new Group();
+  const shown = { value: 1 };
+  const hits = { value: Array.from({ length: HITS }, () => new Vector4(0, 0, 0, -1)) };
+  const pane = new ShaderMaterial({
+    uniforms: { hits, shown }, vertexShader: vertex, fragmentShader: glass,
+    transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
+  });
+  const mesh = (width: number, height: number, cell: number, strength: number) =>
+    new ShaderMaterial({
+      uniforms: { cell: { value: cell }, strength: { value: strength }, size: { value: [width, height] }, shown },
+      vertexShader: vertex, fragmentShader: wire, transparent: true, depthWrite: false, side: DoubleSide,
+    });
+
+  /** A panel that stands on `bottom`. With `side` it runs along z, else along x. */
+  const panel = (width: number, height: number, x: number, bottom: number, z: number, side: boolean, material: ShaderMaterial) => {
+    const part = new Mesh(new PlaneGeometry(width, height), material);
+    part.position.set(x, bottom + height / 2, z);
+    if (side) part.rotation.y = Math.PI / 2;
+    group.add(part);
+  };
+  const steel = new MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5 });
+  const post = (x: number, z: number, height: number, thick = 0.05) => {
+    const part = new Mesh(new BoxGeometry(thick, height, thick), steel);
+    part.position.set(x, height / 2, z);
+    group.add(part);
+    posts.push(part);
+  };
+  const posts: Mesh[] = [];
+
+  for (const end of [-1, 1]) {
+    for (let i = 0; i < 5; i++) panel(2, 3, i * 2 - 4, 0, end * 10, false, pane);
+    panel(10, 1, 0, 3, end * 10, false, mesh(10, 1, 0.1, 0.4));
+    for (const side of [-1, 1]) {
+      panel(2, 3, side * 5, 0, end * 9, true, pane);
+      panel(2, 2, side * 5, 0, end * 7, true, pane);
+      panel(2, 1, side * 5, 3, end * 9, true, mesh(2, 1, 0.1, 0.4));
+      panel(2, 1, side * 5, 2, end * 7, true, mesh(2, 1, 0.1, 0.4));
+      // The gates are next to the net.
+      panel(5, 3, side * 5, 0, end * 3.5, true, mesh(5, 3, 0.1, 0.32));
+      post(side * 5, end * 10, 4);
+      post(side * 5, end * 8, 4);
+      post(side * 5, end * 6, 3);
+      post(side * 5, end * 1, 3);
+    }
+  }
