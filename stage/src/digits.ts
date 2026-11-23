@@ -22,3 +22,24 @@ const vertex = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
+
+function paint(text: string) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1024, height: 640 });
+  const pen = canvas.getContext("2d")!;
+  pen.fillStyle = "#fff";
+  pen.textAlign = "center";
+  pen.fontStretch = "expanded";
+  pen.font = '800 640px "Archivo Variable", sans-serif';
+  const box = pen.measureText(text);
+  const width = box.actualBoundingBoxLeft + box.actualBoundingBoxRight;
+  const height = box.actualBoundingBoxAscent + box.actualBoundingBoxDescent;
+  // Every number fills the same height, and a wide one is only squeezed when it has to be.
+  const tall = 600 / height;
+  pen.translate(512, 620);
+  pen.scale(Math.min(tall, 1000 / width), tall);
+  pen.fillText(text, (box.actualBoundingBoxLeft - box.actualBoundingBoxRight) / 2, -box.actualBoundingBoxDescent);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
