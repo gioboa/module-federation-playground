@@ -43,3 +43,45 @@ function paint(text: string) {
   texture.anisotropy = 8;
   return texture;
 }
+
+/** The score, painted on the court: each pair plays on its own points. */
+export function createDigits() {
+  const group = new Group();
+  const halves = [4.0, -4.0].map((z) => {
+    const blank = paint(" ");
+    const uniforms = { before: { value: blank }, after: { value: blank }, turned: { value: 1 }, strength: { value: 0.16 } };
+    const part = new Mesh(
+      new PlaneGeometry(8, 5).rotateX(-Math.PI / 2),
+      new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false }),
+    );
+    part.position.set(0, 0.004, z);
+    part.renderOrder = -1;
+    group.add(part);
+    return { uniforms, text: " ", glow: 0 };
+  });
+
+  return {
+    group,
+    show(points: readonly string[]) {
+      halves.forEach((half, team) => {
+        const text = points[team]!;
+        if (text === half.text) return;
+        const { before, after, turned } = half.uniforms;
+        if (before.value !== after.value) before.value.dispose();
+        before.value = after.value;
+        after.value = paint(text);
+        turned.value = 0;
+        half.text = text;
+        half.glow = 1;
+      });
+    },
+    update(delta: number) {
+      for (const half of halves) {
+        const { turned, strength } = half.uniforms;
+        turned.value = Math.min(1, turned.value + delta * 1.8);
+        half.glow = Math.max(0, half.glow - delta * 0.55);
+        strength.value = 0.15 + 0.75 * Math.min(1, half.glow * 1.6);
+      }
+    },
+  };
+}
