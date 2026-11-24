@@ -66,3 +66,37 @@ const shapes = {
   face: racketShape(),
   handle: new CylinderGeometry(0.015, 0.017, 0.2, 10),
 };
+
+/** A player without a face: the way they move has to be enough. */
+export function createFigure(team: 0 | 1, place: number) {
+  const group = new Group();
+  const kit = KITS[team];
+  const paint = (color: string) => new MeshLambertMaterial({ color });
+  const shirt = paint(kit.shirt);
+  const body = paint(kit.body);
+  const tool = paint(kit.racket);
+  const add = (shape: keyof typeof shapes, material: MeshLambertMaterial) => {
+    const part = new Mesh(shapes[shape], material);
+    part.castShadow = true;
+    group.add(part);
+    return part;
+  };
+  const legs = [-1, 1].map((side) => ({ side, thigh: add("thigh", shirt), shin: add("shin", body), foot: add("foot", shirt) }));
+  const arms = [-1, 1].map((side) => ({ side, arm: add("arm", shirt), forearm: add("forearm", body) }));
+  const chest = add("chest", shirt);
+  const hips = add("hips", shirt);
+  const head = add("head", body);
+  const racket = new Group();
+  for (const shape of ["face", "handle"] as const) {
+    const part = new Mesh(shapes[shape], tool);
+    part.castShadow = true;
+    if (shape === "handle") part.position.y = -0.24;
+    racket.add(part);
+  }
+  group.add(racket);
+
+  let slot: Slot | undefined;
+  let stride = 0;
+  let yaw = team === 0 ? 0 : Math.PI;
+  let entered = 1;
+  let hidden = false;
