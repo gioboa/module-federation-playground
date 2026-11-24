@@ -141,3 +141,26 @@ export function createFigure(team: 0 | 1, place: number) {
     hide(value: boolean) {
       hidden = value;
     },
+    update(rally: Rally, time: number, step: number, delta: number, ball: Vec) {
+      const track = rally.moves[place]!;
+      const { x, z, vx, vz } = moveAt(track.findLast(({ start }) => start <= time) ?? track[0]!, time);
+      const pace = Math.hypot(vx, vz);
+      stride += pace * step * 3;
+      entered = Math.min(1, entered + delta * 1.6);
+
+      // The hit that is coming, and the one that has just been made.
+      const { contacts, toss } = rally;
+      const last = contacts.findLast(({ at }) => at <= time);
+      const serve = toss.at(-1)!.end;
+      const coming = last ? last.next : { place: rally.serving, at: serve, grip: "forehand" as const };
+      const own = contacts.findLast((contact) => contact.place === place && contact.at <= time);
+      const before = coming?.place === place ? coming.at - time : Infinity;
+      const after = own ? time - own.at : Infinity;
+
+      const net = team === 0 ? -1 : 1;
+      const want = Math.atan2((ball.x - x) * -0.55, -(net * 6 + (ball.z - z) * 0.25)) ;
+      const turn = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
+      yaw += turn * (1 - Math.exp(-delta * 9));
+      const forward = new Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const right = new Vector3(-forward.z, 0, forward.x);
+      const hand = slot?.card.hand === "left" ? -1 : 1;
