@@ -100,3 +100,25 @@ export function createFigure(team: 0 | 1, place: number) {
   let yaw = team === 0 ? 0 : Math.PI;
   let entered = 1;
   let hidden = false;
+
+  const bone = (part: Mesh, from: Vector3, to: Vector3) => {
+    part.position.addVectors(from, to).multiplyScalar(0.5);
+    part.quaternion.setFromUnitVectors(UP, new Vector3().subVectors(to, from).normalize());
+  };
+
+  /** Bends a limb of two bones towards `hint`, and returns where it really ends. */
+  const limb = (upper: Mesh, lower: Mesh, from: Vector3, to: Vector3, one: number, two: number, hint: Vector3) => {
+    const way = new Vector3().subVectors(to, from);
+    const reach = Math.min(way.length(), (one + two) * 0.998);
+    way.normalize();
+    const end = from.clone().addScaledVector(way, reach);
+    const along = (one * one - two * two + reach * reach) / (2 * reach);
+    const out = Math.sqrt(Math.max(0, one * one - along * along));
+    const bend = hint.clone().addScaledVector(way, -hint.dot(way)).normalize();
+    const joint = from.clone().addScaledVector(way, along).addScaledVector(bend, out);
+    bone(upper, from, joint);
+    bone(lower, joint, end);
+    return end;
+  };
+
+  const top = new Vector3();
