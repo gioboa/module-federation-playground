@@ -42,3 +42,27 @@ const THROUGH: Record<Grip, Pose> = {
   backhand: pose([0.5, 1.42, 0.26], [0.6, 0.65, 0.1], 0.5),
   overhead: pose([-0.24, 0.86, 0.42], [-0.35, -0.65, 0.5], -0.6),
 };
+
+function racketShape() {
+  const head = new Shape();
+  head.absellipse(0, 0, 0.125, 0.145, 0, Math.PI * 2);
+  for (const [x, y] of [[0, 0], [0.05, 0], [-0.05, 0], [0.025, 0.045], [-0.025, 0.045], [0.025, -0.045], [-0.025, -0.045], [0, 0.09], [0, -0.09]] as const) {
+    const hole = new Path();
+    hole.absarc(x, y, 0.011, 0, Math.PI * 2);
+    head.holes.push(hole);
+  }
+  return new ExtrudeGeometry(head, { depth: 0.036, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -0.018);
+}
+
+const shapes = {
+  shin: new CapsuleGeometry(0.052, SHIN, 4, 12),
+  thigh: new CapsuleGeometry(0.075, THIGH, 4, 12),
+  arm: new CapsuleGeometry(0.042, ARM, 4, 10),
+  forearm: new CapsuleGeometry(0.035, FOREARM, 4, 10),
+  chest: new CapsuleGeometry(0.155, 0.3, 6, 18),
+  hips: new SphereGeometry(0.155, 18, 14),
+  head: new SphereGeometry(0.115, 24, 18),
+  foot: new CapsuleGeometry(0.045, 0.13, 4, 10).rotateX(Math.PI / 2),
+  face: racketShape(),
+  handle: new CylinderGeometry(0.015, 0.017, 0.2, 10),
+};
