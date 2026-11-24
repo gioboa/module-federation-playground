@@ -122,3 +122,22 @@ export function createFigure(team: 0 | 1, place: number) {
   };
 
   const top = new Vector3();
+
+  return {
+    group,
+    /** Above the head, for the name. */
+    top,
+    get slot() {
+      return slot;
+    },
+    /** Who plays here now. A newcomer grows out of the turf. */
+    dress(next: Slot, quiet: boolean) {
+      if (next === slot) return false;
+      const change = Boolean(slot) && !quiet;
+      slot = next;
+      if (change) entered = 0;
+      return change;
+    },
+    hide(value: boolean) {
+      hidden = value;
+    },
