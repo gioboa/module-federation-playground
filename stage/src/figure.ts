@@ -164,3 +164,24 @@ export function createFigure(team: 0 | 1, place: number) {
       const forward = new Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       const right = new Vector3(-forward.z, 0, forward.x);
       const hand = slot?.card.hand === "left" ? -1 : 1;
+
+      const grip = before < 0.6 ? coming!.grip : (own?.grip ?? "forehand");
+      const loading = smooth(0.6, 0.2, before);
+      const swinging = before < 0.16 ? (1 - Math.max(0, before) / 0.16) ** 2 : 0;
+      const following = after < 0.17 ? 1 - (1 - after / 0.17) ** 2 : 1;
+      const resting = smooth(0.17, 0.62, after);
+
+      // Everybody hops when a rival is about to hit, to be light on their feet.
+      const rival = coming && coming.place >> 1 !== team ? coming.at - time : Infinity;
+      const hop = rival < 0.24 && rival > -0.02 ? Math.sin(((0.24 - rival) / 0.26) * Math.PI) * 0.07 : 0;
+
+      const reaching = Math.max(swinging, after < 0.3 ? 1 - after / 0.3 : 0);
+      const height = before < 0.6 ? ball.y : (own && after < 0.3 ? own.spot.y : 1.1);
+      const bend = 0.06 + Math.min(0.08, pace * 0.018) + reaching * Math.max(0, 0.95 - height) * 0.42;
+      const bounce = Math.abs(Math.sin(stride)) * 0.035 * Math.min(1, pace / 2);
+      const spring = grip === "overhead" ? reaching * Math.max(0, height - 2.25) * 0.8 : 0;
+      const base = new Vector3(x, hop + spring, z);
+      const hip = base.clone().setY(base.y + 0.95 - bend + bounce);
+      const lean = new Vector3(vx, 0, vz).multiplyScalar(0.028).addScaledVector(forward, 0.09 + bend * 0.5);
+      if (grip === "overhead") lean.addScaledVector(forward, -0.2 * loading * (1 - swinging));
+      const neck = hip.clone().add(new Vector3(lean.x, 0.5, lean.z));
