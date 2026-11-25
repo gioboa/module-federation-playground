@@ -15,3 +15,34 @@ const place = (rally: Rally, time: number) => {
   const contact = rally.contacts.findLast(({ at }) => at <= time);
   return contact && ballAt(contact.flight, time);
 };
+
+/** The ball, the light it leaves behind, and the drawing of the whole rally. */
+export function createBall() {
+  const group = new Group();
+  const ball = new Mesh(new SphereGeometry(1, 24, 16), new MeshBasicMaterial({ color: YELLOW }));
+  ball.castShadow = true;
+
+  const spots = new Float32Array(SAMPLES * 2 * 3);
+  const shares = new Float32Array(SAMPLES * 2);
+  const index: number[] = [];
+  for (let i = 0; i < SAMPLES; i++) {
+    shares[i * 2] = shares[i * 2 + 1] = i / (SAMPLES - 1);
+    if (i) index.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
+  }
+  const ribbon = new BufferGeometry();
+  ribbon.setAttribute("position", new BufferAttribute(spots, 3));
+  ribbon.setAttribute("share", new BufferAttribute(shares, 1));
+  ribbon.setIndex(index);
+  const trail = new Mesh(ribbon, new ShaderMaterial({
+    uniforms: { color: { value: new Color(YELLOW) } },
+    vertexShader: "attribute float share; varying float s; void main() { s = share; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform vec3 color; varying float s; void main() { gl_FragColor = vec4(mix(color, vec3(1.0), s * 0.4), pow(1.0 - s, 2.0) * 0.75);\n#include <colorspace_fragment>\n}",
+    transparent: true, depthWrite: false, side: DoubleSide,
+  }));
+  trail.frustumCulled = false;
+
+  const ink = new LineMaterial({ color: YELLOW, linewidth: 2, transparent: true, opacity: 0 });
+  let drawing = new Line2(new LineGeometry(), ink);
+  drawing.visible = false;
+  let drawn = "";
+  group.add(ball, trail, drawing);
