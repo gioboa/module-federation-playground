@@ -185,3 +185,49 @@ export function createFigure(team: 0 | 1, place: number) {
       const lean = new Vector3(vx, 0, vz).multiplyScalar(0.028).addScaledVector(forward, 0.09 + bend * 0.5);
       if (grip === "overhead") lean.addScaledVector(forward, -0.2 * loading * (1 - swinging));
       const neck = hip.clone().add(new Vector3(lean.x, 0.5, lean.z));
+
+      // The arm: from ready to the back, to the ball, through it, and to ready again.
+      const world = ({ hand: at, way }: Pose) => ({
+        hand: base.clone().setY(0).addScaledVector(right, at.x * hand).addScaledVector(forward, at.z).add(new Vector3(0, at.y - bend * 0.6 + hop + spring, 0)),
+        way: new Vector3().addScaledVector(right, way.x * hand).addScaledVector(forward, way.z).add(new Vector3(0, way.y, 0)),
+      });
+      const at = world(READY);
+      let twist = 0;
+      const blend = (target: Pose, share: number, spot?: Vec) => {
+        if (share <= 0) return;
+        const to = world(target);
+        if (spot) to.hand.set(spot.x, spot.y, spot.z).addScaledVector(to.way, -RACKET);
+        at.hand.lerp(to.hand, share);
+        at.way.lerp(to.way, share).normalize();
+        twist += (target.twist * hand - twist) * share;
+      };
+      if (after < 0.62 && own) {
+        blend(HIT[own.grip], 1 - resting, own.spot);
+        blend(THROUGH[own.grip], following * (1 - resting));
+      }
+      if (before < 0.6) {
+        blend(BACK[grip], loading);
+        blend(HIT[grip], swinging, ball);
+      }
+
+      const across = right.clone().applyAxisAngle(UP, -twist);
+      const shoulder = (side: number) => neck.clone().addScaledVector(across, side * 0.2).add(new Vector3(0, -0.03, 0));
+      const down = new Vector3(0, -1, 0);
+      for (const { side, arm, forearm } of arms) {
+        const from = shoulder(side);
+        const elbow = down.clone().addScaledVector(across, side * 0.6);
+        if (side === hand) {
+          const end = limb(arm, forearm, from, at.hand, ARM, FOREARM, elbow);
+          const face = new Vector3().crossVectors(new Vector3().crossVectors(at.way, forward).normalize(), at.way).normalize();
+          const matrix = new Matrix4().makeBasis(new Vector3().crossVectors(at.way, face), at.way, face);
+          racket.quaternion.setFromRotationMatrix(matrix);
+          racket.position.copy(end).addScaledVector(at.way, RACKET);
+        } else {
+          // The free hand holds the ball before a serve, and points at it before an overhead.
+          const rest = base.clone().addScaledVector(right, side * 0.16).addScaledVector(forward, 0.36).setY(hip.y + 0.22);
+          if (!last && rally.serving === place) rest.lerp(new Vector3(ball.x, 1.05, ball.z), time < toss[0]!.start ? 1 : smooth(0.3, 0, time - toss[0]!.start));
+          if (grip === "overhead") rest.lerp(neck.clone().addScaledVector(forward, 0.3).setY(neck.y + 0.45), loading * (1 - swinging));
+          else rest.addScaledVector(right, side * 0.24 * reaching);
+          limb(arm, forearm, from, rest, ARM, FOREARM, elbow);
+        }
+      }
