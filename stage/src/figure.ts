@@ -231,3 +231,36 @@ export function createFigure(team: 0 | 1, place: number) {
           limb(arm, forearm, from, rest, ARM, FOREARM, elbow);
         }
       }
+
+      bone(chest, hip.clone().lerp(neck, 0.35), neck);
+      chest.position.copy(hip).lerp(neck, 0.56);
+      hips.position.copy(hip).add(new Vector3(0, 0.03, 0));
+      head.position.copy(neck).add(new Vector3(lean.x * 0.3, 0.2, lean.z * 0.3)).addScaledVector(forward, 0.03);
+
+      const running = Math.min(1, pace / 1.4);
+      const way = pace > 0.05 ? new Vector3(vx, 0, vz).normalize() : forward;
+      for (const { side, thigh, shin, foot } of legs) {
+        const swing = stride + (side > 0 ? 0 : Math.PI);
+        const step = Math.min(0.42, 0.12 + pace * 0.075);
+        const from = hip.clone().addScaledVector(right, side * 0.09);
+        const to = base.clone()
+          .addScaledVector(right, side * (0.2 - running * 0.1 + bend * 0.35))
+          .addScaledVector(forward, (1 - running) * side * hand * 0.05)
+          .addScaledVector(way, Math.sin(swing) * step * running);
+        to.y += 0.075 + Math.max(0, Math.cos(swing)) * 0.17 * running;
+        const end = limb(thigh, shin, from, to, THIGH, SHIN, forward);
+        foot.position.copy(end).addScaledVector(forward, 0.045).setY(end.y - 0.03);
+        foot.rotation.y = yaw + side * -0.15;
+      }
+
+      const grown = 1 - (1 - entered) ** 3 * Math.cos(entered * 7);
+      group.visible = !hidden;
+      // Grows in place: scaled around the feet.
+      group.scale.setScalar(Math.max(0.001, grown));
+      group.position.set(x * (1 - grown), 0, z * (1 - grown));
+      top.set(x, head.position.y + 0.32, z);
+    },
+  };
+}
+
+export type Figure = ReturnType<typeof createFigure>;
