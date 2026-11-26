@@ -71,3 +71,38 @@ export function createBall() {
   const side = new Vector3();
   const way = new Vector3();
   const look = new Vector3();
+  return {
+    group,
+    resize: (size: Vector2) => ink.resolution.copy(size),
+    /** `shown` is how much of the drawing can be seen. */
+    update(rally: Rally, spot: Vec, time: number, delta: number, camera: Camera, shown: number) {
+      ball.position.set(spot.x, spot.y, spot.z);
+      const far = camera.position.distanceTo(ball.position);
+      const radius = Math.max(0.034, 0.0052 * far);
+      ball.scale.setScalar(radius);
+
+      const path = Array.from({ length: SAMPLES }, (_, i) => place(rally, time - (i / (SAMPLES - 1)) * TRAIL));
+      let last: Vec | undefined = path[0];
+      trail.visible = Boolean(last);
+      if (last) {
+        for (let i = 0; i < SAMPLES; i++) {
+          const here: Vec = path[i] ?? last;
+          const next: Vec = path[i + 1] ?? here;
+          way.set(here.x - next.x, here.y - next.y, here.z - next.z);
+          look.set(here.x, here.y, here.z).sub(camera.position);
+          if (way.lengthSq() > 1e-8) side.crossVectors(way, look).normalize();
+          const wide = radius * 0.85 * (1 - i / SAMPLES);
+          spots.set([here.x + side.x * wide, here.y + side.y * wide, here.z + side.z * wide], i * 6);
+          spots.set([here.x - side.x * wide, here.y - side.y * wide, here.z - side.z * wide], i * 6 + 3);
+          last = here;
+        }
+        ribbon.getAttribute("position").needsUpdate = true;
+      }
+
+      ink.opacity += (shown - ink.opacity) * (1 - Math.exp(-delta * 5));
+      if (ink.opacity > 0.01) draw(rally, time);
+      else drawing.visible = false;
+      if (ink.opacity <= 0.01) drawn = "";
+    },
+  };
+}
