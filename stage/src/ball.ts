@@ -46,3 +46,28 @@ export function createBall() {
   drawing.visible = false;
   let drawn = "";
   group.add(ball, trail, drawing);
+
+  function draw(rally: Rally, until: number) {
+    const key = `${rally.id}:${rally.contacts.length}:${Math.round(until * 20)}`;
+    if (key === drawn) return;
+    drawn = key;
+    const points: number[] = [];
+    for (const { at, until: end, flight } of rally.contacts) {
+      for (let time = at; time < Math.min(end, until); time += 0.03) {
+        const { x, y, z } = ballAt(flight, time);
+        points.push(x, y, z);
+      }
+    }
+    group.remove(drawing);
+    drawing.geometry.dispose();
+    const geometry = new LineGeometry();
+    if (points.length > 5) geometry.setPositions(points);
+    drawing = new Line2(geometry, ink);
+    drawing.visible = points.length > 5;
+    drawing.frustumCulled = false;
+    group.add(drawing);
+  }
+
+  const side = new Vector3();
+  const way = new Vector3();
+  const look = new Vector3();
