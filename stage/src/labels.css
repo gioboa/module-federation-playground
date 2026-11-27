@@ -1,0 +1,13 @@
+.vetro-names { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vetro-name {
+  position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; padding: 6px 10px;
+  border: 0; background: none; color: #fff; font: inherit; font-size: 13px; line-height: 1.15; font-weight: 600;
+  text-shadow: 0 0 5px var(--turf, #2350c8), 0 0 2px var(--turf, #2350c8);
+  white-space: nowrap; pointer-events: auto; cursor: pointer; opacity: .72; transition: opacity .25s;
+}
+.vetro-name:hover, .vetro-name[data-near="true"] { opacity: 1; }
+.vetro-name:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 6px; opacity: 1; }
+.vetro-name:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.vetro-shot { font-weight: 450; font-variant-numeric: tabular-nums; opacity: 0; transform: translateY(5px); transition: opacity .5s, transform .5s; }
+.vetro-shot[data-on="true"] { opacity: 1; transform: none; transition-duration: .12s; }
+@media (prefers-reduced-motion: reduce) { .vetro-shot { transform: none; } }
