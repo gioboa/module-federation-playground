@@ -45,3 +45,36 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
       toAim.set(0, 0.7, 0);
     }
   }
+
+  return {
+    /** How much further away to stand, because a part of the picture is covered. */
+    set room(value: number) {
+      room = value;
+    },
+    /** From 0 to 1 while the court is drawn, at the very beginning. */
+    get opening() {
+      return Math.min(1, clock / OPENING);
+    },
+    update(wish: Shot, ball: Vec, step: number, delta: number, over: number) {
+      clock += delta;
+      if (step > 0) {
+        const moved = new Vector3(ball.x, ball.y, ball.z).sub(last).setY(0);
+        if (moved.lengthSq() > 1e-5 && moved.length() < 2) heading.lerp(moved.normalize(), 1 - Math.exp(-step * 5)).normalize();
+      }
+      last.set(ball.x, ball.y, ball.z);
+      frame(clock < OPENING * 0.55 && shot !== "above" ? "above" : wish, ball, over);
+      if (wish !== shot) ease = 0;
+      shot = wish;
+      ease = Math.min(1, ease + delta * 0.7);
+      const speed = (wish === "ball" ? 5.5 : over > 0 ? 1.1 : 2.4) * (0.25 + 0.75 * ease);
+      const share = calm ? 1 : 1 - Math.exp(-delta * speed);
+      spot.lerp(toSpot, share);
+      aim.lerp(toAim, share);
+      camera.position.copy(spot);
+      // Straight down there is no "up", so the far side of the court is used.
+      const steep = Math.hypot(spot.x - aim.x, spot.z - aim.z) < 0.5;
+      camera.up.set(0, steep ? 0 : 1, steep ? -1 : 0);
+      camera.lookAt(aim);
+    },
+  };
+}
