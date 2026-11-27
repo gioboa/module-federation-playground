@@ -1,0 +1,40 @@
+import { type Card, type Slot, SURFACES, pointNames, tape, view } from "@vetro/court";
+import { DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from "three";
+import { createBall } from "./ball.ts";
+import { createCage } from "./cage.ts";
+import { createDigits } from "./digits.ts";
+import { createDirector } from "./director.ts";
+import { createFigure } from "./figure.ts";
+import { createFloor } from "./floor.ts";
+import { createLabels } from "./labels.ts";
+
+export type { Card, Slot };
+export type StageOptions = { onPick: (place: number) => void };
+
+const ease = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return 1 - (1 - t) ** 3;
+};
+
+/** Draws the moment that is on the tape. It never changes the match. */
+export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  const { domElement: canvas } = renderer;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "A padel match, seen in 3D");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
+  host.append(canvas);
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(34, 1, 0.1, 260);
+  const floor = createFloor(SURFACES[view.surface]);
+  const digits = createDigits();
+  const cage = createCage();
+  const ball = createBall();
+  const figures = ([0, 0, 1, 1] as const).map(createFigure);
+  const labels = createLabels(host, onPick);
+  const director = createDirector(camera, calm);
+  scene.add(floor.group, digits.group, cage.group, ball.group, ...figures.map(({ group }) => group));
