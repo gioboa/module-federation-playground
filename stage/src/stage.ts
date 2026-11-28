@@ -85,3 +85,56 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
     const { x, z } = tape.ball ?? { x: 0, z: 0 };
     floor.repaint(SURFACES[surface], x, z);
   });
+
+  const leaveTape = tape.onFrame((time, delta) => {
+    const { match, rally, ball: spot } = tape;
+    if (!match || !rally || !spot) return;
+    keepUp(delta);
+    const step = time - before;
+    before = time;
+
+    const { opening } = director;
+    floor.draw(ease(0.02, 0.45, opening));
+    cage.raise(ease(0.4, 0.8, opening));
+    labels.show(opening > 0.8);
+    digits.group.visible = opening > 0.6;
+
+    const slots = match.lineupAt(time);
+    figures.forEach((figure, place) => {
+      if (figure.dress(slots[place]!, Math.abs(step) > 0.5)) floor.arrive(...foot(figure.top));
+      figure.hide(opening < 0.3 + place * 0.1);
+      figure.update(rally, time, step, delta, spot);
+    });
+
+    const contact = tape.contact;
+    const touches = contact ? contact.flight.touches.filter(({ at }) => at <= Math.max(contact.until, rally.decided ?? 0) + 2) : [];
+    const past = rally.contacts.flatMap((one) => (one === contact ? [] : one.flight.touches.filter(({ at }) => at <= one.until && at <= time)));
+    const all = [...past, ...touches];
+    floor.update(time, all, delta);
+    cage.update(time, all);
+
+    const decided = rally.decided !== undefined && time >= rally.decided;
+    const over = decided && rally.winner !== undefined ? time - rally.decided! : 0;
+    const score = decided && rally.after ? rally.after : rally.before;
+    // The last point of a game would show 0–0 at once, so the winners keep their number until the next serve.
+    digits.show(pointNames(decided && rally.after?.points.every((points) => points === 0) ? rally.before : score));
+    digits.update(delta);
+
+    renderer.setClearColor(floor.sky);
+    director.update(view.camera, spot, step, delta, over > 0.35 ? over : 0);
+    ball.update(rally, spot, time, delta, camera, over > 0.1 || !tape.isLive ? 0.85 : 0);
+    renderer.render(scene, camera);
+    labels.update(figures, rally, time, camera, size.x, size.y);
+  });
+
+  return () => {
+    leaveTape();
+    leaveView();
+    resizing.disconnect();
+    labels.dispose();
+    renderer.dispose();
+    canvas.remove();
+  };
+}
+
+const foot = ({ x, z }: { x: number; z: number }): [number, number] => [x, z];
