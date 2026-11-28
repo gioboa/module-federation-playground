@@ -68,3 +68,12 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   const resizing = new ResizeObserver(resize);
   resizing.observe(host);
   resize();
+
+  /** Fewer pixels for computers that cannot keep up. */
+  function keepUp(delta: number) {
+    slow = slow * 0.95 + (delta > 0.03 && delta < 1 ? 0.05 : 0);
+    if (slow < 0.8 || detail <= 0.45) return;
+    detail *= 0.75;
+    slow = 0;
+    resize();
+  }
