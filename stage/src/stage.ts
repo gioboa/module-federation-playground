@@ -38,3 +38,11 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   const labels = createLabels(host, onPick);
   const director = createDirector(camera, calm);
   scene.add(floor.group, digits.group, cage.group, ball.group, ...figures.map(({ group }) => group));
+
+  const sun = new DirectionalLight("#ffffff", 2.3);
+  sun.position.set(-7, 16, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 5;
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
+  scene.add(sun, new HemisphereLight("#ffffff", "#8fa3d8", 1.7));
