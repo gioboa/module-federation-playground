@@ -46,3 +46,25 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   sun.shadow.radius = 5;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
   scene.add(sun, new HemisphereLight("#ffffff", "#8fa3d8", 1.7));
+
+  let detail = 1;
+  let slow = 0;
+  let before = tape.time;
+  const size = new Vector2(1, 1);
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = host;
+    if (!width || !height) return;
+    size.set(width, height);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * detail);
+    renderer.setSize(width, height, false);
+    // The page keeps some room free at the bottom, so the picture moves up and gets a little smaller.
+    const bottom = Number.parseFloat(getComputedStyle(host).getPropertyValue("--stage-bottom")) || 0;
+    camera.aspect = width / height;
+    director.room = height / (height - bottom);
+    camera.setViewOffset(width, height, 0, bottom / 2, width, height);
+    ball.resize(size);
+  }
+  const resizing = new ResizeObserver(resize);
+  resizing.observe(host);
+  resize();
