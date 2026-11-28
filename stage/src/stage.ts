@@ -77,3 +77,11 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
     slow = 0;
     resize();
   }
+
+  let surface = view.surface;
+  const leaveView = view.subscribe(() => {
+    if (view.surface === surface) return;
+    surface = view.surface;
+    const { x, z } = tape.ball ?? { x: 0, z: 0 };
+    floor.repaint(SURFACES[surface], x, z);
+  });
