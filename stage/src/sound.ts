@@ -38,3 +38,24 @@ export function listen() {
     mesh: (force, side) => knock(210, 0.2, 5200, Math.min(0.3, force * 0.03), side),
     net: (_, side) => knock(80, 0.1, 500, 0.2, side),
   };
+
+  let last = tape.time;
+  const leave = tape.onFrame((time) => {
+    const from = last;
+    last = time;
+    // Nothing on a pause, and nothing after a jump on the tape.
+    if (time <= from || time - from > 0.25) return;
+    for (const contact of tape.rally?.contacts.slice(-2) ?? []) {
+      if (contact.at > from && contact.at <= time) knock(230, 0.13, 1500, 0.25 + Math.min(0.4, contact.speed / 200), contact.spot.x);
+      for (const { at, what, force, spot } of contact.flight.touches) {
+        const heard = !contact.next || at < contact.next.at;
+        if (heard && at > from && at <= time) SOUNDS[what](force, spot.x);
+      }
+    }
+  });
+
+  return () => {
+    leave();
+    void audio.close();
+  };
+}
