@@ -31,3 +31,10 @@ export function listen() {
     click.connect(filter).connect(fade(volume * 0.7, length * 0.4));
     click.start(now);
   }
+
+  const SOUNDS: Record<Touch["what"], (force: number, side: number) => void> = {
+    floor: (force, side) => knock(150, 0.09, 900, Math.min(0.3, force * 0.035), side),
+    glass: (force, side) => knock(95, 0.26, 2600, Math.min(0.5, force * 0.04), side),
+    mesh: (force, side) => knock(210, 0.2, 5200, Math.min(0.3, force * 0.03), side),
+    net: (_, side) => knock(80, 0.1, 500, 0.2, side),
+  };
