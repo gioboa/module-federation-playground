@@ -38,3 +38,20 @@ export function draw(canvas: HTMLCanvasElement, rally: Rally, time: number, live
 
   pen.fillStyle = "rgb(255 255 255 / .35)";
   pen.fillRect(EDGE, ground, width - EDGE * 2, 1);
+
+  const line = (from: number, to: number, color: string, thick: number) => {
+    pen.beginPath();
+    for (const { at, until, flight } of rally.contacts) {
+      const last = Math.min(until, to, end);
+      // One point for every pixel and a half is enough.
+      const step = Math.max(0.012, (scale / width) * 1.5);
+      for (let t = Math.max(at, from); t < last; t += step) pen.lineTo(toX(t), toY(ballAt(flight, t).y));
+      if (last > Math.max(at, from)) pen.lineTo(toX(last), toY(ballAt(flight, last).y));
+    }
+    pen.strokeStyle = color;
+    pen.lineWidth = thick;
+    pen.lineJoin = "round";
+    pen.stroke();
+  };
+  line(time, Infinity, "rgb(255 255 255 / .4)", 1.5);
+  line(-Infinity, time, YELLOW, 2);
