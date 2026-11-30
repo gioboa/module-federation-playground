@@ -14,3 +14,27 @@ export function spanOf(rally: Rally, live: number) {
   const end = Math.max(start, Math.min(live, rally.decided ?? Infinity));
   return { start, end, scale: Math.max(SHORTEST, end - start) };
 }
+
+/** The height of the ball from the first hit to the last, as one line. */
+export function draw(canvas: HTMLCanvasElement, rally: Rally, time: number, live: number) {
+  const { clientWidth: width, clientHeight: height } = canvas;
+  const dense = Math.min(devicePixelRatio, 2);
+  if (canvas.width !== Math.round(width * dense) || canvas.height !== Math.round(height * dense)) {
+    canvas.width = Math.round(width * dense);
+    canvas.height = Math.round(height * dense);
+  }
+  const pen = canvas.getContext("2d")!;
+  pen.setTransform(dense, 0, 0, dense, 0, 0);
+  pen.clearRect(0, 0, width, height);
+
+  const { start, end, scale } = spanOf(rally, live);
+  const ground = height - 12;
+  const highest = Math.max(4, ...rally.contacts.flatMap(({ flight, until }) =>
+    flight.arcs.filter((arc) => arc.start < until && arc.start < end).map(({ from, speed }) => from.y + Math.max(0, speed.y) ** 2 / (2 * GRAVITY)),
+  ));
+  ceiling += (highest - ceiling) * 0.12;
+  const toX = (at: number) => EDGE + ((at - start) / scale) * (width - EDGE * 2);
+  const toY = (metres: number) => ground - (Math.min(metres, ceiling) / ceiling) * (ground - 22);
+
+  pen.fillStyle = "rgb(255 255 255 / .35)";
+  pen.fillRect(EDGE, ground, width - EDGE * 2, 1);
