@@ -88,3 +88,15 @@ export function draw(canvas: HTMLCanvasElement, rally: Rally, time: number, live
       free = left + wide;
     }
   }
+  pen.globalAlpha = 1;
+
+  const head = Math.min(Math.max(time, start), end);
+  const contact = rally.contacts.findLast(({ at }) => at <= head);
+  if (!contact) return;
+  pen.fillStyle = "rgb(255 255 255 / .5)";
+  pen.fillRect(toX(head) - 0.5, 14, 1, ground - 14);
+  pen.beginPath();
+  pen.arc(toX(head), toY(ballAt(contact.flight, head).y), 5, 0, Math.PI * 2);
+  pen.fillStyle = YELLOW;
+  pen.fill();
+}
