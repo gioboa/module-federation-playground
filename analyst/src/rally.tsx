@@ -26,3 +26,34 @@ function RallyLine() {
       }),
     [],
   );
+
+  const pull = (value: string) => {
+    const { rally, live } = tape;
+    if (!rally) return;
+    const { start, end, scale } = spanOf(rally, live);
+    if (tape.playing) tape.play(false);
+    // A hair before the end, so that it does not count as live.
+    tape.seek(Math.min(end - 0.001, start + (Number(value) / STEPS) * scale));
+  };
+
+  return (
+    <div className="vetro-rally">
+      <canvas ref={canvas} aria-hidden="true" />
+      <input
+        ref={slider}
+        type="range"
+        min={0}
+        max={STEPS}
+        step={1}
+        defaultValue={0}
+        aria-label="Moment of the rally"
+        onInput={(event) => pull(event.currentTarget.value)}
+        onPointerDown={() => (held.current = true)}
+        onPointerUp={() => (held.current = false)}
+        onPointerCancel={() => (held.current = false)}
+      />
+    </div>
+  );
+}
+
+export const mountRally = (host: HTMLElement) => mount(host, <RallyLine />);
