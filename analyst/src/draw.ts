@@ -55,3 +55,36 @@ export function draw(canvas: HTMLCanvasElement, rally: Rally, time: number, live
   };
   line(time, Infinity, "rgb(255 255 255 / .4)", 1.5);
   line(-Infinity, time, YELLOW, 2);
+
+  pen.font = '500 12px "Archivo Variable", sans-serif';
+  pen.textAlign = "center";
+  // Letters cut through the line instead of getting lost in it.
+  const turf = getComputedStyle(canvas).getPropertyValue("--turf");
+  let free = -Infinity;
+  for (const { at, until, spot, place, shot, flight } of rally.contacts) {
+    if (at > end) break;
+    const x = toX(at);
+    const y = toY(spot.y);
+    pen.globalAlpha = at <= time ? 1 : 0.45;
+    pen.beginPath();
+    pen.arc(x, y, 4, 0, Math.PI * 2);
+    pen.fillStyle = place < 2 ? "#fff" : "#0c1430";
+    pen.fill();
+    for (const touch of flight.touches) {
+      if (touch.what !== "glass" || touch.at > Math.min(until, end)) continue;
+      pen.fillStyle = "rgb(255 255 255 / .7)";
+      pen.fillRect(toX(touch.at) - 0.75, toY(touch.spot.y) - 6, 1.5, 12);
+    }
+    const label = LABELS[shot];
+    const wide = pen.measureText(label).width;
+    const left = Math.min(Math.max(x - wide / 2, EDGE), width - EDGE - wide);
+    if (left > free + 10) {
+      const above = Math.max(12, y - 11);
+      pen.strokeStyle = turf;
+      pen.lineWidth = 4;
+      pen.strokeText(label, left + wide / 2, above);
+      pen.fillStyle = "#fff";
+      pen.fillText(label, left + wide / 2, above);
+      free = left + wide;
+    }
+  }
