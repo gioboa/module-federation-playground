@@ -24,3 +24,19 @@ function landings(rallies: readonly Rally[]): Landing[] {
     }),
   );
 }
+
+function Map({ spots }: { spots: readonly Landing[] }) {
+  const inside = spots.filter(({ x, z }) => Math.abs(x) < 5.4 && z > -10.4 && z < 0).slice(-MOST);
+  return (
+    <svg viewBox="-5.3 -10.3 10.6 10.9" role="img" aria-label={`${inside.length} balls on the other side of the net`}>
+      <g fill="none" stroke="#fff" strokeWidth="0.06">
+        <rect x="-5" y="-10" width="10" height="10" />
+        <path d="M-5 -6.95H5M0 -7.15V0" />
+      </g>
+      <path d="M-5.2 0H5.2" stroke="#fff" strokeWidth="0.14" />
+      {inside.map(({ x, z, won, key }) => (
+        <circle key={key} cx={x} cy={z} r={won ? 0.22 : 0.13} fill={won ? "#e6f531" : "#fff"} opacity={won ? 1 : 0.5} />
+      ))}
+    </svg>
+  );
+}
