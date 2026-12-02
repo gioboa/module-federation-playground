@@ -58,3 +58,51 @@ function Report({ onReplay }: { onReplay: (time: number) => void }) {
   useEffect(() => {
     if (who && !tallies.some(({ id, team }) => `${team}:${id}` === who)) setWho("");
   }, [who, tallies]);
+
+  return (
+    <div className="vetro-report">
+      <table>
+        <thead>
+          <tr><th scope="col">Player</th><th scope="col">Shots</th><th scope="col">Winners</th><th scope="col">Errors</th><th scope="col">Fastest</th></tr>
+        </thead>
+        <tbody>
+          {tallies.map(({ id, team, name, shots, winners, errors, fastest }) => (
+            <tr key={`${team}:${id}`} data-team={team}>
+              <th scope="row"><i className="pair" />{name}</th>
+              <td>{shots}</td><td>{winners}</td><td>{errors}</td><td>{Math.round(fastest)} km/h</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="vetro-map">
+        <section>
+          <h3>Where the ball lands</h3>
+          <select aria-label="Balls of" value={who} onChange={(event) => setWho(event.target.value)}>
+            <option value="">Everybody</option>
+            {tallies.map(({ id, team, name }) => <option key={`${team}:${id}`} value={`${team}:${id}`}>{name}</option>)}
+          </select>
+          <Map spots={spots} />
+        </section>
+        <section>
+          <h3>Latest winners</h3>
+          {winners.length === 0 && <p>None yet. The next one will be here to watch again.</p>}
+          <ul className="vetro-winners">
+            {winners.map((rally) => {
+              const { slot, shot } = rally.contacts.at(-1)!;
+              return (
+                <li key={rally.id}>
+                  <button type="button" onClick={() => onReplay(rally.toss[0]!.start)} aria-label={`Watch the ${LABELS[shot]} by ${slot.card.name} at ${clock(rally.decided!)}`}>
+                    <span><b>{slot.card.name}</b> {LABELS[shot]}</span>
+                    <span>{rally.contacts.length} shots, {clock(rally.decided!)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export const mountReport = (host: HTMLElement, onReplay: (time: number) => void) => mount(host, <Report onReplay={onReplay} />);
