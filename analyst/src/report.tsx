@@ -40,3 +40,21 @@ function Map({ spots }: { spots: readonly Landing[] }) {
     </svg>
   );
 }
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+function Report({ onReplay }: { onReplay: (time: number) => void }) {
+  const version = useSyncExternalStore(tape.subscribe, () => tape.version);
+  const [who, setWho] = useState("");
+  const rallies = tape.match?.rallies ?? [];
+  const tallies = useMemo(() => countShots(rallies).sort((a, b) => a.team - b.team || b.shots - a.shots), [version]);
+  const all = useMemo(() => landings(rallies), [version]);
+  const spots = who ? all.filter(({ id, team }) => `${team}:${id}` === who) : all;
+  const winners = rallies
+    .filter(({ winner, contacts }) => winner !== undefined && winner === (contacts.at(-1)!.place < 2 ? 0 : 1))
+    .slice(-6)
+    .reverse();
+
+  useEffect(() => {
+    if (who && !tallies.some(({ id, team }) => `${team}:${id}` === who)) setWho("");
+  }, [who, tallies]);
