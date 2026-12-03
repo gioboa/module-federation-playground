@@ -1,0 +1,13 @@
+{
+  "name": "@vetro/arena",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.2",
+    "@module-federation/runtime": "catalog:",
+    "@vetro/court": "workspace:*",
+    "svelte": "catalog:"
+  },
+  "devDependencies": { "@module-federation/vite": "catalog:", "@sveltejs/vite-plugin-svelte": "^7.4.0", "vite": "catalog:" }
+}
