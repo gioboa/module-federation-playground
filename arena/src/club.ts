@@ -30,3 +30,10 @@ export async function readClub() {
     return [];
   });
 }
+
+/** Loads the code of a player, and they are ready to play. */
+export async function callPlayer({ id, card }: Member): Promise<Slot> {
+  const module = await loadRemote<PlayerModule>(`${id}/player`);
+  if (typeof module?.player?.play !== "function") throw new Error(`${card.name} cannot play`);
+  return { id, card, player: module.player };
+}
