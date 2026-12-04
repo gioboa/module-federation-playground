@@ -37,3 +37,14 @@ export async function callPlayer({ id, card }: Member): Promise<Slot> {
   if (typeof module?.player?.play !== "function") throw new Error(`${card.name} cannot play`);
   return { id, card, player: module.player };
 }
+
+/** Lives in the arena itself, for when there are fewer than four. */
+export const sparring = (number: number): Slot => ({
+  id: `sparring-${number}`,
+  card: { name: "Sparring", hand: "right", style: "", built: "", skills: { speed: 0.6, power: 0.5, touch: 0.7 } },
+  player: {
+    play: ({ ball, stretch, random }) => ({
+      shot: ball.y > 1.85 ? "bandeja" : stretch > 0.6 ? "globo" : "derecha", x: random() * 7 - 3.5, depth: 7.4, pace: 0.4,
+    }),
+  },
+});
