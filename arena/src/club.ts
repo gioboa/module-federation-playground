@@ -19,3 +19,14 @@ export async function findPlayer(address: string): Promise<Member> {
   addresses.set(name, address);
   return { id: name, card };
 }
+
+/** The players who answered, in the order of the list. */
+export async function readClub() {
+  const list: string[] = await fetch("/club.json").then((response) => response.json());
+  const found = await Promise.allSettled(list.map(findPlayer));
+  return found.flatMap((player) => {
+    if (player.status === "fulfilled") return [player.value];
+    console.error(player.reason);
+    return [];
+  });
+}
