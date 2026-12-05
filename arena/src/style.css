@@ -69,3 +69,23 @@ button:disabled {
   position: absolute;
   clip-path: inset(50%);
 }
+
+.stage {
+  --stage-bottom: 130;
+  position: absolute;
+  inset: 0;
+  transition: right 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+}
+header {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  left: 28px;
+}
+h1 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 1;
+}
