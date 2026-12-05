@@ -1,0 +1,33 @@
+@property --turf {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2350c8;
+}
+:root {
+  --turf: #2350c8;
+  --ink: #0c1430;
+  --ball: #e6f531;
+  color-scheme: dark;
+  transition: --turf 0.9s;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  background: var(--turf);
+  color: #fff;
+  font: 450 15px/1.4 "Archivo Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
