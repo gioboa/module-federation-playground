@@ -48,3 +48,13 @@ export const sparring = (number: number): Slot => ({
     }),
   },
 });
+
+/** The first four who can be loaded. */
+export async function firstFour(members: readonly Member[]) {
+  const ready = await Promise.allSettled(members.slice(0, 4).map(callPlayer));
+  return [0, 1, 2, 3].map((place) => {
+    const player = ready[place];
+    if (player?.status === "rejected") console.error(player.reason);
+    return player?.status === "fulfilled" ? player.value : sparring(place);
+  }) as [Slot, Slot, Slot, Slot];
+}
