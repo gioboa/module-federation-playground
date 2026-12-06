@@ -220,3 +220,12 @@ footer::before {
   line-height: 1.05;
   text-wrap: balance;
 }
+
+@media (min-width: 900px) {
+  .open .stage {
+    right: 460px;
+  }
+  .open footer {
+    right: 488px;
+  }
+}
