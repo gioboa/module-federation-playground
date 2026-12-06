@@ -186,3 +186,37 @@ footer::before {
   position: relative;
   height: 100%;
 }
+
+.notice {
+  position: absolute;
+  z-index: 2;
+  top: 42%;
+  left: 50%;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100% - 40px);
+  margin: 0;
+  padding: 24px 32px 28px;
+  border-radius: 14px;
+  background: var(--turf);
+  translate: -50% -50%;
+  text-align: center;
+}
+.notice p {
+  margin: 0;
+}
+.notice.small {
+  top: auto;
+  bottom: 146px;
+  padding: 10px 16px;
+  translate: -50% 0;
+}
+.big {
+  font-size: clamp(28px, 5vw, 64px);
+  font-stretch: 118%;
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+}
