@@ -131,3 +131,58 @@ h1 {
   border-color: #fff;
   box-shadow: 0 0 0 2px var(--turf), 0 0 0 3.5px #fff;
 }
+
+footer {
+  transition: right 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+  position: absolute;
+  z-index: 2;
+  right: 28px;
+  bottom: 18px;
+  left: 28px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  height: 118px;
+}
+footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50px -28px -18px;
+  background: linear-gradient(transparent, var(--turf) 45%);
+  pointer-events: none;
+}
+.deck {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px 18px;
+  align-items: center;
+}
+.deck > :last-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.deck > button:last-child:not(.solid) {
+  height: 36px;
+  font-weight: 600;
+}
+.play {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff;
+}
+.play:hover {
+  background: var(--ball);
+}
+.play svg {
+  width: 18px;
+  fill: var(--ink);
+}
+.rally {
+  position: relative;
+  height: 100%;
+}
