@@ -229,3 +229,43 @@ footer::before {
     right: 488px;
   }
 }
+@media (max-width: 700px) {
+  header {
+    top: 16px;
+    left: 16px;
+  }
+  h1 {
+    margin-bottom: 8px;
+    font-size: 20px;
+  }
+  .stage {
+    --stage-bottom: 60;
+  }
+  .tools {
+    top: 16px;
+    right: 16px;
+    gap: 14px;
+  }
+  .tools > :first-child {
+    position: fixed;
+    top: 112px;
+    left: 16px;
+  }
+  footer {
+    right: 16px;
+    bottom: 14px;
+    left: 16px;
+    grid-template: auto 104px / minmax(0, 1fr);
+    gap: 8px;
+    height: auto;
+  }
+  .deck {
+    display: flex;
+  }
+  .deck > :last-child {
+    margin-left: auto;
+  }
+  .notice.small {
+    bottom: 190px;
+  }
+}
