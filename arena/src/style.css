@@ -89,3 +89,45 @@ h1 {
   font-weight: 800;
   line-height: 1;
 }
+.tools {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  right: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-end;
+}
+.choice,
+.swatches {
+  display: flex;
+  gap: 18px;
+}
+.choice button {
+  opacity: 0.8;
+}
+.choice button:hover {
+  opacity: 1;
+}
+.choice button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  opacity: 1;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.swatches {
+  gap: 12px;
+}
+.swatches button {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+  background: var(--color);
+}
+.swatches button[aria-pressed="true"] {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--turf), 0 0 0 3.5px #fff;
+}
