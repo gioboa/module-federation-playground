@@ -38,3 +38,61 @@
   </tbody>
 </table>
 <p class="call" aria-live="polite">{golden ? "Golden point" : fault ? "Second serve" : ""}</p>
+
+<style>
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 0;
+    height: 30px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    min-width: 26px;
+    text-align: right;
+  }
+  .lost {
+    font-weight: 400;
+  }
+  .points {
+    min-width: 40px;
+    color: var(--ball);
+  }
+  tbody th {
+    padding-right: 14px;
+  }
+  button {
+    padding: 4px 2px;
+    margin-right: 6px;
+  }
+  .pair {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 9px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .dark {
+    background: var(--ink);
+  }
+  .serve {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 8px 1px -2px;
+    border-radius: 50%;
+    background: var(--ball);
+  }
+  .call {
+    height: 20px;
+    margin: 4px 0 0;
+    color: var(--ball);
+    font-weight: 600;
+  }
+</style>
