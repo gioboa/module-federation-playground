@@ -269,3 +269,9 @@ footer::before {
     bottom: 190px;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  :root {
+    transition: none !important;
+  }
+}
