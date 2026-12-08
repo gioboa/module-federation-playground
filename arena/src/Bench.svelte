@@ -38,3 +38,19 @@
       calling = undefined;
     }
   }
+
+  async function invite(event: SubmitEvent) {
+    event.preventDefault();
+    inviting = true;
+    problem = "";
+    try {
+      const member = await findPlayer(address.trim());
+      if (!members.some(({ id }) => id === member.id)) members = [...members, member];
+      address = "";
+    } catch (error) {
+      problem = error instanceof TypeError ? "Nobody answers at that address" : (error as Error).message;
+    } finally {
+      inviting = false;
+    }
+  }
+</script>
