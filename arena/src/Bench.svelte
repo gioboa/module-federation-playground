@@ -94,3 +94,76 @@
     {#if problem}<p id="problem" role="alert" class="problem">{problem}</p>{/if}
   </form>
 </Sheet>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li,
+  form {
+    padding: 18px 0;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+  }
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  p {
+    max-width: 44ch;
+    margin: 4px 0 0;
+    text-wrap: pretty;
+  }
+  .built {
+    font-size: 14px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 14px 0 12px;
+  }
+  dt {
+    font-size: 14px;
+  }
+  dd {
+    height: 3px;
+    margin: 6px 0 0;
+    background: rgb(255 255 255 / 0.25);
+  }
+  dd i {
+    display: block;
+    height: 100%;
+    background: #fff;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  input::placeholder {
+    color: rgb(255 255 255 / 0.7);
+  }
+  form .row {
+    margin-top: 12px;
+  }
+  .problem {
+    margin-top: 10px;
+    color: var(--ball);
+  }
+</style>
