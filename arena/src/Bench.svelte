@@ -54,3 +54,43 @@
     }
   }
 </script>
+
+<Sheet title="Who plays for {slots[place]?.card.name}?" {onclose}>
+  <ul>
+    {#each order as { id, card } (id)}
+      <li>
+        <div class="row">
+          <h3>{card.name}</h3>
+          {#if playing(id)}
+            <span>On court</span>
+          {:else}
+            <button type="button" class="solid" disabled={calling !== undefined} aria-label="Send {card.name} on" onclick={() => choose({ id, card })}>
+              {calling === id ? "Coming…" : "Send on"}
+            </button>
+          {/if}
+        </div>
+        <p>{card.style}</p>
+        <dl>
+          {#each SKILLS as [skill, label] (skill)}
+            <div>
+              <dt>{label}</dt>
+              <dd aria-label="{Math.round(card.skills[skill] * 100)} of 100"><i style:width="{card.skills[skill] * 100}%"></i></dd>
+            </div>
+          {/each}
+        </dl>
+        <p class="built">{card.hand === "left" ? "Left-handed" : "Right-handed"}, built with {card.built || "something unknown"}</p>
+        {#if missing === id}<p role="alert" class="problem">{card.name} did not come. Check that the app is running, then try again.</p>{/if}
+      </li>
+    {/each}
+  </ul>
+
+  <form onsubmit={invite}>
+    <h3><label for="address">Invite somebody by address</label></h3>
+    <p>The address of the mf-manifest.json of a player. Their code runs with full access to this page, so invite only people you trust.</p>
+    <div class="row">
+      <input id="address" type="url" required placeholder="https://" bind:value={address} aria-describedby={problem ? "problem" : undefined} />
+      <button type="submit" disabled={inviting}>Invite</button>
+    </div>
+    {#if problem}<p id="problem" role="alert" class="problem">{problem}</p>{/if}
+  </form>
+</Sheet>
