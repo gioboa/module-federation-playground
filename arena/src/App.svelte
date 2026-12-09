@@ -56,3 +56,23 @@
   $effect(() => {
     document.documentElement.style.setProperty("--turf", SURFACES[now.view.surface]);
   });
+
+  function pick(next: number) {
+    opener = document.activeElement as HTMLElement;
+    report = false;
+    place = next;
+  }
+
+  function close() {
+    place = undefined;
+    report = false;
+    opener?.focus();
+  }
+
+  function substitute(slot: Slot) {
+    if (place === undefined) return;
+    // A newcomer plays from now on, not in the past.
+    live();
+    tape.match?.substitute(place, slot);
+    close();
+  }
