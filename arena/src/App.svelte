@@ -76,3 +76,16 @@
     tape.match?.substitute(place, slot);
     close();
   }
+
+  function live() {
+    tape.seek(tape.live);
+    tape.play();
+  }
+
+  function replay(time?: number) {
+    const last = tape.match?.rallies.findLast(({ winner }) => winner !== undefined);
+    const from = time ?? last?.toss[0]?.start;
+    if (from === undefined) return;
+    tape.seek(from);
+    tape.play();
+  }
