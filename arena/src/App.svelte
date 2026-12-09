@@ -89,3 +89,13 @@
     tape.seek(from);
     tape.play();
   }
+
+  async function toggleSound() {
+    if (quiet) {
+      quiet();
+      quiet = undefined;
+      return;
+    }
+    const { listen } = await import("stage/sound");
+    quiet = listen();
+  }
