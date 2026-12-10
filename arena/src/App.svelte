@@ -99,3 +99,13 @@
     const { listen } = await import("stage/sound");
     quiet = listen();
   }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === "Escape" && (place !== undefined || report)) return close();
+    const busy = (event.target as HTMLElement).closest("input, select, button, textarea, a");
+    if (event.key === " " && !busy) {
+      event.preventDefault();
+      tape.play(!tape.playing);
+    }
+  }
+</script>
