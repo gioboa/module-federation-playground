@@ -109,3 +109,30 @@
     }
   }
 </script>
+
+<svelte:window {onkeydown} />
+
+<main class={{ open: place !== undefined || report }}>
+  {#if ready}
+    <div class="stage">
+      <Remote
+        name="The court"
+        load={async () => {
+          const { mountStage } = await import("stage/stage");
+          return (host) => mountStage(host, { onPick: pick });
+        }}
+      />
+    </div>
+  {/if}
+
+  <header>
+    <h1>Vetro</h1>
+    {#if ready}<Scoreboard {names} onpick={pick} />{/if}
+  </header>
+
+  {#if failed}
+    <div class="notice" role="alert">
+      <p>The club is closed: its list of players did not arrive.</p>
+      <button type="button" class="solid" onclick={open}>Try again</button>
+    </div>
+  {/if}
