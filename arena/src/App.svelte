@@ -136,3 +136,90 @@
       <button type="button" class="solid" onclick={open}>Try again</button>
     </div>
   {/if}
+
+  {#if ready}
+    <div class="tools" inert={place !== undefined || report}>
+      <div class="choice" role="group" aria-label="Camera">
+        {#each Object.entries(CAMERAS) as [id, label] (id)}
+          <button type="button" aria-pressed={now.view.camera === id} onclick={() => view.set({ camera: id as Camera })}>{label}</button>
+        {/each}
+      </div>
+      <div class="swatches" role="group" aria-label="Turf">
+        {#each Object.entries(SURFACES) as [id, color] (id)}
+          <button
+            type="button"
+            aria-label={SURFACE_NAMES[id as Surface]}
+            aria-pressed={now.view.surface === id}
+            style:--color={color}
+            onclick={() => view.set({ surface: id as Surface })}
+          ></button>
+        {/each}
+      </div>
+      <div class="choice">
+        <button type="button" aria-pressed={Boolean(quiet)} onclick={toggleSound}>Sound</button>
+        <button
+          type="button"
+          aria-expanded={report}
+          onclick={(event) => {
+            opener = event.currentTarget;
+            place = undefined;
+            report = !report;
+          }}>Report</button
+        >
+      </div>
+    </div>
+
+    <footer>
+      <div class="deck">
+        <button type="button" class="play" aria-label={now.tape.playing ? "Pause" : "Play"} onclick={() => tape.play(!tape.playing)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d={now.tape.playing ? "M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" : "M5.5 2.8 16.5 10 5.5 17.2z"} /></svg>
+        </button>
+        <div class="choice" role="group" aria-label="Speed">
+          {#each SPEEDS as rate (rate)}
+            <button type="button" aria-pressed={now.tape.rate === rate} onclick={() => tape.slow(rate)}>{rate}×</button>
+          {/each}
+        </div>
+        {#if now.tape.live}
+          <button type="button" disabled={!now.moment.rally?.id && !now.moment.rally?.decided} onclick={() => replay()}>Replay last point</button>
+        {:else}
+          <button type="button" class="solid" onclick={live}>Back to live</button>
+        {/if}
+      </div>
+      <div class="rally">
+        <Remote
+          name="The rally line"
+          load={async () => {
+            const { mountRally } = await import("analyst/rally");
+            return mountRally;
+          }}
+        />
+      </div>
+    </footer>
+
+    {#if broken}
+      <p class="notice small" role="status">The code of {broken} did not answer with a shot, so they played a safe lob.</p>
+    {/if}
+
+    {#if winner !== undefined}
+      <div class="notice" role="status">
+        <p class="big">{names[winner * 2]} and {names[winner * 2 + 1]} win</p>
+        <button type="button" class="solid" onclick={() => now.moment.slots && tape.start([...now.moment.slots] as [Slot, Slot, Slot, Slot], Math.floor(Math.random() * 1e9))}>
+          Play another match
+        </button>
+      </div>
+    {/if}
+
+    {#if place !== undefined}
+      <Bench bind:members {place} slots={now.moment.slots ?? []} onclose={close} onchoose={substitute} />
+    {/if}
+    {#if report}
+      <Report
+        onclose={close}
+        onreplay={(time) => {
+          close();
+          replay(time);
+        }}
+      />
+    {/if}
+  {/if}
+</main>
