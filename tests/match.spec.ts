@@ -34,3 +34,15 @@ test("the line of the rally moves the match", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(line(page)).not.toHaveAttribute("aria-valuetext", "Saque by Muro");
 });
+
+test("the report counts the winner and plays it again", async ({ page }) => {
+  await open(page, SHORT);
+  await point(page);
+  await press(page, "Report");
+  await expect(report(page).getByRole("row", { name: /Muro/ })).toBeVisible();
+  await expect(report(page).getByRole("img", { name: /balls on the other side/ })).toBeVisible();
+  await report(page).getByRole("combobox", { name: "Balls of" }).selectOption({ label: "Zurda" });
+  await report(page).getByRole("button", { name: /^Watch the Volea by/ }).click();
+  await expect(report(page)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Back to live" })).toBeVisible();
+});
