@@ -61,3 +61,13 @@ test("the match has an end, and another one can start", async ({ page }) => {
   await expect(page.getByText(/ and .+ win/)).toBeHidden();
   await expect(pair(page, 0)).toContainText("Muro");
 });
+
+test("space stops the match, and speed can be changed", async ({ page }) => {
+  await open(page);
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await press(page, "0.2×");
+  await expect(page.getByRole("button", { name: "0.2×" })).toHaveAttribute("aria-pressed", "true");
+});
