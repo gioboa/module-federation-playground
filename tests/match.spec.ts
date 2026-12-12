@@ -19,3 +19,18 @@ test("a point changes the score, and can be seen again", async ({ page }) => {
   await press(page, "Back to live");
   await expect(pair(page, 1)).toContainText("15");
 });
+
+test("the line of the rally moves the match", async ({ page }) => {
+  await open(page);
+  await expect(line(page)).toHaveAttribute("aria-valuetext", /^(Volea|Globo|Bandeja) by/, { timeout: 40_000 });
+  const box = (await line(page).boundingBox())!;
+  await page.mouse.click(box.x + 40, box.y + box.height / 2);
+  await expect(line(page)).toHaveAttribute("aria-valuetext", "Saque by Muro");
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  // Paused, so it stays there.
+  await page.waitForTimeout(700);
+  await expect(line(page)).toHaveAttribute("aria-valuetext", "Saque by Muro");
+  await press(page, "Back to live");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(line(page)).not.toHaveAttribute("aria-valuetext", "Saque by Muro");
+});
