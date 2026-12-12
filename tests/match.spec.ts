@@ -46,3 +46,18 @@ test("the report counts the winner and plays it again", async ({ page }) => {
   await expect(report(page)).toBeHidden();
   await expect(page.getByRole("button", { name: "Back to live" })).toBeVisible();
 });
+
+test("the match has an end, and another one can start", async ({ page }) => {
+  await open(page, SHORT);
+  // Nobody wants to wait for an hour: the shared match is played to its end at once.
+  await page.evaluate(async () => {
+    type Share = { loadShare(name: string): Promise<() => { tape: { advance(seconds: number): void } }> };
+    const { __FEDERATION__ } = globalThis as unknown as { __FEDERATION__: { __INSTANCES__: Share[] } };
+    const court = await __FEDERATION__.__INSTANCES__[0]!.loadShare("@vetro/court");
+    court().tape.advance(20_000);
+  });
+  await expect(page.getByRole("status")).toContainText(/ and .+ win/);
+  await press(page, "Play another match");
+  await expect(page.getByText(/ and .+ win/)).toBeHidden();
+  await expect(pair(page, 0)).toContainText("Muro");
+});
