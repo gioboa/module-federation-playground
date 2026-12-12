@@ -71,3 +71,17 @@ test("space stops the match, and speed can be changed", async ({ page }) => {
   await press(page, "0.2×");
   await expect(page.getByRole("button", { name: "0.2×" })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("every camera shows another picture", async ({ page }) => {
+  await open(page);
+  await page.waitForTimeout(6000);
+  await press(page, "Pause");
+  const pictures = new Set<string>();
+  for (const camera of ["Court", "Ball", "Glass", "Above"]) {
+    await press(page, camera);
+    await expect(page.getByRole("button", { name: camera, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.waitForTimeout(1500);
+    pictures.add((await court(page).screenshot()).toString("base64"));
+  }
+  expect(pictures.size).toBe(4);
+});
