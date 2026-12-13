@@ -93,3 +93,12 @@ test("the turf colours the whole page", async ({ page }) => {
   await press(page, "Green turf");
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(23, 105, 76)");
 });
+
+test("sound can be switched on and off", async ({ page }) => {
+  await open(page);
+  const sound = page.getByRole("button", { name: "Sound" });
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+});
