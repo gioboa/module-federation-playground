@@ -17,3 +17,13 @@ test("a substitute is loaded when they are sent on", async ({ page }) => {
   await expect(pair(page, 1)).not.toContainText("Cannone");
   expect(asked.length).toBeGreaterThan(1);
 });
+
+test("a click on a name on the court opens the bench", async ({ page }) => {
+  await open(page);
+  await page.waitForTimeout(5000);
+  await press(page, "Pause");
+  await page.locator(".vetro-name", { hasText: "Volpe" }).click();
+  await expect(bench(page)).toContainText("Who plays for Volpe?");
+  await page.keyboard.press("Escape");
+  await expect(bench(page)).toBeHidden();
+});
