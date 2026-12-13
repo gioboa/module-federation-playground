@@ -102,3 +102,16 @@ test("sound can be switched on and off", async ({ page }) => {
   await sound.click();
   await expect(sound).toHaveAttribute("aria-pressed", "false");
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("everything is within reach", async ({ page }) => {
+    await open(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    for (const name of ["Pause", "Report", "Above", "0.2×", "Green turf"]) {
+      await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+    }
+    await press(page, "Report");
+    await expect(report(page)).toBeInViewport();
+  });
+});
