@@ -85,3 +85,11 @@ test("every camera shows another picture", async ({ page }) => {
   }
   expect(pictures.size).toBe(4);
 });
+
+test("the turf colours the whole page", async ({ page }) => {
+  await open(page);
+  await press(page, "Terracotta turf");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(185, 73, 43)");
+  await press(page, "Green turf");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(23, 105, 76)");
+});
