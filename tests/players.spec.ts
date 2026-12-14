@@ -60,3 +60,9 @@ test("an address without a player is refused", async ({ page }) => {
   await invite("https://nobody.example/mf-manifest.json");
   await expect(bench(page).getByRole("alert")).toHaveText("Nobody answers at that address");
 });
+
+test("without one of the apps, the next in the list plays", async ({ page }) => {
+  await page.route(MANIFESTS.cannone, (route) => route.abort());
+  await open(page);
+  await expect(pair(page, 1)).toContainText("Lampo");
+});
