@@ -27,3 +27,11 @@ test("a click on a name on the court opens the bench", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(bench(page)).toBeHidden();
 });
+
+test("the bench gives the focus back", async ({ page }) => {
+  await open(page);
+  await replace(page, "Muro");
+  await expect(bench(page).getByRole("heading", { level: 2 })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(score(page).getByRole("button", { name: "Replace Muro" })).toBeFocused();
+});
