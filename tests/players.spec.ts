@@ -35,3 +35,13 @@ test("the bench gives the focus back", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(score(page).getByRole("button", { name: "Replace Muro" })).toBeFocused();
 });
+
+test("somebody unknown joins by address", async ({ page }) => {
+  await open(page);
+  await replace(page, "Zurda");
+  await bench(page).getByRole("textbox").fill(MANIFESTS.azzardo);
+  await bench(page).getByRole("button", { name: "Invite" }).click();
+  await expect(bench(page)).toContainText("built with webpack 5");
+  await bench(page).getByRole("button", { name: "Send Azzardo on" }).click();
+  await expect(pair(page, 1)).toContainText("Azzardo");
+});
