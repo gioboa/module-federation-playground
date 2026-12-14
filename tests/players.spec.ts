@@ -66,3 +66,9 @@ test("without one of the apps, the next in the list plays", async ({ page }) => 
   await open(page);
   await expect(pair(page, 1)).toContainText("Lampo");
 });
+
+test("a player whose code is lost is replaced by the sparring partner", async ({ page }) => {
+  await page.route(`${origin("cannone")}/*.js`, (route) => route.abort());
+  await open(page);
+  await expect(pair(page, 1)).toContainText("Sparring");
+});
