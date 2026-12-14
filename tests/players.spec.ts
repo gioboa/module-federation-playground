@@ -45,3 +45,18 @@ test("somebody unknown joins by address", async ({ page }) => {
   await bench(page).getByRole("button", { name: "Send Azzardo on" }).click();
   await expect(pair(page, 1)).toContainText("Azzardo");
 });
+
+test("an address without a player is refused", async ({ page }) => {
+  await open(page);
+  await replace(page, "Zurda");
+  const invite = async (address: string) => {
+    await bench(page).getByRole("textbox").fill(address);
+    await bench(page).getByRole("button", { name: "Invite" }).click();
+  };
+  await page.route("https://shop.example/**", (route) => route.fulfill({ json: { name: "shop" }, headers: { "access-control-allow-origin": "*" } }));
+  await page.route("https://nobody.example/**", (route) => route.abort());
+  await invite("https://shop.example/mf-manifest.json");
+  await expect(bench(page).getByRole("alert")).toHaveText("There is no player at that address");
+  await invite("https://nobody.example/mf-manifest.json");
+  await expect(bench(page).getByRole("alert")).toHaveText("Nobody answers at that address");
+});
