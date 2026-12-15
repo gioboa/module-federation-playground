@@ -72,3 +72,14 @@ test("a player whose code is lost is replaced by the sparring partner", async ({
   await open(page);
   await expect(pair(page, 1)).toContainText("Sparring");
 });
+
+test("the court can be asked for again", async ({ page }) => {
+  test.skip(Boolean(process.env.VETRO_DEV), "In dev the arena serves the court by itself, without a manifest");
+  let down = true;
+  await page.route(/mf-manifest\.json$/, (route) => (down && /5701|stage/.test(route.request().url()) ? route.abort() : route.continue()));
+  await page.goto("/?match=6");
+  await expect(page.getByRole("alert")).toContainText("The court did not load.");
+  down = false;
+  await press(page, "Try again");
+  await expect(court(page)).toBeVisible();
+});
