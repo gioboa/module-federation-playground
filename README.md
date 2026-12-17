@@ -58,3 +58,20 @@ Add `?match=29` to the address to get the match in the first picture. The same n
 | [Azzardo](players/azzardo) | webpack, plain JavaScript | 5716 | Not on the list: joins by address |
 
 If a player does not answer, the next on the list plays. If their code does not load, a sparring partner from the arena takes the place.
+
+## Write a player
+
+A player exposes `./player`, one function that gets the situation and returns a shot:
+
+```ts
+export const player: Player = {
+  play({ ball, rivals, stretch, random }) {
+    if (ball.y > 1.85) return { shot: "remate", x: 3, depth: 6, pace: 0.9 };
+    return { shot: "globo", x: random() * 6 - 3, depth: 8, pace: 0.3 };
+  },
+};
+```
+
+You always look towards the net, whichever side you play on. The types are in [`player.ts`](packages/court/src/player.ts). Name, hand and skills go in `mf-manifest.json`, as in [Muro's config](players/muro/vite.config.ts). Everybody has the same total of talent to spend, and a wrong answer becomes a safe lob.
+
+To add a player, put the address of the manifest in [`club.json`](arena/public/club.json), or invite them from the bench. Azzardo is at `http://localhost:5716/mf-manifest.json`. Players run with full access to the page, so invite only those you trust.
