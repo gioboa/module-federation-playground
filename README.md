@@ -42,3 +42,19 @@ The federation plugin is a preview build of its main branch, set in [`pnpm-works
 <img src="docs/phone.png" width="300" alt="The match on a phone">
 
 Add `?match=29` to the address to get the match in the first picture. The same number and the same players always play the same match.
+
+## The apps
+
+| App | Built with | Port | Federation setup |
+| --- | --- | --- | --- |
+| [Arena](arena) | Svelte, Vite 8 | 5700 | Host. Finds the players at runtime, and provides the federation runtime |
+| [Stage](stage) | Three.js, Vite 8 | 5701 | Two exposes: the court and its sounds. Runs inside the arena's server in dev (`localRemotes`) |
+| [Analyst](analyst) | React, Vite 8 | 5702 | Two exposes, `localRemotes` in dev, `chunkImportMap` in builds |
+| [Muro](players/muro) | Vite 8 | 5711 | Relative base |
+| [Zurda](players/zurda) | Vite 7 | 5712 | One major version behind |
+| [Cannone](players/cannone) | Rspack | 5713 | Script container in a Vite host |
+| [Volpe](players/volpe) | Vite 8 | 5714 | Hashed entry under `/players/volpe/`, `chunkImportMap` |
+| [Lampo](players/lampo) | Vite 8 | 5715 | Own federation runtime, without the parts it does not use |
+| [Azzardo](players/azzardo) | webpack, plain JavaScript | 5716 | Not on the list: joins by address |
+
+If a player does not answer, the next on the list plays. If their code does not load, a sparring partner from the arena takes the place.
