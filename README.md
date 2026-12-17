@@ -75,3 +75,9 @@ export const player: Player = {
 You always look towards the net, whichever side you play on. The types are in [`player.ts`](packages/court/src/player.ts). Name, hand and skills go in `mf-manifest.json`, as in [Muro's config](players/muro/vite.config.ts). Everybody has the same total of talent to spend, and a wrong answer becomes a safe lob.
 
 To add a player, put the address of the manifest in [`club.json`](arena/public/club.json), or invite them from the bench. Azzardo is at `http://localhost:5716/mf-manifest.json`. Players run with full access to the page, so invite only those you trust.
+
+## The match
+
+[`@vetro/court`](packages/court/src) has the rules, the physics and the score: golden point, tie-break, best of three sets. Between two touches only gravity acts on the ball, so its place at any moment is computed, not simulated. That is why the match can be moved back and forth.
+
+The arena shares it as a singleton, and stage and analyst use `import: false`: with a second copy, picture and score would disagree. Pairs do not change ends, so that they are easier to follow.
