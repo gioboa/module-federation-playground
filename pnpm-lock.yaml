@@ -130,7 +130,31 @@ importers:
         specifier: ^6.5.0
         version: 6.5.0(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.5)
 
-  players/cannone:
+  players/galan:
+    devDependencies:
+      '@module-federation/vite':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
+      '@vetro/court':
+        specifier: workspace:*
+        version: link:../../packages/court
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
+
+  players/lampo:
+    devDependencies:
+      '@module-federation/vite':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
+      '@vetro/court':
+        specifier: workspace:*
+        version: link:../../packages/court
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
+
+  players/lebron:
     devDependencies:
       '@module-federation/enhanced':
         specifier: 'catalog:'
@@ -148,43 +172,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/court
 
-  players/lampo:
-    devDependencies:
-      '@module-federation/vite':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
-      '@vetro/court':
-        specifier: workspace:*
-        version: link:../../packages/court
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
-
-  players/muro:
-    devDependencies:
-      '@module-federation/vite':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
-      '@vetro/court':
-        specifier: workspace:*
-        version: link:../../packages/court
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
-
-  players/volpe:
-    devDependencies:
-      '@module-federation/vite':
-        specifier: 'catalog:'
-        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
-      '@vetro/court':
-        specifier: workspace:*
-        version: link:../../packages/court
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
-
-  players/zurda:
+  players/paquito:
     devDependencies:
       '@module-federation/vite':
         specifier: 'catalog:'
@@ -195,6 +183,18 @@ importers:
       vite:
         specifier: ^7.3.8
         version: 7.3.8(@types/node@26.6.12)(jiti@2.4.2)(lightningcss@1.33.0)(terser@5.51.4)
+
+  players/tapia:
+    devDependencies:
+      '@module-federation/vite':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
+      '@vetro/court':
+        specifier: workspace:*
+        version: link:../../packages/court
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
 
   stage:
     dependencies:

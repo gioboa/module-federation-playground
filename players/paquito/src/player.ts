@@ -1,6 +1,6 @@
 import type { Player } from "@vetro/court";
 
-/** Left-handed, and never to where you are: always the wider gap between a rival and a wall, or between the two. */
+/** Never to where you are: always the wider gap between a rival and a wall, or between the two. */
 export const player: Player = {
   play({ ball, rivals, stretch, volley, random }) {
     const [left, right] = rivals.map(({ x }) => x).sort((a, b) => a - b) as [number, number];

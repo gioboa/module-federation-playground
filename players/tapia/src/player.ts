@@ -1,7 +1,7 @@
 import type { Player } from "@vetro/court";
 import { emptyCorner, isDeep } from "./reading.ts";
 
-/** The fox. Soft to the feet of those at the net, short to those who wait at the back. */
+/** Soft to the feet of those at the net, short to those who wait at the back. */
 export const player: Player = {
   play({ ball, me, rivals, stretch, volley, random }) {
     const x = emptyCorner(rivals);

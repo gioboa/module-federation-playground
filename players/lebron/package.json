@@ -1,8 +1,8 @@
 {
-  "name": "@vetro/cannone",
+  "name": "@vetro/lebron",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "rspack serve", "build": "rspack build --mode production", "preview": "node ../../serve.ts cannone" },
+  "scripts": { "dev": "rspack serve", "build": "rspack build --mode production", "preview": "node ../../serve.ts lebron" },
   "devDependencies": {
     "@module-federation/enhanced": "catalog:",
     "@rspack/cli": "^2.4.0",

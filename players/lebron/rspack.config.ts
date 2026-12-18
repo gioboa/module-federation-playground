@@ -9,7 +9,7 @@ export default defineConfig({
   devtool: false,
   entry: {},
   context: import.meta.dirname,
-  output: { publicPath: `${origin("cannone")}/`, uniqueName: "cannone", clean: true },
+  output: { publicPath: `${origin("lebron")}/`, uniqueName: "lebron", clean: true },
   resolve: { extensions: [".ts", ".js"] },
   module: {
     rules: [{
@@ -20,7 +20,7 @@ export default defineConfig({
     }],
   },
   devServer: {
-    port: PORTS.cannone,
+    port: PORTS.lebron,
     headers: { "Access-Control-Allow-Origin": "*" },
     hot: false,
     liveReload: false,
@@ -28,16 +28,17 @@ export default defineConfig({
   },
   plugins: [
     new ModuleFederationPlugin({
-      name: "cannone",
+      name: "lebron",
       filename: "remoteEntry.js",
       exposes: { "./player": "./src/player.ts" },
       manifest: true,
       dts: false,
     }),
     new CardPlugin({
-      name: "Cannone", hand: "right", built: "Rspack 2",
-      style: "If it can be smashed, it is smashed. Sometimes it even stays in.",
+      name: "Lebrón", hand: "right", built: "Rspack 2",
+      style: "If it can be smashed, it is smashed.",
       skills: { speed: 0.4, power: 0.85, touch: 0.55 },
+      kit: { shirt: "#e0402a", trim: "#15171c", shorts: "#15171c", shoes: "#e0402a", racket: { brand: "Babolat", color: "#e0402a", ink: "#ffffff" } },
     }),
   ],
 });

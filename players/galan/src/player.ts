@@ -1,6 +1,6 @@
 import type { Player } from "@vetro/court";
 
-/** The wall. Everything comes back, high and deep, until somebody else loses patience. */
+/** Everything comes back, high and deep, until somebody else loses patience. */
 export const player: Player = {
   play({ ball, rivals, stretch, volley, random }) {
     const atNet = (rivals[0].z + rivals[1].z) / 2 > -5;

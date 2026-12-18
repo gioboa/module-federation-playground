@@ -1,5 +1,5 @@
 {
-  "name": "@vetro/zurda",
+  "name": "@vetro/paquito",
   "private": true,
   "type": "module",
   "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
