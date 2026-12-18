@@ -81,3 +81,14 @@ To add a player, put the address of the manifest in [`club.json`](arena/public/c
 [`@vetro/court`](packages/court/src) has the rules, the physics and the score: golden point, tie-break, best of three sets. Between two touches only gravity acts on the ball, so its place at any moment is computed, not simulated. That is why the match can be moved back and forth.
 
 The arena shares it as a singleton, and stage and analyst use `import: false`: with a second copy, picture and score would disagree. Pairs do not change ends, so that they are easier to follow.
+
+## Tests
+
+```sh
+pnpm test            # unit tests, then production builds in Chromium
+pnpm test:dev        # the same browser tests on the dev servers
+pnpm typecheck
+pnpm screenshots     # takes the pictures on this page again
+```
+
+Browsers for the tests come from `pnpm exec playwright install`.
