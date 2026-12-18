@@ -156,7 +156,17 @@ test("nobody gets more talent than the others", () => {
   const { speed, power, touch } = fair({ speed: 9, power: 1, touch: 1 });
   near(speed + power + touch, TALENT);
   assert.equal(readCard({ name: "shop" }), undefined);
-  assert.equal(readCard({ player: { name: "Muro", skills: { speed: 1 } } })?.hand, "right");
+  assert.equal(readCard({ player: { name: "Galán", skills: { speed: 1 } } })?.hand, "right");
+});
+
+test("a kit is worn complete or not at all", () => {
+  const racket = { brand: "adidas", color: "#000000", ink: "#ffffff" };
+  const kit = { shirt: "#ffffff", trim: "#000000", shorts: "#000000", shoes: "#ffffff", racket };
+  const read = (kit: unknown) => readCard({ player: { name: "Tapia", skills: {}, kit } })?.kit;
+  assert.deepEqual(read(kit), kit);
+  assert.equal(read({ ...kit, shirt: "url(x)" }), undefined);
+  assert.equal(read({ shirt: "#ffffff" }), undefined);
+  assert.equal(read(undefined), undefined);
 });
 
 test("the tape goes back without changing the match, and catches up", () => {
