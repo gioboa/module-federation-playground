@@ -1,4 +1,4 @@
-export { type Card, readCard, type Skills } from "./card.ts";
+export { type Card, type Kit, readCard, type Skills } from "./card.ts";
 export * from "./dimensions.ts";
 export { arcAt, ballAt, type Arc, type Flight, type Touch, type Verdict } from "./flight.ts";
 export { type Contact, type Grip, type Lineup, Match, type Move, type Rally, type Slot } from "./match.ts";

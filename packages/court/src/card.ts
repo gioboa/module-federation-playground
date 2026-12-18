@@ -1,5 +1,14 @@
 export type Skills = { speed: number; power: number; touch: number };
 
+/** What a player wears and plays with. All colours are #rrggbb. */
+export type Kit = {
+  shirt: string;
+  trim: string;
+  shorts: string;
+  shoes: string;
+  racket: { brand: string; color: string; ink: string };
+};
+
 /** What the club knows about a player before any of their code is loaded. It travels in mf-manifest.json. */
 export type Card = {
   name: string;
@@ -9,6 +18,8 @@ export type Card = {
   skills: Skills;
   /** What the app is built with. */
   built: string;
+  /** Without one, they play in the colours of the pair. */
+  kit?: Kit;
 };
 
 /** Everybody gets the same amount of talent, and chooses where to spend it. */
@@ -24,6 +35,14 @@ export function fair({ speed, power, touch }: Skills): Skills {
 /** For the `manifest.additionalData` option of the federation plugin. */
 export const writeCard = (card: Card) => ({ stats }: { stats: object }) => ({ ...stats, player: card });
 
+/** A kit is only worn complete. */
+function readKit(kit: Partial<Kit> | undefined): Kit | undefined {
+  const { shirt, trim, shorts, shoes, racket } = kit ?? {};
+  const colors = [shirt, trim, shorts, shoes, racket?.color, racket?.ink];
+  if (!colors.every((color) => typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color))) return;
+  return { shirt, trim, shorts, shoes, racket: { ...racket, brand: String(racket!.brand ?? "").slice(0, 12) } } as Kit;
+}
+
 export function readCard(manifest: unknown): Card | undefined {
   const player = (manifest as { player?: Partial<Card> } | null)?.player;
   if (!player || typeof player.name !== "string" || !player.name.trim() || typeof player.skills !== "object") return;
@@ -33,5 +52,6 @@ export function readCard(manifest: unknown): Card | undefined {
     style: String(player.style ?? "").slice(0, 140),
     skills: fair(player.skills as Skills),
     built: String(player.built ?? "").slice(0, 40),
+    kit: readKit(player.kit),
   };
 }
