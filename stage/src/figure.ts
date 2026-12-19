@@ -1,7 +1,8 @@
-import { type Grip, moveAt, type Rally, type Slot, type Vec } from "@vetro/court";
+import { type Grip, type Kit, moveAt, type Rally, type Slot, type Vec } from "@vetro/court";
 import {
-  CapsuleGeometry, CylinderGeometry, ExtrudeGeometry, Group, Matrix4, Mesh, MeshLambertMaterial, Path, Shape, SphereGeometry, Vector3,
+  CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Path, PlaneGeometry, Shape, SphereGeometry, Vector3,
 } from "three";
+import { printRacket, printShirt } from "./print.ts";
 
 const UP = new Vector3(0, 1, 0);
 const THIGH = 0.46;
@@ -15,6 +16,8 @@ const KITS = [
   { shirt: "#ffffff", body: "#cbd6f2", racket: "#0c1430" },
   { shirt: "#0c1430", body: "#33426f", racket: "#ffffff" },
 ] as const;
+
+const SKIN = "#cf9b78";
 
 const smooth = (low: number, high: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
@@ -59,7 +62,8 @@ const shapes = {
   thigh: new CapsuleGeometry(0.075, THIGH, 4, 12),
   arm: new CapsuleGeometry(0.042, ARM, 4, 10),
   forearm: new CapsuleGeometry(0.035, FOREARM, 4, 10),
-  chest: new CapsuleGeometry(0.155, 0.3, 6, 18),
+  // The seam of the print goes to the front.
+  chest: new CapsuleGeometry(0.155, 0.3, 8, 28).rotateY(-Math.PI / 2),
   hips: new SphereGeometry(0.155, 18, 14),
   head: new SphereGeometry(0.115, 24, 18),
   foot: new CapsuleGeometry(0.045, 0.13, 4, 10).rotateX(Math.PI / 2),
@@ -70,21 +74,24 @@ const shapes = {
 /** A player without a face: the way they move has to be enough. */
 export function createFigure(team: 0 | 1, place: number) {
   const group = new Group();
-  const kit = KITS[team];
   const paint = (color: string) => new MeshLambertMaterial({ color });
-  const shirt = paint(kit.shirt);
-  const body = paint(kit.body);
-  const tool = paint(kit.racket);
+  const shirt = paint("#ffffff");
+  const print = paint("#ffffff");
+  const shorts = paint("#ffffff");
+  const shoes = paint("#ffffff");
+  const body = paint("#ffffff");
+  const tool = paint("#ffffff");
+  const sticker = new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide });
   const add = (shape: keyof typeof shapes, material: MeshLambertMaterial) => {
     const part = new Mesh(shapes[shape], material);
     part.castShadow = true;
     group.add(part);
     return part;
   };
-  const legs = [-1, 1].map((side) => ({ side, thigh: add("thigh", shirt), shin: add("shin", body), foot: add("foot", shirt) }));
+  const legs = [-1, 1].map((side) => ({ side, thigh: add("thigh", shorts), shin: add("shin", body), foot: add("foot", shoes) }));
   const arms = [-1, 1].map((side) => ({ side, arm: add("arm", shirt), forearm: add("forearm", body) }));
-  const chest = add("chest", shirt);
-  const hips = add("hips", shirt);
+  const chest = add("chest", print);
+  const hips = add("hips", shorts);
   const head = add("head", body);
   const racket = new Group();
   for (const shape of ["face", "handle"] as const) {
@@ -93,7 +100,32 @@ export function createFigure(team: 0 | 1, place: number) {
     if (shape === "handle") part.position.y = -0.24;
     racket.add(part);
   }
+  // The brand is on both faces.
+  for (const side of [1, -1]) {
+    const label = new Mesh(new PlaneGeometry(0.22, 0.25), sticker);
+    label.position.z = side * 0.0195;
+    if (side < 0) label.rotation.y = Math.PI;
+    racket.add(label);
+  }
   group.add(racket);
+
+  function wear(kit: Kit | undefined, name: string) {
+    const pair = KITS[team];
+    const own = kit ?? {
+      shirt: pair.shirt, trim: pair.body, shorts: pair.shirt, shoes: pair.shirt, racket: { brand: "", color: pair.racket, ink: pair.shirt },
+    };
+    shirt.color.set(own.shirt);
+    shorts.color.set(own.shorts);
+    shoes.color.set(own.shoes);
+    body.color.set(kit ? SKIN : pair.body);
+    tool.color.set(own.racket.color);
+    print.map?.dispose();
+    print.map = printShirt(own, name);
+    print.needsUpdate = true;
+    sticker.map?.dispose();
+    sticker.map = printRacket(own.racket);
+    sticker.needsUpdate = true;
+  }
 
   let slot: Slot | undefined;
   let stride = 0;
@@ -135,6 +167,7 @@ export function createFigure(team: 0 | 1, place: number) {
       if (next === slot) return false;
       const change = Boolean(slot) && !quiet;
       slot = next;
+      wear(next.card.kit, next.card.name);
       if (change) entered = 0;
       return change;
     },
@@ -232,7 +265,10 @@ export function createFigure(team: 0 | 1, place: number) {
         }
       }
 
-      bone(chest, hip.clone().lerp(neck, 0.35), neck);
+      // Turned with the shoulders, so that the name stays on the back.
+      const spine = new Vector3().subVectors(neck, hip).normalize();
+      const behind = new Vector3().crossVectors(across, spine).normalize();
+      chest.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(spine, behind), spine, behind));
       chest.position.copy(hip).lerp(neck, 0.56);
       hips.position.copy(hip).add(new Vector3(0, 0.03, 0));
       head.position.copy(neck).add(new Vector3(lean.x * 0.3, 0.2, lean.z * 0.3)).addScaledVector(forward, 0.03);
