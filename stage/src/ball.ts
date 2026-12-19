@@ -5,6 +5,7 @@ import {
 import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { printBall } from "./print.ts";
 
 export const YELLOW = "#e6f531";
 const SAMPLES = 40;
@@ -19,7 +20,7 @@ const place = (rally: Rally, time: number) => {
 /** The ball, the light it leaves behind, and the drawing of the whole rally. */
 export function createBall() {
   const group = new Group();
-  const ball = new Mesh(new SphereGeometry(1, 24, 16), new MeshBasicMaterial({ color: YELLOW }));
+  const ball = new Mesh(new SphereGeometry(1, 24, 16), new MeshBasicMaterial({ map: printBall(YELLOW, "Wilson") }));
   ball.castShadow = true;
 
   const spots = new Float32Array(SAMPLES * 2 * 3);
@@ -80,6 +81,9 @@ export function createBall() {
       const far = camera.position.distanceTo(ball.position);
       const radius = Math.max(0.034, 0.0052 * far);
       ball.scale.setScalar(radius);
+      // The name faces the camera and rolls a little, or nobody could read it.
+      ball.quaternion.copy(camera.quaternion);
+      ball.rotateZ(Math.sin(time * 2.4) * 0.35);
 
       const path = Array.from({ length: SAMPLES }, (_, i) => place(rally, time - (i / (SAMPLES - 1)) * TRAIL));
       let last: Vec | undefined = path[0];
