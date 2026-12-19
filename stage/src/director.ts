@@ -30,7 +30,7 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
       toSpot.set(-3 + ball.x * 0.1, 1.75, 14 * Math.min(1.4, far));
       toAim.set(ball.x * 0.35, 1.1 + ball.y * 0.1, ball.z * 0.3 - 3);
     } else if (wish === "ball") {
-      toSpot.set(ball.x - heading.x * 3.4, Math.max(0.9, ball.y + 0.75), ball.z - heading.z * 3.4);
+      toSpot.set(ball.x - heading.x * 2.6, Math.max(0.9, ball.y + 0.6), ball.z - heading.z * 2.6);
       toAim.set(ball.x + heading.x * 3, ball.y * 0.7 + 0.3, ball.z + heading.z * 3);
     } else {
       // On a tall screen from higher up, to fill it.
@@ -66,7 +66,7 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
       if (wish !== shot) ease = 0;
       shot = wish;
       ease = Math.min(1, ease + delta * 0.7);
-      const speed = (wish === "ball" ? 5.5 : over > 0 ? 1.1 : 2.4) * (0.25 + 0.75 * ease);
+      const speed = (wish === "ball" ? 9 : over > 0 ? 1.1 : 2.4) * (0.25 + 0.75 * ease);
       const share = calm ? 1 : 1 - Math.exp(-delta * speed);
       spot.lerp(toSpot, share);
       aim.lerp(toAim, share);
