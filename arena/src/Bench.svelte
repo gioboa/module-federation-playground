@@ -78,7 +78,7 @@
             </div>
           {/each}
         </dl>
-        <p class="built">{card.hand === "left" ? "Left-handed" : "Right-handed"}, built with {card.built || "something unknown"}</p>
+        <p class="built">{card.hand === "left" ? "Left-handed" : "Right-handed"}, built with {card.built || "something unknown"}{#if card.kit?.racket.brand}. Plays with {card.kit.racket.brand}{/if}</p>
         {#if missing === id}<p role="alert" class="problem">{card.name} did not come. Check that the app is running, then try again.</p>{/if}
       </li>
     {/each}
