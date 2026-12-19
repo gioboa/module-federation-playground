@@ -8,6 +8,7 @@ export function createLabels(host: HTMLElement, pick: (place: number) => void) {
   const layer = Object.assign(document.createElement("div"), { className: "vetro-names" });
   const labels = [0, 1, 2, 3].map((place) => {
     const button = Object.assign(document.createElement("button"), { className: "vetro-name", type: "button" });
+    button.dataset.pair = String(place >> 1);
     const name = document.createElement("span");
     const shot = Object.assign(document.createElement("span"), { className: "vetro-shot" });
     shot.setAttribute("aria-hidden", "true");
