@@ -38,7 +38,7 @@ test("behind the glass, on terracotta", async ({ page }) => {
 });
 
 test("behind the ball, on green", async ({ page }) => {
-  await open(page, 32);
+  await open(page, 24);
   await press(page, "Green turf");
   await press(page, "Ball");
   await stopAfter(page, /^Volea/, 250);
@@ -48,7 +48,7 @@ test("behind the ball, on green", async ({ page }) => {
 test("the bench", async ({ page }) => {
   await open(page);
   await stopAfter(page, /^Volea/, 100);
-  await replace(page, "Cannone");
+  await replace(page, "Lebrón");
   await bench(page).getByRole("textbox").fill("http://localhost:5716/mf-manifest.json");
   await bench(page).getByRole("button", { name: "Invite" }).click();
   await bench(page).getByRole("heading", { name: "Azzardo" }).waitFor();

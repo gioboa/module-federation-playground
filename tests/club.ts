@@ -12,8 +12,8 @@ export const test = base.extend<{ page: Page }>({
 
 export { expect } from "@playwright/test";
 
-/** Match 6 has a short first point, won at the net by the pair in black. */
-export const SHORT = 6;
+/** Match 24 has a short first point, won at the net by the pair in black. */
+export const SHORT = 24;
 /** Match 29 has a lob, a bandeja and a smash in its first point. */
 export const SMASH = 29;
 
