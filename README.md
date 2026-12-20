@@ -2,6 +2,8 @@
 
 A padel match in 3D where every player is a separate app, loaded at runtime with [Module Federation for Vite](https://github.com/module-federation/vite). You can replace any of them in the middle of a rally. *Vetro* is Italian for glass, like the walls of the court.
 
+The four starters are a homage to Alejandro Galán, Agustín Tapia, Paquito Navarro and Juan Lebrón.
+
 ![A smash comes back from the glass, which ripples where the ball hit it](docs/court.png)
 
 ## Run it
@@ -50,10 +52,10 @@ Add `?match=29` to the address to get the match in the first picture. The same n
 | [Arena](arena) | Svelte, Vite 8 | 5700 | Host. Finds the players at runtime, and provides the federation runtime |
 | [Stage](stage) | Three.js, Vite 8 | 5701 | Two exposes: the court and its sounds. Runs inside the arena's server in dev (`localRemotes`) |
 | [Analyst](analyst) | React, Vite 8 | 5702 | Two exposes, `localRemotes` in dev, `chunkImportMap` in builds |
-| [Muro](players/muro) | Vite 8 | 5711 | Relative base |
-| [Zurda](players/zurda) | Vite 7 | 5712 | One major version behind |
-| [Cannone](players/cannone) | Rspack | 5713 | Script container in a Vite host |
-| [Volpe](players/volpe) | Vite 8 | 5714 | Hashed entry under `/players/volpe/`, `chunkImportMap` |
+| [Galán](players/galan) | Vite 8 | 5711 | Relative base |
+| [Paquito](players/paquito) | Vite 7 | 5712 | One major version behind |
+| [Lebrón](players/lebron) | Rspack | 5713 | Script container in a Vite host |
+| [Tapia](players/tapia) | Vite 8 | 5714 | Hashed entry under `/players/tapia/`, `chunkImportMap` |
 | [Lampo](players/lampo) | Vite 8 | 5715 | Own federation runtime, without the parts it does not use |
 | [Azzardo](players/azzardo) | webpack, plain JavaScript | 5716 | Not on the list: joins by address |
 
@@ -72,7 +74,7 @@ export const player: Player = {
 };
 ```
 
-You always look towards the net, whichever side you play on. The types are in [`player.ts`](packages/court/src/player.ts). Name, hand and skills go in `mf-manifest.json`, as in [Muro's config](players/muro/vite.config.ts). Everybody has the same total of talent to spend, and a wrong answer becomes a safe lob.
+You always look towards the net, whichever side you play on. The types are in [`player.ts`](packages/court/src/player.ts). Name, hand and skills go in `mf-manifest.json`, as in [Galán's config](players/galan/vite.config.ts). A `kit` is optional: it sets the colours of the clothes and the racket. Everybody has the same total of talent to spend, and a wrong answer becomes a safe lob.
 
 To add a player, put the address of the manifest in [`club.json`](arena/public/club.json), or invite them from the bench. Azzardo is at `http://localhost:5716/mf-manifest.json`. Players run with full access to the page, so invite only those you trust.
 
@@ -81,6 +83,10 @@ To add a player, put the address of the manifest in [`club.json`](arena/public/c
 [`@vetro/court`](packages/court/src) has the rules, the physics and the score: golden point, tie-break, best of three sets. Between two touches only gravity acts on the ball, so its place at any moment is computed, not simulated. That is why the match can be moved back and forth.
 
 The arena shares it as a singleton, and stage and analyst use `import: false`: with a second copy, picture and score would disagree. Pairs do not change ends, so that they are easier to follow.
+
+## Names and brands
+
+This is a fan demo. It has no connection with the players, or with adidas, Babolat and Wilson, and nobody sponsors it. The clothes only take some colours from the 2026 collections, and those of Galán are made up, the rackets are not the models the players use, and skills and playing styles are invented. Names and brands belong to their owners.
 
 ## Tests
 
