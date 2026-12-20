@@ -9,9 +9,11 @@ export type Camera = keyof typeof CAMERAS;
 export class View {
   camera: Camera = "court";
   surface: Surface = "blue";
+  /** The drawings of the coach: rings, runs and gaps. */
+  tactics = true;
   private listeners = new Set<() => void>();
 
-  set(change: Partial<Pick<View, "camera" | "surface">>) {
+  set(change: Partial<Pick<View, "camera" | "surface" | "tactics">>) {
     Object.assign(this, change);
     for (const listener of this.listeners) listener();
   }
