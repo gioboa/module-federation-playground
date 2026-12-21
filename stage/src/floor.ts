@@ -37,9 +37,17 @@ const fragment = /* glsl */ `
     float front = wave.z - reach;
     vec3 turf = mix(before, after, smoothstep(0.0, 0.5, front));
     float inside = step(abs(at.x), 5.0) * step(abs(at.y), 10.0);
-    turf *= mix(mix(0.9, 1.0, smoothstep(14.0, 40.0, length(at))), 1.0, inside);
-    float near = 1.0 - smoothstep(14.0, 45.0, length(at));
-    turf *= 1.0 + (grain(at * 55.0) - 0.5) * 0.05 * near;
+    turf *= mix(0.72, 1.0, inside);
+    turf *= 1.0 + (grain(at * 55.0) - 0.5) * 0.05;
+    // Swept by the evening light, darker towards the walls.
+    turf *= mix(1.0, 0.86 + 0.24 * smoothstep(11.0, 0.0, length(at * vec2(1.3, 0.8))), inside);
+
+    // Around the turf there is a deck of planks.
+    float plank = at.x * 3.2;
+    float gap = smoothstep(0.02, 0.02 + fwidth(plank), abs(fract(plank) - 0.5) * -1.0 + 0.5);
+    vec3 deck = vec3(0.36, 0.2, 0.115) * (0.82 + 0.3 * grain(vec2(plank, at.y * 0.35 + floor(plank) * 0.37))) * mix(0.55, 1.0, gap);
+    float rim = max(abs(at.x) - 6.0, abs(at.y) - 11.0);
+    float onTurf = 1.0 - smoothstep(0.0, fwidth(rim), rim);
 
     float lines = paint(abs(at.x) - 5.0, at.y, 10.0);
     lines = max(lines, paint(abs(at.y) - 10.0, at.x, 5.0));
@@ -49,6 +57,7 @@ const fragment = /* glsl */ `
 
     float crest = smoothstep(0.7, 0.0, abs(front)) * step(0.01, wave.z) * smoothstep(40.0, 12.0, reach);
     turf += crest * 0.28;
+    turf = mix(deck, turf, onTurf);
 
     for (int i = 0; i < ${MARKS}; i++) {
       vec4 mark = marks[i];
@@ -78,20 +87,16 @@ export function createFloor(color: string) {
     arrival: { value: new Vector2() },
     arrived: { value: 0 },
   };
-  const geometry = new PlaneGeometry(240, 240).rotateX(-Math.PI / 2);
+  const geometry = new PlaneGeometry(18, 28).rotateX(-Math.PI / 2);
   const turf = new Mesh(geometry, new ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment }));
-  const shade = new Mesh(new PlaneGeometry(26, 34).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.3 }));
+  const shade = new Mesh(new PlaneGeometry(18, 28).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.3 }));
   shade.position.y = 0.006;
   shade.receiveShadow = true;
   const group = new Group();
   group.add(turf, shade);
 
-  const sky = new Color(color);
-
   return {
     group,
-    /** What the turf turns into, far away. */
-    sky,
     /** Paints the turf in another colour, starting from one spot. */
     repaint(next: string, x: number, z: number) {
       uniforms.before.value.copy(uniforms.after.value);
@@ -107,8 +112,6 @@ export function createFloor(color: string) {
     },
     update(time: number, touches: readonly Touch[], delta: number) {
       const wave = uniforms.wave.value;
-      // The wave gets there last.
-      if (wave.z > 9) sky.lerp(uniforms.after.value, 1 - Math.exp(-delta * 9));
       if (wave.z < 400) wave.z += delta * (7 + wave.z * 2.4);
       if (uniforms.arrived.value > 0) uniforms.arrived.value = Math.min(1, uniforms.arrived.value + delta * 1.4);
       const recent = touches.filter(({ what, at }) => what === "floor" && at <= time && time - at < 1.6).slice(-MARKS);
