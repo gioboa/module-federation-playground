@@ -1,7 +1,8 @@
 import { type Touch } from "@vetro/court";
 import {
-  AdditiveBlending, BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Vector4,
+  AdditiveBlending, BoxGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, ShaderMaterial, Vector4,
 } from "three";
+import { printSign } from "./print.ts";
 
 const HITS = 4;
 
@@ -34,7 +35,7 @@ const glass = /* glsl */ `
     float lamps = smoothstep(0.86, 1.0, sin(mirrored.x * 7.0 + mirrored.y * 5.0 + mirrored.z * 3.0));
     float light = 0.035 + 0.2 * pow(grazing, 4.0) + lamps * 0.05;
     vec2 edge = min(local, 1.0 - local) / fwidth(local);
-    light += (1.0 - smoothstep(0.6, 1.8, min(edge.x, edge.y))) * 0.42;
+    light += (1.0 - smoothstep(0.6, 1.8, min(edge.x, edge.y))) * 0.3;
     for (int i = 0; i < ${HITS}; i++) {
       float age = hits[i].w;
       if (age < 0.0 || age > 1.2) continue;
@@ -65,7 +66,7 @@ const wire = /* glsl */ `
     // Too far away to see single wires: a veil instead of a flicker.
     float veil = mix(drawn, 0.22, smoothstep(0.25, 0.8, max(soft.x, soft.y)));
     float rise = smoothstep(0.0, 0.08, shown * 1.1 - local.y);
-    gl_FragColor = vec4(vec3(1.0), veil * strength * rise * (0.1 + 0.9 * smoothstep(8.0, 19.0, distance(world, cameraPosition))));
+    gl_FragColor = vec4(vec3(0.025, 0.04, 0.085), veil * strength * rise * (0.1 + 0.9 * smoothstep(8.0, 19.0, distance(world, cameraPosition))));
     #include <colorspace_fragment>
   }
 `;
@@ -92,7 +93,7 @@ export function createCage() {
     if (side) part.rotation.y = Math.PI / 2;
     group.add(part);
   };
-  const steel = new MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.5 });
+  const steel = new MeshLambertMaterial({ color: "#1a233b" });
   const post = (x: number, z: number, height: number, thick = 0.05) => {
     const part = new Mesh(new BoxGeometry(thick, height, thick), steel);
     part.position.set(x, height / 2, z);
@@ -103,14 +104,14 @@ export function createCage() {
 
   for (const end of [-1, 1]) {
     for (let i = 0; i < 5; i++) panel(2, 3, i * 2 - 4, 0, end * 10, false, pane);
-    panel(10, 1, 0, 3, end * 10, false, mesh(10, 1, 0.1, 0.4));
+    if (end > 0) panel(10, 1, 0, 3, end * 10, false, mesh(10, 1, 0.1, 0.75));
     for (const side of [-1, 1]) {
       panel(2, 3, side * 5, 0, end * 9, true, pane);
       panel(2, 2, side * 5, 0, end * 7, true, pane);
-      panel(2, 1, side * 5, 3, end * 9, true, mesh(2, 1, 0.1, 0.4));
-      panel(2, 1, side * 5, 2, end * 7, true, mesh(2, 1, 0.1, 0.4));
+      panel(2, 1, side * 5, 3, end * 9, true, mesh(2, 1, 0.1, 0.75));
+      panel(2, 1, side * 5, 2, end * 7, true, mesh(2, 1, 0.1, 0.75));
       // The gates are next to the net.
-      panel(5, 3, side * 5, 0, end * 3.5, true, mesh(5, 3, 0.1, 0.32));
+      panel(5, 3, side * 5, 0, end * 3.5, true, mesh(5, 3, 0.1, 0.6));
       post(side * 5, end * 10, 4);
       post(side * 5, end * 8, 4);
       post(side * 5, end * 6, 3);
@@ -118,7 +119,15 @@ export function createCage() {
     }
   }
 
-  const net = mesh(10, 0.84, 0.06, 0.55);
+  // The sign of the club, on top of the far wall.
+  const sign = new Mesh(new BoxGeometry(10, 0.95, 0.06), new MeshLambertMaterial({ color: "#141b2e" }));
+  sign.position.set(0, 3.52, -10.06);
+  const name = new Mesh(new PlaneGeometry(10, 0.95), new MeshBasicMaterial({ map: printSign("VETRO"), transparent: true }));
+  name.position.set(0, 3.52, -10.02);
+  group.add(sign, name);
+  posts.push(sign, name);
+
+  const net = mesh(10, 0.84, 0.06, 0.8);
   panel(10, 0.84, 0, 0, 0, false, net);
   const tape = new Mesh(new BoxGeometry(10, 0.055, 0.02), new MeshBasicMaterial({ color: "#ffffff" }));
   tape.position.y = 0.875;
