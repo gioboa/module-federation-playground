@@ -18,6 +18,7 @@ const KITS = [
 ] as const;
 
 const SKIN = "#cf9b78";
+const HAIR = "#2b1d16";
 
 const smooth = (low: number, high: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
@@ -63,9 +64,13 @@ const shapes = {
   arm: new CapsuleGeometry(0.042, ARM, 4, 10),
   forearm: new CapsuleGeometry(0.035, FOREARM, 4, 10),
   // The seam of the print goes to the front.
-  chest: new CapsuleGeometry(0.155, 0.3, 8, 28).rotateY(-Math.PI / 2),
-  hips: new SphereGeometry(0.155, 18, 14),
-  head: new SphereGeometry(0.115, 24, 18),
+  chest: new CapsuleGeometry(0.155, 0.3, 8, 28).rotateY(-Math.PI / 2).scale(1.14, 1, 0.84),
+  hips: new SphereGeometry(0.15, 18, 14).scale(1.02, 0.95, 0.86),
+  head: new SphereGeometry(0.112, 24, 18).scale(0.9, 1.12, 0.98),
+  neck: new CapsuleGeometry(0.046, 0.1, 4, 10),
+  hand: new SphereGeometry(0.043, 12, 10),
+  // Hair covers the top and the back, a little lower than the forehead.
+  hair: new SphereGeometry(0.122, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.52).scale(0.92, 1.14, 1).rotateX(0.42),
   foot: new CapsuleGeometry(0.045, 0.13, 4, 10).rotateX(Math.PI / 2),
   face: racketShape(),
   handle: new CylinderGeometry(0.015, 0.017, 0.2, 10),
@@ -89,10 +94,13 @@ export function createFigure(team: 0 | 1, place: number) {
     return part;
   };
   const legs = [-1, 1].map((side) => ({ side, thigh: add("thigh", shorts), shin: add("shin", body), foot: add("foot", shoes) }));
-  const arms = [-1, 1].map((side) => ({ side, arm: add("arm", shirt), forearm: add("forearm", body) }));
+  const arms = [-1, 1].map((side) => ({ side, arm: add("arm", shirt), forearm: add("forearm", body), palm: add("hand", body) }));
   const chest = add("chest", print);
   const hips = add("hips", shorts);
   const head = add("head", body);
+  const throat = add("neck", body);
+  const locks = paint("#ffffff");
+  const hair = add("hair", locks);
   const racket = new Group();
   for (const shape of ["face", "handle"] as const) {
     const part = new Mesh(shapes[shape], tool);
@@ -117,6 +125,7 @@ export function createFigure(team: 0 | 1, place: number) {
     shirt.color.set(own.shirt);
     shorts.color.set(own.shorts);
     shoes.color.set(own.shoes);
+    locks.color.set(kit ? HAIR : pair.shirt);
     body.color.set(kit ? SKIN : pair.body);
     tool.color.set(own.racket.color);
     print.map?.dispose();
@@ -246,13 +255,14 @@ export function createFigure(team: 0 | 1, place: number) {
       const across = right.clone().applyAxisAngle(UP, -twist);
       const shoulder = (side: number) => neck.clone().addScaledVector(across, side * 0.2).add(new Vector3(0, -0.03, 0));
       const down = new Vector3(0, -1, 0);
-      for (const { side, arm, forearm } of arms) {
+      for (const { side, arm, forearm, palm } of arms) {
         const from = shoulder(side);
         const elbow = down.clone().addScaledVector(across, side * 0.6);
         if (side === hand) {
           const end = limb(arm, forearm, from, at.hand, ARM, FOREARM, elbow);
           const face = new Vector3().crossVectors(new Vector3().crossVectors(at.way, forward).normalize(), at.way).normalize();
           const matrix = new Matrix4().makeBasis(new Vector3().crossVectors(at.way, face), at.way, face);
+          palm.position.copy(end);
           racket.quaternion.setFromRotationMatrix(matrix);
           racket.position.copy(end).addScaledVector(at.way, RACKET);
         } else {
@@ -261,7 +271,7 @@ export function createFigure(team: 0 | 1, place: number) {
           if (!last && rally.serving === place) rest.lerp(new Vector3(ball.x, 1.05, ball.z), time < toss[0]!.start ? 1 : smooth(0.3, 0, time - toss[0]!.start));
           if (grip === "overhead") rest.lerp(neck.clone().addScaledVector(forward, 0.3).setY(neck.y + 0.45), loading * (1 - swinging));
           else rest.addScaledVector(right, side * 0.24 * reaching);
-          limb(arm, forearm, from, rest, ARM, FOREARM, elbow);
+          palm.position.copy(limb(arm, forearm, from, rest, ARM, FOREARM, elbow));
         }
       }
 
@@ -272,6 +282,12 @@ export function createFigure(team: 0 | 1, place: number) {
       chest.position.copy(hip).lerp(neck, 0.56);
       hips.position.copy(hip).add(new Vector3(0, 0.03, 0));
       head.position.copy(neck).add(new Vector3(lean.x * 0.3, 0.2, lean.z * 0.3)).addScaledVector(forward, 0.03);
+
+      head.rotation.set(0, yaw, 0);
+      hair.position.copy(head.position).y += 0.008;
+      hair.rotation.copy(head.rotation);
+      bone(throat, neck, head.position);
+      hips.rotation.y = yaw;
 
       const running = Math.min(1, pace / 1.4);
       const way = pace > 0.05 ? new Vector3(vx, 0, vz).normalize() : forward;
