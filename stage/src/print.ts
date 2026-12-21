@@ -48,6 +48,16 @@ export const printRacket = ({ brand, ink }: Kit["racket"]) =>
     write(pen, brand, 256, 480, 330, 104);
   });
 
+/** Widely spaced letters for the wall behind the court. */
+export const printSign = (text: string) =>
+  print(2048, 194, (pen) => {
+    pen.fillStyle = "#ffffff";
+    pen.fontStretch = "expanded";
+    pen.letterSpacing = "46px";
+    pen.font = `700 112px ${FONT}`;
+    pen.fillText(text, 1024 + 23, 102);
+  });
+
 /** Felt, a seam above and below, and the name of the maker on two sides. */
 export const printBall = (color: string, brand: string) =>
   print(1024, 512, (pen) => {
