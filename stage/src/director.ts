@@ -22,7 +22,7 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
   function frame(wish: Shot, ball: Vec, over: number) {
     const far = wide();
     if (wish === "above") {
-      const tall = Math.max(38 * room, 22 / camera.aspect);
+      const tall = Math.max(31 * room, 18 / camera.aspect);
       toSpot.set(0, tall, 0.01);
       toAim.set(0, 0, 0);
     } else if (wish === "glass") {
@@ -33,10 +33,10 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
       toSpot.set(ball.x - heading.x * 2.6, Math.max(0.9, ball.y + 0.6), ball.z - heading.z * 2.6);
       toAim.set(ball.x + heading.x * 3, ball.y * 0.7 + 0.3, ball.z + heading.z * 3);
     } else {
-      // On a tall screen from higher up, to fill it.
       const tall = camera.aspect < 0.8;
-      toSpot.set(ball.x * 0.16, (tall ? 14 : 9.2) * far, (tall ? 14.5 : 18.4) * far);
-      toAim.set(ball.x * 0.1, 0, far > 1.3 ? 0.4 : 0.9);
+      toSpot.set(ball.x * 0.16, 7 * far, (tall ? 14.5 : 19) * far);
+      // The horizon stays in the picture.
+      toAim.set(ball.x * 0.1, tall ? 5 : 0.7, -6);
     }
     if (over > 0 && wish !== "above" && !calm) {
       // After the point, a slow walk around the drawing of the rally.
