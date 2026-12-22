@@ -1,12 +1,14 @@
 import { type Card, type Slot, SURFACES, pointNames, tape, view } from "@vetro/court";
 import { DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from "three";
 import { createBall } from "./ball.ts";
+import { createBay } from "./bay.ts";
 import { createCage } from "./cage.ts";
 import { createDigits } from "./digits.ts";
 import { createDirector } from "./director.ts";
 import { createFigure } from "./figure.ts";
 import { createFloor } from "./floor.ts";
 import { createLabels } from "./labels.ts";
+import { createTactics } from "./tactics.ts";
 
 export type { Card, Slot };
 export type StageOptions = { onPick: (place: number) => void };
@@ -29,23 +31,25 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   host.append(canvas);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(34, 1, 0.1, 260);
+  const camera = new PerspectiveCamera(44, 1, 0.1, 2400);
   const floor = createFloor(SURFACES[view.surface]);
+  const bay = createBay();
+  const tactics = createTactics();
   const digits = createDigits();
   const cage = createCage();
   const ball = createBall();
   const figures = ([0, 0, 1, 1] as const).map(createFigure);
   const labels = createLabels(host, onPick);
   const director = createDirector(camera, calm);
-  scene.add(floor.group, digits.group, cage.group, ball.group, ...figures.map(({ group }) => group));
+  scene.add(bay.group, tactics.group, floor.group, digits.group, cage.group, ball.group, ...figures.map(({ group }) => group));
 
-  const sun = new DirectionalLight("#ffffff", 2.3);
+  const sun = new DirectionalLight("#ffe9cf", 2.5);
   sun.position.set(-7, 16, 7);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.radius = 5;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
-  scene.add(sun, new HemisphereLight("#ffffff", "#8fa3d8", 1.7));
+  scene.add(sun, new HemisphereLight("#dfe9ff", "#b08a78", 1.7));
 
   let detail = 1;
   let slow = 0;
@@ -120,7 +124,8 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
     digits.show(pointNames(decided && rally.after?.points.every((points) => points === 0) ? rally.before : score));
     digits.update(delta);
 
-    renderer.setClearColor(floor.sky);
+    bay.update(delta);
+    tactics.update(rally, contact, time, delta, view.tactics && opening > 0.8);
     director.update(view.camera, spot, step, delta, over > 0.35 ? over : 0);
     ball.update(rally, spot, time, delta, camera, over > 0.1 || !tape.isLive ? 0.85 : 0);
     renderer.render(scene, camera);
