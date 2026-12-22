@@ -16,7 +16,7 @@ class Now {
 
   get view() {
     this.#view();
-    return { camera: view.camera, surface: view.surface };
+    return { camera: view.camera, surface: view.surface, tactics: view.tactics };
   }
 
   follow() {

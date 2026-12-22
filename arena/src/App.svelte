@@ -156,6 +156,7 @@
         {/each}
       </div>
       <div class="choice">
+        <button type="button" aria-pressed={now.view.tactics} onclick={() => view.set({ tactics: !view.tactics })}>Tactics</button>
         <button type="button" aria-pressed={Boolean(quiet)} onclick={toggleSound}>Sound</button>
         <button
           type="button"
