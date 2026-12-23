@@ -76,6 +76,16 @@ button:disabled {
   inset: 0;
   transition: right 0.5s cubic-bezier(0.3, 0, 0.1, 1);
 }
+/* White letters stay readable in front of the evening sky. */
+main::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 190px;
+  background: linear-gradient(rgb(6 13 42 / 0.62), transparent);
+  pointer-events: none;
+}
 header {
   position: absolute;
   z-index: 1;
@@ -239,7 +249,7 @@ footer::before {
     font-size: 20px;
   }
   .stage {
-    --stage-bottom: 60;
+    --stage-bottom: 190;
   }
   .tools {
     top: 16px;
@@ -253,7 +263,7 @@ footer::before {
   }
   .tools > :last-child {
     position: fixed;
-    top: 112px;
+    top: 144px;
     right: 16px;
   }
   footer {
