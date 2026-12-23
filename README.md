@@ -27,6 +27,8 @@ The federation plugin is a preview build of its main branch, set in [`pnpm-works
 
 ![The path of every shot in a rally, drawn over the court](docs/drawing.png)
 
+**Read the game like a coach.** The rings show who hits and who comes next, the arrow where they run, and the striped area the space that nobody covers. **Tactics** switches it off.
+
 **Change the camera and the turf.** The new colour spreads from the ball.
 
 ![Behind the glass, on terracotta](docs/glass.png)
@@ -44,6 +46,8 @@ The federation plugin is a preview build of its main branch, set in [`pnpm-works
 <img src="docs/phone.png" width="300" alt="The match on a phone">
 
 Add `?match=29` to the address to get the match in the first picture. The same number and the same players always play the same match.
+
+The court floats in a bay in the evening. Sky, sea and village are drawn by code, without any images or models.
 
 ## The apps
 
