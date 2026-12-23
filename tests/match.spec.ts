@@ -86,6 +86,25 @@ test("every camera shows another picture", async ({ page }) => {
   expect(pictures.size).toBe(4);
 });
 
+test("the drawings of the coach can be hidden", async ({ page }) => {
+  await open(page);
+  await expect(line(page)).toHaveAttribute("aria-valuetext", /^Derecha by/, { timeout: 40_000 });
+  await press(page, "Pause");
+  await page.waitForTimeout(2500);
+  const tactics = page.getByRole("button", { name: "Tactics" });
+  await expect(tactics).toHaveAttribute("aria-pressed", "true");
+  // Only the turf: the sea never stands still, not even on a pause.
+  const turf = () => page.screenshot({ clip: { x: 520, y: 480, width: 400, height: 230 } });
+  const drawn = await turf();
+  await tactics.click();
+  await expect(tactics).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(2000);
+  const plain = await turf();
+  await page.waitForTimeout(700);
+  expect((await turf()).equals(plain)).toBe(true);
+  expect(plain.equals(drawn)).toBe(false);
+});
+
 test("the turf colours the whole page", async ({ page }) => {
   await open(page);
   await press(page, "Terracotta turf");
