@@ -13,8 +13,8 @@ export default defineConfig({
       filename: "remoteEntry.js",
       exposes: { "./stage": "./src/stage.ts", "./sound": "./src/sound.ts" },
       manifest: true,
-      // Nobody else needs Three.js, so it is not shared.
-      shared: courtShare,
+      // The places draw into the scene of the stage, so they need its copy of Three.js.
+      shared: { ...courtShare, three: { singleton: true } },
       experiments: { externalRuntime: true },
       dts: false,
     }),
