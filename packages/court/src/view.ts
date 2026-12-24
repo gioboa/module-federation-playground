@@ -1,3 +1,5 @@
+import type { Venue } from "./venue.ts";
+
 /** The three colours that padel turf really comes in. */
 export const SURFACES = { blue: "#2350c8", clay: "#b9492b", green: "#17694c" } as const;
 export type Surface = keyof typeof SURFACES;
@@ -11,9 +13,11 @@ export class View {
   surface: Surface = "blue";
   /** The drawings of the coach: rings, runs and gaps. */
   tactics = true;
+  /** The place around the court. The arena loads it, the stage builds it. */
+  venue: Venue | undefined;
   private listeners = new Set<() => void>();
 
-  set(change: Partial<Pick<View, "camera" | "surface" | "tactics">>) {
+  set(change: Partial<Pick<View, "camera" | "surface" | "tactics" | "venue">>) {
     Object.assign(this, change);
     for (const listener of this.listeners) listener();
   }
