@@ -3,6 +3,7 @@ export const PORTS = {
   arena: 5700,
   stage: 5701,
   analyst: 5702,
+  venues: 5703,
   galan: 5711,
   paquito: 5712,
   lebron: 5713,
@@ -18,6 +19,7 @@ export const origin = (app: App) => `http://localhost:${PORTS[app]}`;
 export const MANIFESTS = {
   stage: `${origin("stage")}/mf-manifest.json`,
   analyst: `${origin("analyst")}/mf-manifest.json`,
+  venues: `${origin("venues")}/mf-manifest.json`,
   galan: `${origin("galan")}/mf-manifest.json`,
   paquito: `${origin("paquito")}/mf-manifest.json`,
   lebron: `${origin("lebron")}/mf-manifest.json`,

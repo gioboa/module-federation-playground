@@ -3,6 +3,7 @@ packages:
   - players/*
   - arena
   - stage
+  - venues
   - analyst
 
 catalog:

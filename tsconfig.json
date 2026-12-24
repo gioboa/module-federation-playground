@@ -14,12 +14,17 @@
     "verbatimModuleSyntax": true,
     "paths": {
       "stage/stage": ["./stage/src/stage.ts"],
+      "venues/bay": ["./venues/src/bay.ts"],
+      "venues/seville": ["./venues/src/seville.ts"],
+      "venues/boca": ["./venues/src/boca.ts"],
+      "venues/rio": ["./venues/src/rio.ts"],
+      "venues/moon": ["./venues/src/moon.ts"],
       "stage/sound": ["./stage/src/sound.ts"],
       "analyst/rally": ["./analyst/src/rally.tsx"],
       "analyst/report": ["./analyst/src/report.tsx"]
     }
   },
   "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
-  "include": ["packages", "players", "arena", "stage", "analyst", "tests", "*.ts"],
+  "include": ["packages", "players", "arena", "stage", "venues", "analyst", "tests", "*.ts"],
   "exclude": ["**/dist", "**/node_modules"]
 }

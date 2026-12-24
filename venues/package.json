@@ -1,0 +1,8 @@
+{
+  "name": "@vetro/venues",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build", "preview": "vite preview" },
+  "dependencies": { "@vetro/court": "workspace:*", "three": "^0.188.0" },
+  "devDependencies": { "@module-federation/vite": "catalog:", "vite": "catalog:" }
+}

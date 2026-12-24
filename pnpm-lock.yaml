@@ -212,6 +212,22 @@ importers:
         specifier: 'catalog:'
         version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
 
+  venues:
+    dependencies:
+      '@vetro/court':
+        specifier: workspace:*
+        version: link:../packages/court
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@module-federation/vite':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/@module-federation/vite@2aacb00(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4))
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.4.2)(terser@5.51.4)
+
 packages:
 
   '@dimforge/rapier3d-compat@0.21.0':
