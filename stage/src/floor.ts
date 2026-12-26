@@ -1,4 +1,4 @@
-import { type Touch } from "@vetro/court";
+import type { Touch, Venue } from "@vetro/court";
 import { Color, Group, Mesh, PlaneGeometry, ShaderMaterial, ShadowMaterial, Vector2, Vector4 } from "three";
 
 const MARKS = 10;
@@ -17,6 +17,9 @@ const fragment = /* glsl */ `
   uniform vec3 after;
   uniform vec3 wave; // x, z and how far it got
   uniform float drawn;
+  uniform vec3 deck;
+  uniform vec3 joint;
+  uniform int pattern; // planks, tiles, cobbles or slabs
   uniform vec4 marks[${MARKS}]; // x, z, age and force
   uniform vec2 arrival;
   uniform float arrived;
@@ -42,10 +45,16 @@ const fragment = /* glsl */ `
     // Swept by the evening light, darker towards the walls.
     turf *= mix(1.0, 0.86 + 0.24 * smoothstep(11.0, 0.0, length(at * vec2(1.3, 0.8))), inside);
 
-    // Around the turf there is a deck of planks.
-    float plank = at.x * 3.2;
-    float gap = smoothstep(0.02, 0.02 + fwidth(plank), abs(fract(plank) - 0.5) * -1.0 + 0.5);
-    vec3 deck = vec3(0.36, 0.2, 0.115) * (0.82 + 0.3 * grain(vec2(plank, at.y * 0.35 + floor(plank) * 0.37))) * mix(0.55, 1.0, gap);
+    // Around the turf, the floor of the place.
+    vec2 piece = pattern == 0 ? vec2(at.x * 3.2, at.y * 0.35 + floor(at.x * 3.2) * 0.37)
+      : pattern == 1 ? at * 1.1
+      : pattern == 2 ? vec2(at.x * 2.6 + step(1.0, mod(at.y * 2.6, 2.0)) * 0.5, at.y * 2.6)
+      : at * 0.45;
+    vec2 edge = 0.5 - abs(fract(piece) - 0.5);
+    vec2 blur = fwidth(piece);
+    float thin = pattern == 2 ? 0.09 : pattern == 3 ? 0.015 : 0.03;
+    float gap = smoothstep(thin, thin + blur.x, edge.x) * (pattern == 0 ? 1.0 : smoothstep(thin, thin + blur.y, edge.y));
+    vec3 ground = mix(joint, deck * (0.84 + 0.26 * grain(piece)), gap);
     float rim = max(abs(at.x) - 6.0, abs(at.y) - 11.0);
     float onTurf = 1.0 - smoothstep(0.0, fwidth(rim), rim);
 
@@ -57,7 +66,7 @@ const fragment = /* glsl */ `
 
     float crest = smoothstep(0.7, 0.0, abs(front)) * step(0.01, wave.z) * smoothstep(40.0, 12.0, reach);
     turf += crest * 0.28;
-    turf = mix(deck, turf, onTurf);
+    turf = mix(ground, turf, onTurf);
 
     for (int i = 0; i < ${MARKS}; i++) {
       vec4 mark = marks[i];
@@ -83,6 +92,9 @@ export function createFloor(color: string) {
     after: { value: new Color(color) },
     wave: { value: new Vector4(0, 0, 400, 0) },
     drawn: { value: 1 },
+    deck: { value: new Color("#a37a5c") },
+    joint: { value: new Color("#6d4c38") },
+    pattern: { value: 0 },
     marks: { value: Array.from({ length: MARKS }, () => new Vector4()) },
     arrival: { value: new Vector2() },
     arrived: { value: 0 },
@@ -102,6 +114,12 @@ export function createFloor(color: string) {
       uniforms.before.value.copy(uniforms.after.value);
       uniforms.after.value.set(next);
       uniforms.wave.value.set(x, z, 0.01, 0);
+    },
+    /** Lays the floor of another place. */
+    lay({ pattern, color, gap }: Venue["deck"]) {
+      uniforms.pattern.value = ["planks", "tiles", "cobbles", "slabs"].indexOf(pattern);
+      uniforms.deck.value.set(color);
+      uniforms.joint.value.set(gap);
     },
     arrive(x: number, z: number) {
       uniforms.arrival.value.set(x, z);
