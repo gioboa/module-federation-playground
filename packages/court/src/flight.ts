@@ -5,8 +5,8 @@ import {
 /** A piece of the path between two touches. Nothing but gravity acts on it, so any moment can be computed exactly. */
 export type Arc = { start: number; end: number; from: Vec; speed: Vec };
 export type Touch = { at: number; what: "floor" | "glass" | "mesh" | "net"; spot: Vec; force: number };
-/** "bounced" and "over" win the point for the hitter, "net" and "out" lose it. */
-export type Verdict = "bounced" | "over" | "net" | "out";
+/** "bounced" and "over" win the point for the hitter, "net" and "out" lose it. After a "let" the serve is played again. */
+export type Verdict = "bounced" | "over" | "net" | "out" | "let";
 export type Flight = {
   start: number;
   /** When the point is over. The ball rolls on for a moment after that. */
@@ -14,6 +14,10 @@ export type Flight = {
   arcs: Arc[];
   touches: Touch[];
   verdict: Verdict;
+  /** It brushed the tape of the net, and went on. */
+  cord: boolean;
+  /** Where it left the court, if it did after a good bounce. */
+  exit?: "side" | "back";
 };
 
 export type Launch = {
@@ -23,11 +27,15 @@ export type Launch = {
   team: Team;
   bounce: number;
   skid: number;
+  /** Added to the speed along x at the first bounce. */
+  kick?: number;
   /** Set on a serve: the side of x where the service box is. */
   box?: number;
 };
 
 const EPSILON = 1e-7;
+/** How far below the tape a ball may be and still climb over it. */
+const CORD = 0.025;
 /** Seconds of rolling on after the end. */
 const TAIL = 1.7;
 
@@ -54,7 +62,7 @@ const until = (from: number, speed: number, wall: number) =>
   Math.abs(speed) < EPSILON ? Infinity : (Math.sign(speed) * wall - from) / speed;
 
 /** The whole path of a shot that nobody touches: the floor, the glass, the mesh, the net and how it ends. */
-export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Flight {
+export function fly({ at, from, speed, team, bounce, skid, kick = 0, box }: Launch): Flight {
   const arcs: Arc[] = [];
   const touches: Touch[] = [];
   const mine = sideOf(team);
@@ -63,6 +71,8 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
   let v = { ...speed };
   let bounced = false;
   let outside = false;
+  let cord = false;
+  let exit: Flight["exit"];
   let ending: { verdict: Verdict; at: number } | undefined;
 
   const end = (verdict: Verdict) => (ending ??= { verdict, at: time });
@@ -92,6 +102,13 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
         continue;
       }
       touch("net", v.z);
+      if (!cord && !ending && p.y > netHeight(p.x) - CORD) {
+        // The tape takes most of the speed, and the ball drops on the other side.
+        cord = true;
+        v = { x: v.x * 0.6, y: 0.9 + Math.abs(v.y) * 0.25, z: v.z * 0.36 };
+        p.z = way * EPSILON * 10;
+        continue;
+      }
       end(bounced ? "bounced" : "net");
       v = { x: v.x * 0.15, y: Math.min(v.y, 0) * 0.2, z: -v.z * 0.06 };
       p.z = -way * 0.02;
@@ -103,6 +120,8 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
       if (bounced) end("bounced");
       else if (Math.sign(p.z) === mine) end("net");
       else if (box && (Math.abs(p.z) > SERVICE_LINE || Math.sign(p.x) !== box)) end("out");
+      else if (box && cord) end("let");
+      if (!bounced) v.x += kick;
       const [up, along] = bounced ? [0.66, 0.75] : [bounce, skid];
       bounced = true;
       v = { x: v.x * along, y: -v.y * up, z: v.z * along };
@@ -113,6 +132,7 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
 
     const wall = next === back ? BACK_WALL : sideWall(p.z);
     if (p.y > wall.top) {
+      if (bounced && !ending) exit = next === back ? "back" : "side";
       end(bounced ? "over" : "out");
       outside = true;
       continue;
@@ -127,5 +147,5 @@ export function fly({ at, from, speed, team, bounce, skid, box }: Launch): Fligh
   }
 
   const { verdict, at: over } = ending ?? { verdict: "bounced" as const, at: time };
-  return { start: at, end: over, arcs, touches, verdict };
+  return { start: at, end: over, arcs, touches, verdict, cord, exit };
 }
