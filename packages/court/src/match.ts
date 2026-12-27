@@ -30,7 +30,7 @@ export type Contact = {
   /** Km/h. */
   speed: number;
   /** Who gets to it, and when. */
-  next?: { place: number; at: number; grip: Grip };
+  next?: { place: number; at: number; grip: Grip; volley: boolean; stretch: number };
   /** The player's code threw, or answered nonsense. */
   broken?: string;
 };
@@ -55,7 +55,7 @@ export type Rally = {
 type Reach = { place: number; at: number; stretch: number; stand: Spot; grip: Grip };
 
 export const LEAD = 2.1;
-const PAUSE = 3.6;
+const PAUSE = 3.8;
 const STEP = 1 / 50;
 const teamOf = (place: number): Team => (place < 2 ? 0 : 1);
 const mateOf = (place: number) => place ^ 1;
@@ -132,12 +132,18 @@ export class Match {
     return { x, z };
   }
 
-  private send(place: number, time: number, to: Spot, latest = Infinity) {
+  /**
+   * Nobody sprints without a reason: with time to spare they arrive just before `latest`. `calm` is how much of it they use.
+   * Only somebody who `must` be there in time runs faster than they like.
+   */
+  private send(place: number, time: number, to: Spot, latest = Infinity, calm = 0, must = true) {
     const moves = this.rally!.moves[place]!;
     const now = moveAt(moves.at(-1)!, time);
     const distance = Math.hypot(to.x - now.x, to.z - now.z);
-    const end = time + 0.18 + distance / (runSpeed(this.slots[place]!) * 0.72);
-    moves.push(redirect(moves.at(-1)!, time, to, Math.max(time + 0.05, Math.min(end, latest))));
+    const fast = time + 0.18 + distance / (runSpeed(this.slots[place]!) * 0.72);
+    const spare = Number.isFinite(latest) ? Math.max(0, latest - fast) : 0;
+    const end = fast + Math.min(spare * calm, (fast - time) * 1.3);
+    moves.push(redirect(moves.at(-1)!, time, to, Math.max(time + 0.05, must ? Math.min(end, latest) : end)));
   }
 
   private begin(at: number, fault: boolean) {
@@ -150,7 +156,7 @@ export class Match {
     const hit = at + (fault ? LEAD * 0.75 : LEAD);
     const stand = { x: wing * 2.1, z: side * 7.35 };
     const hand = this.slots[serving]!.card.hand === "right" ? 1 : -1;
-    const ball = { x: stand.x + side * hand * 0.55, y: 1.05, z: stand.z - side * 0.3 };
+    const ball = { x: stand.x + side * hand * 0.3, y: 1.15, z: stand.z - side * 0.42 };
 
     const homes = [0, 1, 2, 3].map((place): Spot => {
       const mine = sideOf(teamOf(place));
@@ -187,8 +193,10 @@ export class Match {
   private fly(place: number, shot: ShotName, grip: Grip, spot: Vec, speed: Vec, stretch: number, box?: number, broken?: string) {
     const at = this.pendingTime;
     const team = teamOf(place);
-    const { bounce, skid } = STROKES[shot];
-    const flight = fly({ at, from: spot, speed, team, bounce, skid, box });
+    const { bounce, skid, kick = 0 } = STROKES[shot];
+    // The spin of a right-hander takes the ball to their left.
+    const spin = kick * -sideOf(team) * (this.slots[place]!.card.hand === "right" ? 1 : -1);
+    const flight = fly({ at, from: spot, speed, team, bounce, skid, kick: spin, box });
     const contact: Contact = {
       at, until: flight.end, place, slot: this.slots[place]!, shot, grip, spot, flight, stretch,
       speed: Math.hypot(speed.x, speed.y, speed.z) * 3.6, broken,
@@ -199,7 +207,7 @@ export class Match {
     this.spread(contact, reach);
     if (reach) {
       contact.until = reach.at;
-      contact.next = { place: reach.place, at: reach.at, grip: reach.grip };
+      contact.next = { place: reach.place, at: reach.at, grip: reach.grip, stretch: reach.stretch, volley: !flight.touches.some((touch) => touch.what === "floor" && touch.at <= reach.at) };
       this.schedule(reach.at, () => this.hit(reach));
     } else {
       this.schedule(flight.end, () => this.decide(contact));
@@ -219,7 +227,7 @@ export class Match {
     const side = sideOf(team);
     const bounce = flight.touches.find(({ what }) => what === "floor")?.at ?? Infinity;
     // A ball that is going out is left alone.
-    if (flight.verdict === "out") return;
+    if (flight.verdict === "out" || flight.verdict === "let") return;
     const wing = Math.sign(ballAt(flight, bounce).x) || 1;
     const places = [team * 2, team * 2 + 1].filter((own) => shot !== "saque" || wingOf(own) === wing);
 
@@ -259,6 +267,8 @@ export class Match {
   /** Where everybody runs once the ball is on its way. */
   private spread({ at, place, shot, flight, spot }: Contact, reach: Reach | undefined) {
     const team = teamOf(place);
+    /** Everybody wants to stand still, with both feet on the ground, when the next ball is hit. */
+    const settled = (reach?.at ?? flight.end) - 0.14;
     const landing = ballAt(flight, flight.touches[0]?.at ?? flight.end);
     const depth = Math.abs(spot.z);
     const ahead =
@@ -269,14 +279,16 @@ export class Match {
       : 7.3;
     for (const own of [place, mateOf(place)]) {
       const x = clamp(wingOf(own) * 2.35 + landing.x * 0.24, -4.2, 4.2);
-      this.send(own, at, { x, z: sideOf(team) * ahead });
+      const home = { x, z: sideOf(team) * ahead };
+      this.send(own, at, home, settled, 0.9, false);
+      if (own !== place) this.giveWay(own, place, at, home);
     }
 
     const rivals = other(team);
     const side = sideOf(rivals);
     const chaser = reach?.place ?? this.nearest(rivals, at, ballAt(flight, flight.end));
     const mate = mateOf(chaser);
-    if (reach) this.send(chaser, at, reach.stand, reach.at - 0.04);
+    if (reach) this.send(chaser, at, reach.stand, reach.at - 0.04, 0.55);
     else if (flight.verdict === "bounced" || flight.verdict === "over") {
       // Too late, but they try.
       const goal = ballAt(flight, flight.end);
@@ -289,10 +301,47 @@ export class Match {
     }
     const line = reach ? Math.abs(reach.stand.z) : Math.abs(this.standing(mate, at).z);
     const crossed = reach && Math.sign(reach.stand.x) !== wingOf(chaser) && Math.abs(reach.stand.x) > 0.8;
-    this.send(mate, at, {
+    const goal = {
       x: (crossed ? -Math.sign(reach.stand.x) : wingOf(mate)) * 2.4 + landing.x * 0.1,
       z: side * clamp(line, 2.8, 7.8),
-    });
+    };
+    this.send(mate, at, goal, settled, 0.9, false);
+    this.giveWay(mate, chaser, at, goal);
+  }
+
+  /** "Mine!" Whoever does not play the ball stays out of the way of their partner. */
+  private giveWay(mate: number, chaser: number, at: number, goal: Spot) {
+    const moves = this.rally!.moves[mate]!;
+    const run = this.rally!.moves[chaser]!.at(-1)!;
+    const before = moves.at(-2)!;
+    const closest = () => {
+      const own = moves.at(-1)!;
+      const last = Math.max(run.end, own.end);
+      let near = { far: Infinity, x: 0, z: 0 };
+      for (let time = at; time <= last; time += 0.06) {
+        const one = moveAt(own, time);
+        const two = moveAt(run, time);
+        const far = Math.hypot(one.x - two.x, one.z - two.z);
+        if (far < near.far) near = { far, x: one.x - two.x, z: one.z - two.z };
+      }
+      return near;
+    };
+    let best = { move: moves.at(-1)!, far: closest().far };
+    const side = Math.sign(goal.z);
+    const here = moveAt(before, at);
+    // Behind, in front, further out, or simply waiting for them to pass.
+    const ways: Spot[] = [
+      { x: goal.x, z: goal.z + side * 1.8 }, { x: goal.x, z: goal.z - side * 1.8 },
+      { x: goal.x + Math.sign(goal.x || 1) * 1.3, z: goal.z }, { x: here.x, z: here.z }, { x: here.x, z: here.z + side * 1.6 },
+    ];
+    for (const way of ways) {
+      if (best.far > 1.15) break;
+      moves.pop();
+      this.send(mate, at, { x: clamp(way.x, -4.4, 4.4), z: side * clamp(way.z * side, 1.6, 9.2) });
+      const { far } = closest();
+      if (far > best.far) best = { move: moves.at(-1)!, far };
+    }
+    moves[moves.length - 1] = best.move;
   }
 
   private nearest(team: Team, at: number, { x, z }: Spot) {
@@ -344,6 +393,16 @@ export class Match {
     this.fly(place, shot, grip, ball, speed, stretch, undefined, broken);
   }
 
+  /** Whoever wins a point goes to their partner. */
+  private meet(team: Team, at: number) {
+    const [left, right] = [team * 2, team * 2 + 1];
+    const one = this.standing(left, at);
+    const two = this.standing(right, at);
+    const x = clamp((one.x + two.x) / 2, -2.5, 2.5);
+    const z = sideOf(team) * clamp((Math.abs(one.z) + Math.abs(two.z)) / 2, 2.6, 7.5);
+    for (const place of [left, right]) this.send(place, at, { x: x + wingOf(place) * 0.52, z });
+  }
+
   private decide({ flight, place, shot }: Contact) {
     const rally = this.rally!;
     const at = this.pendingTime;
@@ -352,6 +411,10 @@ export class Match {
     rally.decided = at;
     rally.end = at + PAUSE;
 
+    if (flight.verdict === "let") {
+      rally.end = at + 1.3;
+      return this.schedule(rally.end, () => this.begin(this.pendingTime, rally.fault));
+    }
     if (!good && shot === "saque" && !rally.fault) {
       rally.end = at + 1.1;
       return this.schedule(rally.end, () => this.begin(this.pendingTime, true));
@@ -360,6 +423,7 @@ export class Match {
     const winner = good ? team : other(team);
     const games = this.score.games[0] + this.score.games[1] + this.score.sets.length * 100;
     rally.winner = winner;
+    this.meet(winner, at);
     this.score = rally.after = award(this.score, winner);
     const { games: now, sets, points } = this.score;
     const tieBreak = now[0] === 6 && now[1] === 6;
