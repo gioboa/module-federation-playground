@@ -6,6 +6,7 @@ import { BALL, type Team } from "../src/dimensions.ts";
 import { ballAt, fly } from "../src/flight.ts";
 import { type Lineup, Match, type Slot } from "../src/match.ts";
 import { moveAt, redirect } from "../src/moves.ts";
+import { outcomeOf } from "../src/outcome.ts";
 import type { Player, Situation } from "../src/player.ts";
 import { award, isGoldenPoint, LOVE, pointNames, type Score } from "../src/score.ts";
 import { countShots } from "../src/tally.ts";
@@ -55,10 +56,27 @@ test("the net stops a low ball", () => {
   assert.ok(ballAt(flight, flight.end + 0.3).z > 0);
 });
 
+test("a ball that brushes the tape drops on the other side, and a serve is repeated", () => {
+  const low = { from: { x: 0, y: 0.915, z: 0.5 }, speed: { x: -0.5, y: 0, z: -14 } };
+  const rally = fly({ ...launch, ...low });
+  assert.ok(rally.cord);
+  assert.equal(rally.verdict, "bounced");
+  assert.ok(rally.touches.find(({ what }) => what === "floor")!.spot.z < 0);
+  assert.equal(fly({ ...launch, ...low, box: -1 }).verdict, "let");
+});
+
+test("sidespin moves the ball only after the bounce", () => {
+  const shot = { ...launch, speed: aim(from, 0, -6, 14) };
+  const [plain, spun] = [fly(shot), fly({ ...shot, kick: 2 })];
+  assert.deepEqual(plain.touches[0], spun.touches[0]);
+  assert.ok(ballAt(spun, spun.touches[0]!.at + 0.2).x > ballAt(plain, plain.touches[0]!.at + 0.2).x + 0.2);
+});
+
 test("a hard smash leaves the court", () => {
   const high = { x: 0, y: 2.7, z: 2 };
   const flight = fly({ ...launch, from: high, speed: { x: 0, y: -17, z: -27 }, bounce: 0.86, skid: 0.9 });
   assert.equal(flight.verdict, "over");
+  assert.equal(flight.exit, "back");
 });
 
 test("runs keep their speed when they change direction", () => {
@@ -182,6 +200,33 @@ test("the tape goes back without changing the match, and catches up", () => {
   tape.advance(6);
   assert.equal(tape.isLive, true);
   assert.ok(tape.match!.rallies.length >= rallies);
+});
+
+test("winners meet, and every end has a name", () => {
+  const match = new Match(four(), 9);
+  match.play(400);
+  for (const rally of match.rallies) {
+    if (rally.decided === undefined) continue;
+    assert.ok(outcomeOf(rally));
+    if (rally.winner === undefined || rally.end! > 400) continue;
+    const [one, two] = [0, 1].map((i) => moveAt(rally.moves[rally.winner! * 2 + i]!.at(-1)!, rally.end!));
+    assert.ok(Math.hypot(one!.x - two!.x, one!.z - two!.z) < 2, "they stand together");
+  }
+});
+
+test("nobody runs faster than a person can", () => {
+  const match = new Match(four(), 21);
+  match.play(900);
+  for (const { moves } of match.rallies) {
+    for (const track of moves) {
+      track.forEach((move, i) => {
+        for (let time = move.start; time < Math.min(move.end, track[i + 1]?.start ?? Infinity); time += 0.05) {
+          const { vx, vz } = moveAt(move, time);
+          assert.ok(Math.hypot(vx, vz) < 9, `${Math.hypot(vx, vz).toFixed(1)} m/s at ${time.toFixed(1)}`);
+        }
+      });
+    }
+  }
 });
 
 test("every point is counted once", () => {
