@@ -11,7 +11,7 @@
     "build": "pnpm -r build",
     "preview": "pnpm -r --parallel --stream preview",
     "typecheck": "tsc -p tsconfig.json --runExternalCode && svelte-check --workspace arena --tsconfig ../tsconfig.json --fail-on-warnings",
-    "test:unit": "node --test packages/court/test/*.test.ts",
+    "test:unit": "node --test packages/court/test/*.test.ts stage/test/*.test.ts",
     "test": "pnpm test:unit && pnpm build && playwright test",
     "test:dev": "VETRO_DEV=1 playwright test",
     "screenshots": "SCREENSHOTS=1 playwright test screenshots --workers=1"
