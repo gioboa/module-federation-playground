@@ -1,8 +1,9 @@
-import { type Grip, type Kit, moveAt, type Rally, type Slot, type Vec } from "@vetro/court";
+import { type Kit, moveAt, type Rally, type Slot, type Vec } from "@vetro/court";
 import {
   CapsuleGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Path, PlaneGeometry, Shape, SphereGeometry, Vector3,
 } from "three";
 import { printRacket, printShirt } from "./print.ts";
+import { finish, HIT, JOY, type Pose, prepare, READY, SORROW } from "./strokes.ts";
 
 const UP = new Vector3(0, 1, 0);
 const THIGH = 0.46;
@@ -23,28 +24,6 @@ const HAIR = "#2b1d16";
 const smooth = (low: number, high: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
   return t * t * (3 - 2 * t);
-};
-
-/** Where the hand is and where the racket points: to the racket side, up, and forward. */
-type Pose = { hand: Vector3; way: Vector3; twist: number };
-const pose = (hand: [number, number, number], way: [number, number, number], twist: number): Pose =>
-  ({ hand: new Vector3(...hand), way: new Vector3(...way).normalize(), twist });
-
-const READY = pose([0.12, 1.08, 0.4], [-0.25, 0.85, 0.45], 0);
-const BACK: Record<Grip, Pose> = {
-  forehand: pose([0.55, 1.2, -0.24], [0.45, 0.6, -0.65], 0.85),
-  backhand: pose([-0.36, 1.2, -0.02], [-0.55, 0.6, -0.55], -0.95),
-  overhead: pose([0.34, 1.66, -0.16], [0.1, -0.35, -0.9], 0.7),
-};
-const HIT: Record<Grip, Pose> = {
-  forehand: pose([0, 0, 0], [0.85, 0.12, 0.42], 0.1),
-  backhand: pose([0, 0, 0], [-0.85, 0.12, 0.42], -0.25),
-  overhead: pose([0, 0, 0], [0.12, 0.95, 0.22], 0),
-};
-const THROUGH: Record<Grip, Pose> = {
-  forehand: pose([-0.24, 1.42, 0.34], [-0.6, 0.65, 0.1], -0.6),
-  backhand: pose([0.5, 1.42, 0.26], [0.6, 0.65, 0.1], 0.5),
-  overhead: pose([-0.24, 0.86, 0.42], [-0.35, -0.65, 0.5], -0.6),
 };
 
 function racketShape() {
@@ -95,6 +74,7 @@ export function createFigure(team: 0 | 1, place: number) {
   };
   const legs = [-1, 1].map((side) => ({ side, thigh: add("thigh", shorts), shin: add("shin", body), foot: add("foot", shoes) }));
   const arms = [-1, 1].map((side) => ({ side, arm: add("arm", shirt), forearm: add("forearm", body), palm: add("hand", body) }));
+  for (const { palm } of arms) palm.userData.palm = true;
   const chest = add("chest", print);
   const hips = add("hips", shorts);
   const head = add("head", body);
@@ -138,6 +118,9 @@ export function createFigure(team: 0 | 1, place: number) {
 
   let slot: Slot | undefined;
   let stride = 0;
+  let idle = 0;
+  /** Up and to the side. */
+  const look = { x: 0, y: 0 };
   let yaw = team === 0 ? 0 : Math.PI;
   let entered = 1;
   let hidden = false;
@@ -163,11 +146,14 @@ export function createFigure(team: 0 | 1, place: number) {
   };
 
   const top = new Vector3();
+  const free = new Vector3();
 
   return {
     group,
     /** Above the head, for the name. */
     top,
+    /** The hand without the racket. */
+    free,
     get slot() {
       return slot;
     },
@@ -187,92 +173,163 @@ export function createFigure(team: 0 | 1, place: number) {
       const track = rally.moves[place]!;
       const { x, z, vx, vz } = moveAt(track.findLast(({ start }) => start <= time) ?? track[0]!, time);
       const pace = Math.hypot(vx, vz);
-      stride += pace * step * 3;
+      // One cycle is two steps. A foot on the ground stays where it is, so longer steps mean fewer of them.
+      const running = Math.min(1, pace / 1.2);
+      const reach = Math.min(0.46, 0.12 + pace * 0.08) * running;
+      stride += (pace * step) / (4 * Math.max(0.03, reach));
       entered = Math.min(1, entered + delta * 1.6);
+      // On a pause nobody breathes.
+      idle += Math.abs(step);
 
       // The hit that is coming, and the one that has just been made.
       const { contacts, toss } = rally;
       const last = contacts.findLast(({ at }) => at <= time);
       const serve = toss.at(-1)!.end;
-      const coming = last ? last.next : { place: rally.serving, at: serve, grip: "forehand" as const };
+      const coming = last ? last.next : { place: rally.serving, at: serve, grip: "forehand" as const, volley: false, stretch: 0 };
       const own = contacts.findLast((contact) => contact.place === place && contact.at <= time);
       const before = coming?.place === place ? coming.at - time : Infinity;
       const after = own ? time - own.at : Infinity;
 
+      const grip = before < 0.75 ? coming!.grip : (own?.grip ?? "forehand");
+      const plan = prepare(grip, coming?.volley ?? false, !last);
+      // Whoever serves waits half turned, with the ball in the free hand.
+      const serving = !last && rally.serving === place;
+      const loading = Math.max(smooth(plan.from, plan.swing + 0.06, before), serving ? 0.6 * smooth(1.4, 0.2, pace) : 0);
+      const swinging = before < plan.swing ? (1 - Math.max(0, before) / plan.swing) ** 2 : 0;
+      const end = own && finish(own.shot, own.grip);
+      const following = end && after < end.seconds ? 1 - (1 - after / end.seconds) ** 2 : 1;
+      const resting = end ? smooth(end.seconds + 0.06, end.seconds + 0.5, after) : 1;
+      const stretch = before < 0.75 ? coming!.stretch : own && after < 0.5 ? own.stretch : 0;
+
+      // How the point went, once it is over.
+      const since = rally.winner !== undefined && time > rally.decided! ? time - rally.decided! : 0;
+      const mood = smooth(0.3, 0.75, since) * smooth(3.7, 3.1, since);
+      const joy = rally.winner === team ? mood : 0;
+      const sorrow = rally.winner !== team ? mood : 0;
+
+      // Towards the net and the ball. Somebody who runs far turns to where they run, and keeps an eye on the ball.
       const net = team === 0 ? -1 : 1;
-      const want = Math.atan2((ball.x - x) * -0.55, -(net * 6 + (ball.z - z) * 0.25)) ;
+      const facing = new Vector3((ball.x - x) * 0.55, 0, net * 6 + (ball.z - z) * 0.25).normalize();
+      if (pace > 0.1) {
+        const hurry = smooth(2.2, 4.2, pace) * smooth(0.3, 0.55, before) * (swinging ? 0 : 1);
+        facing.addScaledVector(new Vector3(vx / pace, 0, vz / pace), hurry * 1.5);
+      }
+      if (joy) facing.lerp(new Vector3(place % 2 === (team === 0 ? 0 : 1) ? 1 : -1, 0, net * 0.6), joy);
+      const want = Math.atan2(-facing.x, -facing.z);
       const turn = Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw));
-      yaw += turn * (1 - Math.exp(-delta * 9));
+      yaw += turn * (1 - Math.exp(-delta * (before < 0.5 ? 13 : 9)));
       const forward = new Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       const right = new Vector3(-forward.z, 0, forward.x);
       const hand = slot?.card.hand === "left" ? -1 : 1;
 
-      const grip = before < 0.6 ? coming!.grip : (own?.grip ?? "forehand");
-      const loading = smooth(0.6, 0.2, before);
-      const swinging = before < 0.16 ? (1 - Math.max(0, before) / 0.16) ** 2 : 0;
-      const following = after < 0.17 ? 1 - (1 - after / 0.17) ** 2 : 1;
-      const resting = smooth(0.17, 0.62, after);
-
-      // Everybody hops when a rival is about to hit, to be light on their feet.
+      // Everybody hops when a rival is about to hit, and lands with bent knees, ready to go either way.
       const rival = coming && coming.place >> 1 !== team ? coming.at - time : Infinity;
-      const hop = rival < 0.24 && rival > -0.02 ? Math.sin(((0.24 - rival) / 0.26) * Math.PI) * 0.07 : 0;
+      const hop = rival < 0.26 && rival > 0 ? Math.sin(((0.26 - rival) / 0.26) * Math.PI) * 0.075 : 0;
+      const heard = last && last.place >> 1 !== team ? time - last.at : Infinity;
+      const landing = heard < 0.28 ? Math.sin((heard / 0.28) * Math.PI) * 0.07 : 0;
 
-      const reaching = Math.max(swinging, after < 0.3 ? 1 - after / 0.3 : 0);
-      const height = before < 0.6 ? ball.y : (own && after < 0.3 ? own.spot.y : 1.1);
-      const bend = 0.06 + Math.min(0.08, pace * 0.018) + reaching * Math.max(0, 0.95 - height) * 0.42;
-      const bounce = Math.abs(Math.sin(stride)) * 0.035 * Math.min(1, pace / 2);
-      const spring = grip === "overhead" ? reaching * Math.max(0, height - 2.25) * 0.8 : 0;
+      const still = 1 - running;
+      const reaching = Math.max(swinging, end && after < 0.32 ? 1 - after / 0.32 : 0);
+      const planted = Math.max(loading, own && after < 0.35 ? 1 - after / 0.35 : 0) * (1 - running * 0.75);
+      const height = before < 0.75 ? ball.y : own && after < 0.32 ? own.spot.y : 1.1;
+      const high = grip === "overhead";
+      const bend = 0.07 + landing + running * 0.05 + planted * 0.05 + reaching * (Math.max(0, 0.98 - height) * 0.4 + stretch * 0.08) + (high ? loading * (1 - swinging) * 0.1 : 0);
+      const bounce = Math.abs(Math.sin(stride * Math.PI * 2)) * 0.045 * running;
+      const breath = Math.sin(idle * 2.1 + place * 1.7) * 0.007 * still;
+      const spring = (high ? reaching * Math.max(0, height - 2.2) * 0.85 : 0) + joy * Math.max(0, Math.sin(since * 9)) * 0.16;
       const base = new Vector3(x, hop + spring, z);
-      const hip = base.clone().setY(base.y + 0.95 - bend + bounce);
-      const lean = new Vector3(vx, 0, vz).multiplyScalar(0.028).addScaledVector(forward, 0.09 + bend * 0.5);
-      if (grip === "overhead") lean.addScaledVector(forward, -0.2 * loading * (1 - swinging));
-      const neck = hip.clone().add(new Vector3(lean.x, 0.5, lean.z));
+      // The weight goes from one foot to the other while nothing happens.
+      const sway = Math.sin(idle * 1.6 + place * 2.3) * 0.035 * still * (1 - planted) * (1 - mood);
+      const hip = base.clone().addScaledVector(right, sway).setY(base.y + 0.95 - bend + bounce + breath);
+      const lean = new Vector3(vx, 0, vz).multiplyScalar(0.034).addScaledVector(forward, 0.09 + bend * 0.55 + sorrow * 0.12 - joy * 0.1);
+      if (high) lean.addScaledVector(forward, -0.26 * loading * (1 - swinging) + 0.16 * swinging);
+      // Far away balls take the whole body with them.
+      if (stretch > 0 && reaching > 0) {
+        const goal = before < 0.75 ? ball : own!.spot;
+        lean.add(new Vector3(goal.x - x, 0, goal.z - z).clampLength(0, 1).multiplyScalar(0.34 * stretch * reaching));
+      }
+      const neck = hip.clone().add(new Vector3(lean.x, 0.5 - lean.lengthSq() * 0.6, lean.z));
+
+      // The racket has to meet the ball. When the arm is too short, the shoulders and then the hips go with it.
+      const meeting = before < plan.swing ? swinging : own ? smooth(0.12, 0, after) : 0;
+      if (meeting > 0) {
+        const goal = before < plan.swing ? ball : own!.spot;
+        const { way: aim, twist: turned } = HIT[before < plan.swing ? grip : own!.grip];
+        const wrist = new Vector3(goal.x, goal.y, goal.z)
+          .addScaledVector(right, -aim.x * hand * RACKET).addScaledVector(forward, -aim.z * RACKET).add(new Vector3(0, -aim.y * RACKET, 0));
+        const joint = neck.clone().addScaledVector(right.clone().applyAxisAngle(UP, -turned * hand), hand * 0.2).add(new Vector3(0, -0.03, 0));
+        const gap = wrist.sub(joint);
+        const short = gap.length() - (ARM + FOREARM) * 0.97;
+        if (short > 0) {
+          gap.setLength(short * meeting);
+          neck.add(gap);
+          hip.addScaledVector(gap, 0.6);
+        }
+      }
 
       // The arm: from ready to the back, to the ball, through it, and to ready again.
       const world = ({ hand: at, way }: Pose) => ({
-        hand: base.clone().setY(0).addScaledVector(right, at.x * hand).addScaledVector(forward, at.z).add(new Vector3(0, at.y - bend * 0.6 + hop + spring, 0)),
+        hand: base.clone().setY(0).addScaledVector(right, at.x * hand).addScaledVector(forward, at.z).add(new Vector3(0, at.y - bend * 0.7 + hop + spring + breath, 0)),
         way: new Vector3().addScaledVector(right, way.x * hand).addScaledVector(forward, way.z).add(new Vector3(0, way.y, 0)),
       });
       const at = world(READY);
       let twist = 0;
-      const blend = (target: Pose, share: number, spot?: Vec) => {
+      /** The racket may come a little later than the hand, like a whip. */
+      const blend = (target: Pose, share: number, spot?: Vec, late = share) => {
         if (share <= 0) return;
         const to = world(target);
         if (spot) to.hand.set(spot.x, spot.y, spot.z).addScaledVector(to.way, -RACKET);
         at.hand.lerp(to.hand, share);
-        at.way.lerp(to.way, share).normalize();
+        at.way.lerp(to.way, late).normalize();
         twist += (target.twist * hand - twist) * share;
       };
-      if (after < 0.62 && own) {
+      blend(joy ? JOY : SORROW, mood);
+      if (own && end && resting < 1) {
         blend(HIT[own.grip], 1 - resting, own.spot);
-        blend(THROUGH[own.grip], following * (1 - resting));
+        blend(end, following * (1 - resting));
       }
-      if (before < 0.6) {
-        blend(BACK[grip], loading);
-        blend(HIT[grip], swinging, ball);
+      if (before < plan.from || serving) {
+        blend(plan.pose, loading);
+        blend(HIT[grip], swinging, ball, swinging ** 1.7);
       }
 
       const across = right.clone().applyAxisAngle(UP, -twist);
       const shoulder = (side: number) => neck.clone().addScaledVector(across, side * 0.2).add(new Vector3(0, -0.03, 0));
       const down = new Vector3(0, -1, 0);
+      const wrist = new Vector3();
       for (const { side, arm, forearm, palm } of arms) {
-        const from = shoulder(side);
+        if (side !== hand) continue;
+        const elbow = down.clone().addScaledVector(across, side * 0.6).addScaledVector(forward, -0.3);
+        wrist.copy(limb(arm, forearm, shoulder(side), at.hand, ARM, FOREARM, elbow));
+        const face = new Vector3().crossVectors(new Vector3().crossVectors(at.way, forward).normalize(), at.way).normalize();
+        const matrix = new Matrix4().makeBasis(new Vector3().crossVectors(at.way, face), at.way, face);
+        palm.position.copy(wrist);
+        racket.quaternion.setFromRotationMatrix(matrix);
+        racket.position.copy(wrist).addScaledVector(at.way, RACKET);
+      }
+      for (const { side, arm, forearm, palm } of arms) {
+        if (side === hand) continue;
         const elbow = down.clone().addScaledVector(across, side * 0.6);
-        if (side === hand) {
-          const end = limb(arm, forearm, from, at.hand, ARM, FOREARM, elbow);
-          const face = new Vector3().crossVectors(new Vector3().crossVectors(at.way, forward).normalize(), at.way).normalize();
-          const matrix = new Matrix4().makeBasis(new Vector3().crossVectors(at.way, face), at.way, face);
-          palm.position.copy(end);
-          racket.quaternion.setFromRotationMatrix(matrix);
-          racket.position.copy(end).addScaledVector(at.way, RACKET);
-        } else {
-          // The free hand holds the ball before a serve, and points at it before an overhead.
-          const rest = base.clone().addScaledVector(right, side * 0.16).addScaledVector(forward, 0.36).setY(hip.y + 0.22);
-          if (!last && rally.serving === place) rest.lerp(new Vector3(ball.x, 1.05, ball.z), time < toss[0]!.start ? 1 : smooth(0.3, 0, time - toss[0]!.start));
-          if (grip === "overhead") rest.lerp(neck.clone().addScaledVector(forward, 0.3).setY(neck.y + 0.45), loading * (1 - swinging));
-          else rest.addScaledVector(right, side * 0.24 * reaching);
-          palm.position.copy(limb(arm, forearm, from, rest, ARM, FOREARM, elbow));
+        // While waiting, the free hand holds the neck of the racket. A backhand keeps it there until the swing.
+        const hold = wrist.clone().addScaledVector(at.way, 0.15);
+        const rest = hold.clone();
+        const aside = base.clone().addScaledVector(right, side * 0.34).addScaledVector(forward, 0.22).setY(hip.y + 0.2);
+        const swingArm = Math.sin(stride * Math.PI * 2) * 0.24;
+        rest.lerp(aside.addScaledVector(forward, swingArm * running), Math.max(running * 0.85, 1 - resting, mood));
+        if (before < plan.from) {
+          const point = high
+            ? neck.clone().addScaledVector(forward, 0.26).addScaledVector(right, side * 0.08).setY(neck.y + 0.5)
+            : base.clone().addScaledVector(across, side * 0.42).addScaledVector(forward, 0.42).setY(hip.y + 0.3);
+          if (grip === "backhand") rest.lerp(hold, loading * (1 - swinging));
+          else rest.lerp(point, loading * (1 - swinging));
+          // For balance, away from the racket.
+          rest.lerp(base.clone().addScaledVector(right, side * (0.46 + stretch * 0.1)).addScaledVector(forward, -0.02).setY(hip.y + 0.26), swinging);
         }
+        if (serving) rest.lerp(new Vector3(toss[0]!.from.x, toss[0]!.from.y - 0.05, toss[0]!.from.z), smooth(0.25, 0, time - toss[0]!.start) * smooth(1.4, 0.2, pace));
+        if (joy) rest.lerp(neck.clone().addScaledVector(right, side * 0.3).setY(neck.y + 0.42 + Math.sin(since * 14) * 0.07), joy);
+        if (sorrow) rest.lerp(base.clone().addScaledVector(right, side * 0.24).addScaledVector(forward, 0.1).setY(hip.y - 0.02), sorrow);
+        palm.position.copy(limb(arm, forearm, shoulder(side), rest, ARM, FOREARM, elbow));
+        free.copy(palm.position);
       }
 
       // Turned with the shoulders, so that the name stays on the back.
@@ -281,28 +338,43 @@ export function createFigure(team: 0 | 1, place: number) {
       chest.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(spine, behind), spine, behind));
       chest.position.copy(hip).lerp(neck, 0.56);
       hips.position.copy(hip).add(new Vector3(0, 0.03, 0));
-      head.position.copy(neck).add(new Vector3(lean.x * 0.3, 0.2, lean.z * 0.3)).addScaledVector(forward, 0.03);
+      hips.rotation.y = yaw - twist * 0.4;
+      head.position.copy(neck).add(new Vector3(lean.x * 0.3, 0.2, lean.z * 0.3)).addScaledVector(forward, 0.03 + sorrow * 0.03);
 
-      head.rotation.set(0, yaw, 0);
+      // The eyes stay on the ball, as far as the neck allows.
+      const eyes = new Vector3(ball.x, ball.y, ball.z).sub(head.position);
+      const wish = Math.atan2(-eyes.x, -eyes.z);
+      const sideways = Math.max(-1.15, Math.min(1.15, Math.atan2(Math.sin(wish - yaw), Math.cos(wish - yaw)))) * (1 - mood);
+      const up = Math.max(-0.6, Math.min(0.75, Math.atan2(eyes.y, Math.hypot(eyes.x, eyes.z)))) * (1 - mood) - sorrow * 0.55 + joy * 0.15;
+      const quick = 1 - Math.exp(-delta * 16);
+      look.x += (up - look.x) * quick;
+      look.y += (sideways - look.y) * quick;
+      head.rotation.set(look.x, yaw + look.y, 0, "YXZ");
       hair.position.copy(head.position).y += 0.008;
       hair.rotation.copy(head.rotation);
       bone(throat, neck, head.position);
-      hips.rotation.y = yaw;
 
-      const running = Math.min(1, pace / 1.4);
-      const way = pace > 0.05 ? new Vector3(vx, 0, vz).normalize() : forward;
+      const way = pace > 0.05 ? new Vector3(vx / pace, 0, vz / pace) : forward;
+      const ballSide = grip === "backhand" ? -hand : hand;
       for (const { side, thigh, shin, foot } of legs) {
-        const swing = stride + (side > 0 ? 0 : Math.PI);
-        const step = Math.min(0.42, 0.12 + pace * 0.075);
+        const phase = (((stride + (side > 0 ? 0 : 0.5)) % 1) + 1) % 1;
+        // Half of the time a foot stands, and slides back under a body that moves on. Then it flies forward.
+        const flying = phase < 0.5 ? 0 : (phase - 0.5) * 2;
+        const along = phase < 0.5 ? reach * (1 - 4 * phase) : reach * (2 * smooth(0, 1, flying) - 1);
+        const lift = Math.sin(flying * Math.PI) * (0.07 + reach * 0.28);
+        // For a stroke, the foot away from the racket steps in, and the other one carries the weight.
+        const front = side === ballSide ? -0.16 : 0.24;
         const from = hip.clone().addScaledVector(right, side * 0.09);
         const to = base.clone()
-          .addScaledVector(right, side * (0.2 - running * 0.1 + bend * 0.35))
-          .addScaledVector(forward, (1 - running) * side * hand * 0.05)
-          .addScaledVector(way, Math.sin(swing) * step * running);
-        to.y += 0.075 + Math.max(0, Math.cos(swing)) * 0.17 * running;
-        const end = limb(thigh, shin, from, to, THIGH, SHIN, forward);
-        foot.position.copy(end).addScaledVector(forward, 0.045).setY(end.y - 0.03);
-        foot.rotation.y = yaw + side * -0.15;
+          .addScaledVector(right, side * (0.2 - running * 0.1 + bend * 0.4 + planted * 0.05))
+          .addScaledVector(forward, still * side * hand * 0.05 + planted * front)
+          .addScaledVector(way, along);
+        if (side === ballSide && stretch > 0) to.addScaledVector(right, side * 0.3 * stretch * reaching);
+        to.y += 0.075 + lift * running;
+        const ankle = limb(thigh, shin, from, to, THIGH, SHIN, forward);
+        foot.position.copy(ankle).addScaledVector(forward, 0.045).setY(ankle.y - 0.03);
+        // Heel first, then off the toes.
+        foot.rotation.set(running * (phase < 0.5 ? (phase - 0.25) * -0.9 : Math.sin(flying * Math.PI) * -0.5), yaw + side * -0.15, 0, "YXZ");
       }
 
       const grown = 1 - (1 - entered) ** 3 * Math.cos(entered * 7);
