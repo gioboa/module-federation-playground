@@ -35,9 +35,9 @@ export function createBall() {
   ribbon.setAttribute("share", new BufferAttribute(shares, 1));
   ribbon.setIndex(index);
   const trail = new Mesh(ribbon, new ShaderMaterial({
-    uniforms: { color: { value: new Color(YELLOW) } },
+    uniforms: { color: { value: new Color(YELLOW) }, heat: { value: 0 } },
     vertexShader: "attribute float share; varying float s; void main() { s = share; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: "uniform vec3 color; varying float s; void main() { gl_FragColor = vec4(mix(color, vec3(1.0), s * 0.4), pow(1.0 - s, 2.0) * 0.75);\n#include <colorspace_fragment>\n}",
+    fragmentShader: "uniform vec3 color; uniform float heat; varying float s; void main() { vec3 hot = mix(vec3(1.0, 0.95, 0.8), vec3(1.0, 0.32, 0.08), min(1.0, s * 1.6)); gl_FragColor = vec4(mix(mix(color, vec3(1.0), s * 0.4), hot, heat), pow(1.0 - s, 2.0) * (0.7 + heat * 0.25));\n#include <colorspace_fragment>\n}",
     transparent: true, depthWrite: false, side: DoubleSide,
   }));
   trail.frustumCulled = false;
@@ -85,6 +85,9 @@ export function createBall() {
       ball.quaternion.copy(camera.quaternion);
       ball.rotateZ(Math.sin(time * 2.4) * 0.35);
 
+      // Fast shots leave a hot trail.
+      const speed = rally.contacts.findLast(({ at }) => at <= time)?.speed ?? 0;
+      trail.material.uniforms.heat!.value = Math.min(1, Math.max(0, (speed - 72) / 30));
       const path = Array.from({ length: SAMPLES }, (_, i) => place(rally, time - (i / (SAMPLES - 1)) * TRAIL));
       let last: Vec | undefined = path[0];
       trail.visible = Boolean(last);
