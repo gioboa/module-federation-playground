@@ -1,13 +1,15 @@
 import { type Card, type Slot, SURFACES, pointNames, tape, view } from "@vetro/court";
 import { DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from "three";
 import { createBall } from "./ball.ts";
-import { createBay } from "./bay.ts";
 import { createCage } from "./cage.ts";
 import { createDigits } from "./digits.ts";
 import { createDirector } from "./director.ts";
 import { createFigure } from "./figure.ts";
 import { createFloor } from "./floor.ts";
+import { createImpacts } from "./impacts.ts";
 import { createLabels } from "./labels.ts";
+import { createLamps } from "./lamps.ts";
+import { createPlaces } from "./places.ts";
 import { createTactics } from "./tactics.ts";
 
 export type { Card, Slot };
@@ -33,15 +35,15 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   const scene = new Scene();
   const camera = new PerspectiveCamera(44, 1, 0.1, 2400);
   const floor = createFloor(SURFACES[view.surface]);
-  const bay = createBay();
   const tactics = createTactics();
+  const impacts = createImpacts();
   const digits = createDigits();
   const cage = createCage();
   const ball = createBall();
   const figures = ([0, 0, 1, 1] as const).map(createFigure);
   const labels = createLabels(host, onPick);
   const director = createDirector(camera, calm);
-  scene.add(bay.group, tactics.group, floor.group, digits.group, cage.group, ball.group, ...figures.map(({ group }) => group));
+  scene.add(createLamps(), tactics.group, impacts.group, floor.group, digits.group, cage.group, ball.group, ...figures.map(({ group }) => group));
 
   const sun = new DirectionalLight("#ffe9cf", 2.5);
   sun.position.set(-7, 16, 7);
@@ -49,7 +51,8 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.radius = 5;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
-  scene.add(sun, new HemisphereLight("#dfe9ff", "#b08a78", 1.7));
+  const air = new HemisphereLight("#dfe9ff", "#b08a78", 1.7);
+  scene.add(sun, air);
 
   let detail = 1;
   let slow = 0;
@@ -82,8 +85,12 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
     resize();
   }
 
+  const places = createPlaces(scene, sun, air, floor.lay, calm);
+  if (view.venue) places.show(view.venue);
+
   let surface = view.surface;
   const leaveView = view.subscribe(() => {
+    if (view.venue) places.show(view.venue);
     if (view.surface === surface) return;
     surface = view.surface;
     const { x, z } = tape.ball ?? { x: 0, z: 0 };
@@ -91,8 +98,10 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
   });
 
   const leaveTape = tape.onFrame((time, delta) => {
-    const { match, rally, ball: spot } = tape;
-    if (!match || !rally || !spot) return;
+    const { match, rally } = tape;
+    const played = tape.ball;
+    if (!match || !rally || !played) return;
+    let spot = played;
     keepUp(delta);
     const step = time - before;
     before = time;
@@ -110,6 +119,11 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
       figure.update(rally, time, step, delta, spot);
     });
 
+    // Until it is dropped, the ball goes wherever the hand of the server goes.
+    if (!tape.contact && time < rally.toss[0]!.start) {
+      const { x, y, z } = figures[rally.serving]!.free;
+      spot = { x, y: y + 0.06, z };
+    }
     const contact = tape.contact;
     const touches = contact ? contact.flight.touches.filter(({ at }) => at <= Math.max(contact.until, rally.decided ?? 0) + 2) : [];
     const past = rally.contacts.flatMap((one) => (one === contact ? [] : one.flight.touches.filter(({ at }) => at <= one.until && at <= time)));
@@ -124,9 +138,11 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
     digits.show(pointNames(decided && rally.after?.points.every((points) => points === 0) ? rally.before : score));
     digits.update(delta);
 
-    bay.update(delta);
+    places.update(delta, over > 0 ? Math.max(0, 1 - over / 3) : 0);
     tactics.update(rally, contact, time, delta, view.tactics && opening > 0.8);
-    director.update(view.camera, spot, step, delta, over > 0.35 ? over : 0);
+    const shock = contact && contact.speed > 85 && time - contact.at < 0.5 ? Math.exp((contact.at - time) * 9) : 0;
+    director.update(view.camera, spot, step, delta, over > 0.35 ? over : 0, shock);
+    impacts.update(rally, time, camera);
     ball.update(rally, spot, time, delta, camera, over > 0.1 || !tape.isLive ? 0.85 : 0);
     renderer.render(scene, camera);
     labels.update(figures, rally, time, camera, size.x, size.y);
@@ -137,6 +153,7 @@ export function mountStage(host: HTMLElement, { onPick }: StageOptions) {
     leaveView();
     resizing.disconnect();
     labels.dispose();
+    places.dispose();
     renderer.dispose();
     canvas.remove();
   };
