@@ -34,9 +34,9 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
       toAim.set(ball.x + heading.x * 3, ball.y * 0.7 + 0.3, ball.z + heading.z * 3);
     } else {
       const tall = camera.aspect < 0.8;
-      toSpot.set(ball.x * 0.16, 7 * far, (tall ? 14.5 : 19) * far);
+      toSpot.set(ball.x * 0.16, (tall ? 7 : 7.3) * far, (tall ? 14.5 : 20.2) * far);
       // The horizon stays in the picture.
-      toAim.set(ball.x * 0.1, tall ? 5 : 0.7, -6);
+      toAim.set(ball.x * 0.1, tall ? 5 : 1.6, -6);
     }
     if (over > 0 && wish !== "above" && !calm) {
       // After the point, a slow walk around the drawing of the rally.
@@ -55,7 +55,7 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
     get opening() {
       return Math.min(1, clock / OPENING);
     },
-    update(wish: Shot, ball: Vec, step: number, delta: number, over: number) {
+    update(wish: Shot, ball: Vec, step: number, delta: number, over: number, shock: number) {
       clock += delta;
       if (step > 0) {
         const moved = new Vector3(ball.x, ball.y, ball.z).sub(last).setY(0);
@@ -71,6 +71,8 @@ export function createDirector(camera: PerspectiveCamera, calm: boolean) {
       spot.lerp(toSpot, share);
       aim.lerp(toAim, share);
       camera.position.copy(spot);
+      // A smash is felt, but only a little.
+      if (shock > 0 && !calm) camera.position.y += Math.sin(clock * 70) * shock * 0.05;
       // Straight down there is no "up", so the far side of the court is used.
       const steep = Math.hypot(spot.x - aim.x, spot.z - aim.z) < 0.5;
       camera.up.set(0, steep ? 0 : 1, steep ? -1 : 0);
