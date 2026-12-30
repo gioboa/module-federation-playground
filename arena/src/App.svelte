@@ -4,6 +4,7 @@
   import Bench from "./Bench.svelte";
   import { firstFour, type Member, readClub } from "./club.ts";
   import { now } from "./now.svelte.ts";
+  import { goTo, isPlace, nameOf, type Place, PLACES } from "./places.ts";
   import Remote from "./Remote.svelte";
   import Report from "./Report.svelte";
   import Scoreboard from "./Scoreboard.svelte";
@@ -17,6 +18,9 @@
   let place = $state<number>();
   let report = $state(false);
   let quiet = $state<() => void>();
+  let here = $state<Place>();
+  let going = $state<Place>();
+  let lost = $state<Place>();
   let opener: HTMLElement | undefined;
 
   const names = $derived(now.moment.slots?.map(({ card }) => card.name) ?? []);
@@ -56,6 +60,19 @@
   $effect(() => {
     document.documentElement.style.setProperty("--turf", SURFACES[now.view.surface]);
   });
+
+  async function travel(to: Place) {
+    going = to;
+    lost = undefined;
+    try {
+      if (await goTo(to)) here = to;
+    } catch (error) {
+      console.error(error);
+      if (going === to) lost = to;
+    } finally {
+      if (going === to) going = undefined;
+    }
+  }
 
   function pick(next: number) {
     opener = document.activeElement as HTMLElement;
@@ -119,6 +136,9 @@
         name="The court"
         load={async () => {
           const { mountStage } = await import("stage/stage");
+          // Only now, because the places need the Three.js of the stage.
+          const wish = new URLSearchParams(location.search).get("place");
+          void travel(here ?? (isPlace(wish) ? wish : "bay"));
           return (host) => mountStage(host, { onPick: pick });
         }}
       />
@@ -142,6 +162,11 @@
       <div class="choice" role="group" aria-label="Camera">
         {#each Object.entries(CAMERAS) as [id, label] (id)}
           <button type="button" aria-pressed={now.view.camera === id} onclick={() => view.set({ camera: id as Camera })}>{label}</button>
+        {/each}
+      </div>
+      <div class="choice places" role="group" aria-label="Place">
+        {#each PLACES as { id, name } (id)}
+          <button type="button" aria-pressed={here === id} aria-busy={going === id} onclick={() => travel(id)}>{name}</button>
         {/each}
       </div>
       <div class="swatches" role="group" aria-label="Turf">
@@ -197,7 +222,12 @@
       </div>
     </footer>
 
-    {#if broken}
+    {#if lost}
+      <div class="notice small" role="alert">
+        <p>{nameOf(lost)} did not load.</p>
+        <button type="button" onclick={() => lost && travel(lost)}>Try again</button>
+      </div>
+    {:else if broken}
       <p class="notice small" role="status">The code of {broken} did not answer with a shot, so they played a safe lob.</p>
     {/if}
 
