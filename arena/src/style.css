@@ -92,6 +92,9 @@ header {
   top: 24px;
   left: 28px;
 }
+:is(header, .tools) {
+  text-shadow: 0 1px 5px rgb(6 13 42 / 0.7), 0 0 2px rgb(6 13 42 / 0.6);
+}
 h1 {
   margin: 0 0 14px;
   font-size: 24px;
@@ -116,6 +119,14 @@ h1 {
 }
 .choice button {
   opacity: 0.8;
+}
+.choice button[aria-busy="true"] {
+  animation: wait 0.7s infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.35;
+  }
 }
 .choice button:hover {
   opacity: 1;
@@ -265,6 +276,16 @@ footer::before {
     position: fixed;
     top: 144px;
     right: 16px;
+  }
+  main::before {
+    height: 300px;
+    background: linear-gradient(rgb(6 13 42 / 0.78), rgb(6 13 42 / 0.55) 66%, transparent);
+  }
+  .tools > .places {
+    position: fixed;
+    top: 176px;
+    left: 16px;
+    gap: 16px;
   }
   footer {
     right: 16px;
