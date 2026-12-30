@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isGoldenPoint, pointNames } from "@vetro/court";
+  import { isGoldenPoint, outcomeOf, pointNames } from "@vetro/court";
   import { now } from "./now.svelte.ts";
 
   let { names, onpick }: { names: string[]; onpick: (place: number) => void } = $props();
@@ -7,7 +7,12 @@
   const points = $derived(score ? pointNames(score) : ["0", "0"]);
   const serving = $derived(now.moment.rally?.serving);
   const golden = $derived(score && !now.moment.over && isGoldenPoint(score));
-  const fault = $derived(now.moment.rally?.fault);
+  const call = $derived.by(() => {
+    const { rally, decided } = now.moment;
+    if (rally && decided) return outcomeOf(rally);
+    if (golden) return "Golden point";
+    return rally?.fault ? "Second serve" : "";
+  });
 </script>
 
 <table aria-label="Score">
@@ -37,7 +42,7 @@
     {/each}
   </tbody>
 </table>
-<p class="call" aria-live="polite">{golden ? "Golden point" : fault ? "Second serve" : ""}</p>
+<p class="call" aria-live="polite">{call}</p>
 
 <style>
   table {
@@ -80,6 +85,7 @@
   }
   .dark {
     background: var(--ink);
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.75);
   }
   .serve {
     display: inline-block;

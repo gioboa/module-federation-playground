@@ -1,7 +1,7 @@
 import { type Contact, type Rally, type Score, type Slot, tape, view } from "@vetro/court";
 import { createSubscriber } from "svelte/reactivity";
 
-type Moment = { rally?: Rally; contact?: Contact; score?: Score; slots?: readonly Slot[]; over: boolean };
+type Moment = { rally?: Rally; contact?: Contact; score?: Score; slots?: readonly Slot[]; over: boolean; decided?: boolean };
 
 /** What is on show. It changes a few times in a rally, not with every frame. */
 class Now {
@@ -28,8 +28,8 @@ class Now {
       const slots = match.lineupAt(time);
       const over = score.winner !== undefined;
       const old = this.moment;
-      if (old.rally === rally && old.contact === contact && old.score === score && old.slots === slots && old.over === over) return;
-      this.moment = { rally, contact, score, slots, over };
+      if (old.rally === rally && old.contact === contact && old.score === score && old.slots === slots && old.over === over && old.decided === decided) return;
+      this.moment = { rally, contact, score, slots, over, decided };
     });
   }
 }
