@@ -12,6 +12,7 @@ test("four players from four apps start to play", async ({ page }) => {
 test("a point changes the score, and can be seen again", async ({ page }) => {
   await open(page, SHORT);
   await point(page);
+  await expect(page.getByText(/^Por (tres|cuatro)$/)).toBeVisible();
   await expect(pair(page, 1)).toContainText("15");
   await press(page, "Replay last point");
   await expect(page.getByRole("button", { name: "Back to live" })).toBeVisible();
@@ -42,7 +43,7 @@ test("the report counts the winner and plays it again", async ({ page }) => {
   await expect(report(page).getByRole("row", { name: /Galán/ })).toBeVisible();
   await expect(report(page).getByRole("img", { name: /balls on the other side/ })).toBeVisible();
   await report(page).getByRole("combobox", { name: "Balls of" }).selectOption({ label: "Paquito" });
-  await report(page).getByRole("button", { name: /^Watch the Volea by/ }).click();
+  await report(page).getByRole("button", { name: /^Watch the Remate by/ }).click();
   await expect(report(page)).toBeHidden();
   await expect(page.getByRole("button", { name: "Back to live" })).toBeVisible();
 });
@@ -95,14 +96,26 @@ test("the drawings of the coach can be hidden", async ({ page }) => {
   await expect(tactics).toHaveAttribute("aria-pressed", "true");
   // Only the turf: the sea never stands still, not even on a pause.
   const turf = () => page.screenshot({ clip: { x: 520, y: 480, width: 400, height: 230 } });
-  const drawn = await turf();
+  /** The camera and the resolution settle at their own pace, so this waits for two equal pictures. */
+  const settled = async () => {
+    let last = await turf();
+    await expect(async () => {
+      const now = await turf();
+      const same = now.equals(last);
+      last = now;
+      expect(same).toBe(true);
+    }).toPass({ intervals: [600], timeout: 30_000 });
+    return last;
+  };
+  // The rings never stop, so there is nothing to wait for before they are gone.
   await tactics.click();
   await expect(tactics).toHaveAttribute("aria-pressed", "false");
-  await page.waitForTimeout(2000);
-  const plain = await turf();
-  await page.waitForTimeout(700);
-  expect((await turf()).equals(plain)).toBe(true);
-  expect(plain.equals(drawn)).toBe(false);
+  const plain = await settled();
+  await tactics.click();
+  await expect(tactics).toHaveAttribute("aria-pressed", "true");
+  await expect(async () => expect((await turf()).equals(plain)).toBe(false)).toPass({ timeout: 10_000 });
+  await tactics.click();
+  await expect(async () => expect((await turf()).equals(plain)).toBe(true)).toPass({ intervals: [600], timeout: 20_000 });
 });
 
 test("the turf colours the whole page", async ({ page }) => {
