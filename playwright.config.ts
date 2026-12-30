@@ -3,8 +3,8 @@ import { type App, MANIFESTS, origin } from "./addresses.ts";
 
 const dev = Boolean(process.env.VETRO_DEV);
 const all = { arena: origin("arena"), ...MANIFESTS } satisfies Record<App, string>;
-// In dev the arena runs these two by itself.
-const local = ["stage", "analyst"];
+// In dev the arena runs these three by itself.
+const local = ["stage", "analyst", "venues"];
 
 export default defineConfig({
   testDir: "tests",
