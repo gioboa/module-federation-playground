@@ -4,7 +4,7 @@ A padel match in 3D where every player is a separate app, loaded at runtime with
 
 The four starters are a homage to Alejandro Galán, Agustín Tapia, Paquito Navarro and Juan Lebrón.
 
-![A smash comes back from the glass, which ripples where the ball hit it](docs/court.png)
+![A smash leaves the court over the side wall, and the rally stays in the air as a drawing](docs/court.png)
 
 ## Run it
 
@@ -29,6 +29,8 @@ The federation plugin is a preview build of its main branch, set in [`pnpm-works
 
 **Read the game like a coach.** The rings show who hits and who comes next, the arrow where they run, and the striped area the space that nobody covers. **Tactics** switches it off.
 
+**Look at the strokes in slow motion.** Every shot has its own swing: a volley stays short, a lob follows the ball up, a víbora goes around it. Hard smashes leave a hot trail, and may fly out of the court *por tres* or *por cuatro*. Players keep their eyes on the ball, lunge for what is far away, and celebrate with their partner.
+
 **Change the camera and the turf.** The new colour spreads from the ball.
 
 ![Behind the glass, on terracotta](docs/glass.png)
@@ -45,9 +47,19 @@ The federation plugin is a preview build of its main branch, set in [`pnpm-works
 
 <img src="docs/phone.png" width="300" alt="The match on a phone">
 
-Add `?match=29` to the address to get the match in the first picture. The same number and the same players always play the same match.
+Add `?match=53` to the address to get the match in the first picture. The same number and the same players always play the same match.
 
-The court floats in a bay in the evening. Sky, sea and village are drawn by code, without any images or models.
+**Travel.** The match goes on while the place around it changes: a bay in the evening, a square in Seville at noon, a street of painted houses in Buenos Aires at night, the hills of Rio and, because nobody has played there yet, the Moon. After a point, the people jump.
+
+![Seville](docs/seville.png)
+
+![Buenos Aires](docs/buenos-aires.png)
+
+![Rio](docs/rio.png)
+
+![The Moon](docs/moon.png)
+
+Everything is drawn by code, without any images or models. Add `&place=moon` to the address to start there (`bay`, `seville`, `boca`, `rio` or `moon`).
 
 ## The apps
 
@@ -55,6 +67,7 @@ The court floats in a bay in the evening. Sky, sea and village are drawn by code
 | --- | --- | --- | --- |
 | [Arena](arena) | Svelte, Vite 8 | 5700 | Host. Finds the players at runtime, and provides the federation runtime |
 | [Stage](stage) | Three.js, Vite 8 | 5701 | Two exposes: the court and its sounds. Runs inside the arena's server in dev (`localRemotes`) |
+| [Venues](venues) | Three.js, Vite 8 | 5703 | One expose for each place, about 5 kB, loaded on demand. Uses the Three.js of the stage (`import: false`) |
 | [Analyst](analyst) | React, Vite 8 | 5702 | Two exposes, `localRemotes` in dev, `chunkImportMap` in builds |
 | [Galán](players/galan) | Vite 8 | 5711 | Relative base |
 | [Paquito](players/paquito) | Vite 7 | 5712 | One major version behind |
@@ -82,9 +95,13 @@ You always look towards the net, whichever side you play on. The types are in [`
 
 To add a player, put the address of the manifest in [`club.json`](arena/public/club.json), or invite them from the bench. Azzardo is at `http://localhost:5716/mf-manifest.json`. Players run with full access to the page, so invite only those you trust.
 
+## Build a place
+
+A place exposes its light, its floor and a `build()` that returns what stands on the ground and the sky. The types are in [`venue.ts`](packages/court/src/venue.ts), and [`kit.ts`](venues/src/kit.ts) has sky, sea, people, palms and lamps. Add the file to the `exposes` in [`venues/vite.config.ts`](venues/vite.config.ts) and to the list in [`places.ts`](arena/src/places.ts).
+
 ## The match
 
-[`@vetro/court`](packages/court/src) has the rules, the physics and the score: golden point, tie-break, best of three sets. Between two touches only gravity acts on the ball, so its place at any moment is computed, not simulated. That is why the match can be moved back and forth.
+[`@vetro/court`](packages/court/src) has the rules, the physics and the score: golden point, tie-break, best of three sets. A ball may brush the tape and drop on the other side, a serve that does so is repeated, and sidespin makes the ball jump when it bounces. Between two touches only gravity acts on the ball, so its place at any moment is computed, not simulated. That is why the match can be moved back and forth.
 
 The arena shares it as a singleton, and stage and analyst use `import: false`: with a second copy, picture and score would disagree. Pairs do not change ends, so that they are easier to follow.
 
