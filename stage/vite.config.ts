@@ -11,7 +11,7 @@ export default defineConfig({
     federation({
       name: "stage",
       filename: "remoteEntry.js",
-      exposes: { "./stage": "./src/stage.ts", "./sound": "./src/sound.ts" },
+      exposes: { "./stage": "./src/stage.ts", "./sound": "./src/sound.ts", "./film": "./src/film.ts" },
       manifest: true,
       // The places draw into the scene of the stage, so they need its copy of Three.js.
       shared: { ...courtShare, three: { singleton: true } },

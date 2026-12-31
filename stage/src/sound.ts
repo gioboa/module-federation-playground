@@ -1,11 +1,10 @@
 import { tape, type Touch } from "@vetro/court";
 
-/** Every sound is made here from noise and one falling tone. Returns how to stop it. */
-export function listen() {
-  const audio = new AudioContext();
+/** Every sound is made here from noise and one falling tone. They go to the speakers, or to a recording. Returns how to stop it. */
+export function listen(audio = new AudioContext(), to: AudioNode = audio.destination) {
   void audio.resume();
   const out = audio.createDynamicsCompressor();
-  out.connect(audio.destination);
+  out.connect(to);
   const noise = audio.createBuffer(1, audio.sampleRate / 4, audio.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
