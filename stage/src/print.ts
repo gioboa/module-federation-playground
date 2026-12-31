@@ -59,7 +59,8 @@ export const printSign = (text: string) =>
   });
 
 /** Felt, a seam above and below, and the name of the maker on two sides. */
-export const printBall = (color: string, brand: string) =>
+/** Without a brand it is only felt and seam, for a ball that spins. */
+export const printBall = (color: string, brand?: string) =>
   print(1024, 512, (pen) => {
     pen.fillStyle = color;
     pen.fillRect(0, 0, 1024, 512);
@@ -70,6 +71,7 @@ export const printBall = (color: string, brand: string) =>
       for (let x = 0; x <= 1024; x += 8) pen.lineTo(x, 256 + side * (125 + Math.cos((x / 1024) * Math.PI * 4) * 35));
       pen.stroke();
     }
+    if (!brand) return;
     pen.fillStyle = "#15171c";
     for (const x of [256, 768]) write(pen, brand, x, 256, 330, 130);
   });

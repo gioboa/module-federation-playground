@@ -10,6 +10,9 @@ import { printBall } from "./print.ts";
 export const YELLOW = "#e6f531";
 const SAMPLES = 40;
 const TRAIL = 0.42;
+/** Radians per second. A real ball spins faster, but then the seam would only flicker. */
+const SPIN = 24;
+const SLICED = new Set(["bandeja", "vibora", "dejada"]);
 
 /** Where the ball was in a rally. Before the first hit there is no path yet. */
 const place = (rally: Rally, time: number) => {
@@ -20,7 +23,9 @@ const place = (rally: Rally, time: number) => {
 /** The ball, the light it leaves behind, and the drawing of the whole rally. */
 export function createBall() {
   const group = new Group();
-  const ball = new Mesh(new SphereGeometry(1, 24, 16), new MeshBasicMaterial({ map: printBall(YELLOW, "Wilson") }));
+  const named = new MeshBasicMaterial({ map: printBall(YELLOW, "Wilson") });
+  const plain = new MeshBasicMaterial({ map: printBall(YELLOW) });
+  const ball = new Mesh(new SphereGeometry(1, 24, 16), named);
   ball.castShadow = true;
 
   const spots = new Float32Array(SAMPLES * 2 * 3);
@@ -72,6 +77,7 @@ export function createBall() {
   const side = new Vector3();
   const way = new Vector3();
   const look = new Vector3();
+  const axis = new Vector3();
   return {
     group,
     resize: (size: Vector2) => ink.resolution.copy(size),
@@ -81,12 +87,21 @@ export function createBall() {
       const far = camera.position.distanceTo(ball.position);
       const radius = Math.max(0.034, 0.0052 * far);
       ball.scale.setScalar(radius);
-      // The name faces the camera and rolls a little, or nobody could read it.
-      ball.quaternion.copy(camera.quaternion);
-      ball.rotateZ(Math.sin(time * 2.4) * 0.35);
+      // The name can be read while the ball waits in the hand. In play there is only the seam, which spins.
+      const contact = rally.contacts.findLast(({ at }) => at <= time);
+      const waits = !contact && time < rally.toss[0]!.start;
+      ball.material = waits ? named : plain;
+      if (waits) ball.quaternion.copy(camera.quaternion);
+      else if (contact) {
+        const { arcs } = contact.flight;
+        const { speed } = arcs[0]!;
+        // Sliced shots spin backwards. A ball that has come to rest does not spin.
+        const turn = (Math.min(time, arcs.at(-1)!.end) - contact.at) * SPIN * (SLICED.has(contact.shot) ? -1 : 1);
+        ball.quaternion.setFromAxisAngle(axis.set(speed.z, 0, -speed.x).normalize(), turn);
+      }
 
       // Fast shots leave a hot trail.
-      const speed = rally.contacts.findLast(({ at }) => at <= time)?.speed ?? 0;
+      const speed = contact?.speed ?? 0;
       trail.material.uniforms.heat!.value = Math.min(1, Math.max(0, (speed - 72) / 30));
       const path = Array.from({ length: SAMPLES }, (_, i) => place(rally, time - (i / (SAMPLES - 1)) * TRAIL));
       let last: Vec | undefined = path[0];
