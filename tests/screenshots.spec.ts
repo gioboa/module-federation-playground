@@ -33,17 +33,26 @@ test("behind the glass, on terracotta", async ({ page }) => {
   await open(page);
   await press(page, "Terracotta turf");
   await press(page, "Glass");
-  await stopAfter(page, /^Bandeja/, 100);
+  await stopAfter(page, /^Globo/, 100);
   await shot(page, "glass");
 });
 
 test("behind the ball, on green", async ({ page }) => {
-  await open(page, 24);
+  await open(page);
   await press(page, "Green turf");
   await press(page, "Ball");
   await stopAfter(page, /^Volea/, 250);
   await shot(page, "ball");
 });
+
+for (const [id, file] of [["seville", "seville"], ["boca", "buenos-aires"], ["rio", "rio"], ["moon", "moon"]] as const) {
+  test(`the places: ${file}`, async ({ page }) => {
+    await page.goto(`/?match=53&place=${id}`);
+    await stopAfter(page, /^Volea/, 300);
+    await page.waitForTimeout(1500);
+    await shot(page, file);
+  });
+}
 
 test("the bench", async ({ page }) => {
   await open(page);
@@ -70,7 +79,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   test("the court", async ({ page }) => {
     await open(page);
-    await stopAfter(page, /^Bandeja/, 200);
+    await stopAfter(page, /^Globo/, 200);
     await shot(page, "phone");
   });
 });
