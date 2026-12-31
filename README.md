@@ -41,6 +41,8 @@ The federation plugin is a preview build of its main branch, set in [`pnpm-works
 
 ![The bench](docs/bench.png)
 
+**Take a point home.** **Video** plays the last point again and downloads it, with names, score and sounds: MP4 where the browser can write it, WebM elsewhere. It keeps the camera, the place and the speed you choose, and you can change the camera while it records.
+
 **Open the report.** It shows where the ball lands, and plays every recent winner again.
 
 ![The match report](docs/report.png)
@@ -66,7 +68,7 @@ Everything is drawn by code, without any images or models. Add `&place=moon` to 
 | App | Built with | Port | Federation setup |
 | --- | --- | --- | --- |
 | [Arena](arena) | Svelte, Vite 8 | 5700 | Host. Finds the players at runtime, and provides the federation runtime |
-| [Stage](stage) | Three.js, Vite 8 | 5701 | Two exposes: the court and its sounds. Runs inside the arena's server in dev (`localRemotes`) |
+| [Stage](stage) | Three.js, Vite 8 | 5701 | Three exposes: the court, its sounds and the video recorder, which loads when somebody asks for it. Runs inside the arena's server in dev (`localRemotes`) |
 | [Venues](venues) | Three.js, Vite 8 | 5703 | One expose for each place, about 5 kB, loaded on demand. Uses the Three.js of the stage (`import: false`) |
 | [Analyst](analyst) | React, Vite 8 | 5702 | Two exposes, `localRemotes` in dev, `chunkImportMap` in builds |
 | [Galán](players/galan) | Vite 8 | 5711 | Relative base |
