@@ -184,9 +184,43 @@ footer::before {
   grid-column: 1 / -1;
   justify-self: start;
 }
-.deck > button:last-child:not(.solid) {
+.again {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  white-space: nowrap;
+}
+.again > button:not(.solid) {
   height: 36px;
   font-weight: 600;
+}
+.save {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.save svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.filming {
+  min-width: 58px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.filming::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #fff;
+  animation: wait 0.7s infinite alternate;
 }
 .play {
   display: grid;
@@ -300,6 +334,9 @@ footer::before {
   }
   .deck > :last-child {
     margin-left: auto;
+  }
+  .save span {
+    display: none;
   }
   .notice.small {
     bottom: 190px;

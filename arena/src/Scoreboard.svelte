@@ -101,4 +101,13 @@
     color: var(--ball);
     font-weight: 600;
   }
+  /* On a phone the cameras are under the score, and there is room below them. */
+  @media (max-width: 700px) {
+    .call {
+      position: fixed;
+      top: 144px;
+      left: 16px;
+      margin: 0;
+    }
+  }
 </style>

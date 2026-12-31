@@ -21,10 +21,17 @@
   let here = $state<Place>();
   let going = $state<Place>();
   let lost = $state<Place>();
+  /** How much of the video is recorded, from 0 to 1. */
+  let filmed = $state<number>();
+  let unfilmed = $state(false);
+  let cut = () => {};
+  let court = $state<HTMLElement>();
   let opener: HTMLElement | undefined;
 
   const names = $derived(now.moment.slots?.map(({ card }) => card.name) ?? []);
   const broken = $derived(now.moment.contact?.broken && now.moment.contact.slot.card.name);
+  const lastPoint = () => tape.match?.rallies.findLast(({ winner }) => winner !== undefined);
+  const played = $derived(Boolean(now.moment.rally?.id || now.moment.rally?.decided || (!now.tape.live && lastPoint())));
   const winner = $derived(now.moment.over ? now.moment.score?.winner : undefined);
 
   async function open() {
@@ -100,11 +107,43 @@
   }
 
   function replay(time?: number) {
-    const last = tape.match?.rallies.findLast(({ winner }) => winner !== undefined);
-    const from = time ?? last?.toss[0]?.start;
+    const from = time ?? lastPoint()?.toss[0]?.start;
     if (from === undefined) return;
     tape.seek(from);
     tape.play();
+  }
+
+  /** Plays the last point again, records it, and saves the file. */
+  async function download() {
+    const rally = lastPoint();
+    if (!rally || filmed !== undefined) return;
+    filmed = 0;
+    unfilmed = false;
+    let cancelled = false;
+    cut = () => (cancelled = true);
+    try {
+      const { film } = await import("stage/film");
+      const stage = court?.querySelector<HTMLElement>(".remote");
+      if (cancelled || !stage) return;
+      const { done, cancel } = film(stage, rally, (share) => (filmed = share));
+      cut = () => {
+        cancelled = true;
+        cancel();
+      };
+      const file = await done;
+      if (file) {
+        const url = URL.createObjectURL(file);
+        Object.assign(document.createElement("a"), { href: url, download: file.name }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      }
+      // Whoever went somewhere else on the tape stays there.
+      if (file || cancelled) live();
+    } catch (error) {
+      console.error(error);
+      unfilmed = true;
+    } finally {
+      filmed = undefined;
+    }
   }
 
   async function toggleSound() {
@@ -131,7 +170,7 @@
 
 <main class={{ open: place !== undefined || report }}>
   {#if ready}
-    <div class="stage">
+    <div class="stage" bind:this={court}>
       <Remote
         name="The court"
         load={async () => {
@@ -205,11 +244,21 @@
             <button type="button" aria-pressed={now.tape.rate === rate} onclick={() => tape.slow(rate)}>{rate}×</button>
           {/each}
         </div>
-        {#if now.tape.live}
-          <button type="button" disabled={!now.moment.rally?.id && !now.moment.rally?.decided} onclick={() => replay()}>Replay last point</button>
-        {:else}
-          <button type="button" class="solid" onclick={live}>Back to live</button>
-        {/if}
+        <div class="again">
+          {#if filmed !== undefined}
+            <span class="filming" role="progressbar" aria-label="Recording the video" aria-valuenow={Math.round(filmed * 100)}>{Math.round(filmed * 100)}%</span>
+            <button type="button" class="solid" aria-label="Cancel video" onclick={() => cut()}>Cancel</button>
+          {:else}
+            {#if now.tape.live}
+              <button type="button" disabled={!played} onclick={() => replay()}>Replay last point</button>
+            {:else}
+              <button type="button" class="solid" onclick={live}>Back to live</button>
+            {/if}
+            <button type="button" class="save" disabled={!played} aria-label="Download a video of the last point" title="Download a video of the last point" onclick={download}>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.5M5.8 8.6 10 12.8l4.2-4.2M3.5 16.5h13" /></svg><span>Video</span>
+            </button>
+          {/if}
+        </div>
       </div>
       <div class="rally">
         <Remote
@@ -226,6 +275,11 @@
       <div class="notice small" role="alert">
         <p>{nameOf(lost)} did not load.</p>
         <button type="button" onclick={() => lost && travel(lost)}>Try again</button>
+      </div>
+    {:else if unfilmed}
+      <div class="notice small" role="alert">
+        <p>The video could not be recorded in this browser.</p>
+        <button type="button" onclick={() => (unfilmed = false)}>Close</button>
       </div>
     {:else if broken}
       <p class="notice small" role="status">The code of {broken} did not answer with a shot, so they played a safe lob.</p>
