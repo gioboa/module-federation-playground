@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { court, expect, line, open, pair, point, press, report, SHORT, test } from "./club.ts";
 
 test("four players from four apps start to play", async ({ page }) => {
@@ -34,6 +35,50 @@ test("the line of the rally moves the match", async ({ page }) => {
   await press(page, "Back to live");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(line(page)).not.toHaveAttribute("aria-valuetext", "Saque by Galán");
+});
+
+test("the last point can be downloaded as a video", async ({ page }) => {
+  await open(page, SHORT);
+  const video = page.getByRole("button", { name: "Download a video of the last point" });
+  await expect(video).toBeDisabled();
+  await point(page);
+  await video.click();
+  await expect(page.getByRole("progressbar", { name: "Recording the video" })).toBeVisible();
+  const download = await page.waitForEvent("download", { timeout: 60_000 });
+  expect(download.suggestedFilename()).toMatch(/^vetro-lebron-remate-por-tres\.(mp4|webm)$/);
+  await expect(video).toBeVisible();
+  // The file is a real video of the size of the court, and there is a picture and a sound in it.
+  const bytes = (await readFile(await download.path())).toString("base64");
+  const seen = await page.evaluate(async (bytes) => {
+    const blob = await (await fetch(`data:video/webm;base64,${bytes}`)).blob();
+    const video = Object.assign(document.createElement("video"), { src: URL.createObjectURL(blob), muted: true });
+    await video.play();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const pen = Object.assign(document.createElement("canvas"), { width: 64, height: 36 }).getContext("2d")!;
+    pen.drawImage(video, 0, 0, 64, 36);
+    const sound = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(await blob.arrayBuffer());
+    return {
+      width: video.videoWidth, height: video.videoHeight, colours: new Set(new Uint32Array(pen.getImageData(0, 0, 64, 36).data.buffer)).size,
+      seconds: sound.duration, loudest: sound.getChannelData(0).reduce((most, one) => Math.max(most, Math.abs(one)), 0),
+    };
+  }, bytes);
+  expect(seen).toMatchObject({ width: 1440, height: 770 });
+  expect(seen.colours).toBeGreaterThan(50);
+  expect(seen.seconds).toBeGreaterThan(8);
+  expect(seen.loudest).toBeGreaterThan(0.05);
+});
+
+test("a video can be cancelled", async ({ page }) => {
+  await open(page, SHORT);
+  await point(page);
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  await page.getByRole("button", { name: "Download a video of the last point" }).click();
+  await page.waitForTimeout(1500);
+  await press(page, "Cancel video");
+  await expect(page.getByRole("button", { name: "Replay last point" })).toBeEnabled();
+  await page.waitForTimeout(500);
+  expect(downloads).toBe(0);
 });
 
 test("the report counts the winner and plays it again", async ({ page }) => {
@@ -140,7 +185,7 @@ test.describe("on a phone", () => {
   test("everything is within reach", async ({ page }) => {
     await open(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    for (const name of ["Pause", "Report", "Above", "0.2×", "Green turf"]) {
+    for (const name of ["Pause", "Report", "Above", "0.2×", "Green turf", "Download a video of the last point"]) {
       await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
     }
     await press(page, "Report");
